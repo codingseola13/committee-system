@@ -2667,47 +2667,56 @@ html[data-theme="dark"] .bottom-nav a.active ion-icon {
 // Balanced Frosted Glassmorphism Layer (Light & Dark, Forest-Teal + Mint)
 // =====================================================================
 :root {
-  --glass-bg: rgba(255, 255, 255, 0.72);
-  --glass-bg-strong: rgba(255, 255, 255, 0.84);
-  --glass-border: rgba(255, 255, 255, 0.78);
-  --glass-ring: rgba(16, 42, 39, 0.06);
-  --glass-shadow: 0 8px 28px rgba(16, 42, 39, 0.06), 0 1px 2px rgba(16, 42, 39, 0.04);
-  --glass-shadow-hover: 0 14px 36px rgba(16, 42, 39, 0.10), 0 2px 6px rgba(16, 42, 39, 0.05);
-  --glass-blur: blur(18px) saturate(140%);
+  --glass-bg: rgba(255, 255, 255, 0.56);
+  --glass-bg-strong: rgba(255, 255, 255, 0.68);
+  --glass-border: rgba(255, 255, 255, 0.82);
+  --glass-ring: rgba(16, 42, 39, 0.08);
+  --glass-shadow: 0 10px 32px rgba(16, 54, 48, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --glass-shadow-hover: 0 16px 40px rgba(16, 54, 48, 0.13), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  --glass-blur: blur(22px) saturate(165%);
 }
 
 [data-theme="dark"] {
-  --glass-bg: rgba(18, 28, 26, 0.68);
-  --glass-bg-strong: rgba(16, 25, 23, 0.82);
-  --glass-border: rgba(255, 255, 255, 0.10);
+  --glass-bg: rgba(16, 28, 26, 0.54);
+  --glass-bg-strong: rgba(13, 23, 21, 0.72);
+  --glass-border: rgba(180, 235, 218, 0.14);
   --glass-ring: rgba(255, 255, 255, 0.05);
-  --glass-shadow: 0 10px 32px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.06);
-  --glass-shadow-hover: 0 16px 40px rgba(0, 0, 0, 0.46), inset 0 1px 0 rgba(255, 255, 255, 0.10);
+  --glass-shadow: 0 12px 36px rgba(0, 0, 0, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.10);
+  --glass-shadow-hover: 0 18px 44px rgba(0, 0, 0, 0.54), inset 0 1px 0 rgba(255, 255, 255, 0.14);
 }
 
-// Subtle ambient mesh gradient canvas behind frosted surfaces
+// Richer ambient mesh gradient applied to Ionic shadow background + layout
 body,
 ion-app,
-ion-content.screen {
-  --background: transparent;
-  background-color: #eef5f2 !important;
+.app-layout,
+.workspace {
+  background-color: #dceee6 !important;
   background-image:
-    radial-gradient(at 12% 8%, rgba(167, 224, 198, 0.42) 0px, transparent 48%),
-    radial-gradient(at 88% 12%, rgba(189, 235, 214, 0.36) 0px, transparent 46%),
-    radial-gradient(at 78% 88%, rgba(143, 211, 191, 0.28) 0px, transparent 50%),
-    radial-gradient(at 16% 85%, rgba(217, 240, 224, 0.40) 0px, transparent 48%) !important;
+    radial-gradient(circle at 12% 10%, rgba(72, 187, 152, 0.36) 0%, transparent 45%),
+    radial-gradient(circle at 86% 14%, rgba(163, 224, 152, 0.40) 0%, transparent 44%),
+    radial-gradient(circle at 76% 86%, rgba(45, 156, 138, 0.30) 0%, transparent 48%),
+    radial-gradient(circle at 18% 82%, rgba(129, 212, 186, 0.34) 0%, transparent 46%) !important;
   background-attachment: fixed !important;
+}
+
+ion-content.screen {
+  --background: transparent !important;
+  background: transparent !important;
+}
+ion-content.screen::part(background) {
+  background: transparent !important;
 }
 
 [data-theme="dark"] body,
 [data-theme="dark"] ion-app,
-[data-theme="dark"] ion-content.screen {
-  background-color: #0b1312 !important;
+[data-theme="dark"] .app-layout,
+[data-theme="dark"] .workspace {
+  background-color: #08100f !important;
   background-image:
-    radial-gradient(at 14% 10%, rgba(23, 102, 93, 0.28) 0px, transparent 50%),
-    radial-gradient(at 86% 14%, rgba(18, 78, 71, 0.22) 0px, transparent 48%),
-    radial-gradient(at 80% 88%, rgba(34, 120, 96, 0.18) 0px, transparent 52%),
-    radial-gradient(at 18% 84%, rgba(16, 56, 52, 0.24) 0px, transparent 50%) !important;
+    radial-gradient(circle at 14% 12%, rgba(28, 130, 114, 0.42) 0%, transparent 46%),
+    radial-gradient(circle at 86% 16%, rgba(84, 158, 92, 0.28) 0%, transparent 44%),
+    radial-gradient(circle at 78% 86%, rgba(20, 110, 98, 0.34) 0%, transparent 48%),
+    radial-gradient(circle at 16% 84%, rgba(34, 96, 86, 0.32) 0%, transparent 46%) !important;
 }
 
 // Frosted sidebar, topbar, and mobile bottom nav

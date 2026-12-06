@@ -36,21 +36,8 @@
   </a>
 </section>
 
-<section class="insight-row" [class.single]="member()">
-  <div class="panel status-card">
-    <div class="card-head"><h2>Task status</h2><span class="muted small">{{total()}} tasks</span></div>
-    <div class="status-split">
-      @for(s of distribution();track s.label){
-      <div class="split-col" [style.--c]="s.color">
-        <span class="split-label">{{s.label}}</span>
-        <strong>{{s.pct}}%</strong>
-        <span class="split-bar"><span [style.width.%]="s.pct"></span></span>
-        <small>{{s.count}} {{s.count===1?'task':'tasks'}}</small>
-      </div>
-      }
-    </div>
-  </div>
-  @if(!member()){
+@if(!member()){
+<section class="insight-row single">
   <div class="panel workload-card">
     <div class="card-head"><h2>Committee workload</h2><a class="text-link" routerLink="/app/committees">All committees<ion-icon name="arrow-forward-outline" /></a></div>
     <div class="table-wrap">
@@ -70,8 +57,8 @@
       </table>
     </div>
   </div>
-  }
 </section>
+}
 <section class="panel planner" aria-label="Event planner">
   <div class="card-head">
     <div><h2>Planner</h2><span class="muted small">{{plannerMonth()}} · events and tasks due</span></div>
@@ -135,11 +122,6 @@
           <small>{{b.short}}</small>
         </div>
         }
-      </div>
-      <div class="pc-stats">
-        <div><b>{{ongoing()}}</b><span>In progress</span></div>
-        <div><b>{{pending()}}</b><span>Not started</span></div>
-        <div><b>{{approved()}}</b><span>Approved</span></div>
       </div>
     </div>
     }
