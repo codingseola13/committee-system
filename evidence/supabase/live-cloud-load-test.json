@@ -1,0 +1,44 @@
+{
+  "evidenceId": "E-CLOUD-01",
+  "testedAt": "2026-12-07T04:33:55+08:00",
+  "deployment": {
+    "webHost": "Render Web Service (Singapore, Free tier, Node 24, HTTPS)",
+    "liveUrl": "https://committee-system-cl0w.onrender.com",
+    "repository": "https://github.com/codingseola13/committee-system",
+    "database": "Supabase PostgreSQL (Singapore, Session Pooler, committee_app role)",
+    "storage": "Supabase Storage (private bucket: proofs)",
+    "scheduledEtl": "ETL_EVERY_MINUTES=30 (committee_dw)"
+  },
+  "e2eVerification": {
+    "passed": 16,
+    "total": 16,
+    "rolesVerified": ["ADM-001 (admin)", "FAC-001 (head)", "2026-001 (member)"],
+    "warehouseReconciliation": {
+      "etlRunId": 33,
+      "committee_dw_tasks": 15354,
+      "committee_db_tasks": 15354,
+      "facts_attendance": 9610,
+      "difference": 0
+    },
+    "rbacChecks": {
+      "analyticsHeadStatus": 403,
+      "analyticsMemberStatus": 403,
+      "adminTasksHeadStatus": 403,
+      "adminTasksMemberStatus": 403,
+      "memberManualAttendanceBlocked": true,
+      "memberInvalidQrBlocked": true,
+      "forgedActorSyncBlocked": true
+    }
+  },
+  "concurrencyLoadTest": {
+    "endpoint": "GET /api/data (3-role mixed tokens: member, head, admin)",
+    "durationSecondsPerLevel": 5,
+    "totalRequests": 328,
+    "totalErrors": 0,
+    "levels": [
+      { "users": 10, "requests": 79, "ok": 79, "errors": 0, "reqPerSec": 14.3, "p50ms": 609, "p95ms": 1424, "p99ms": 1530 },
+      { "users": 25, "requests": 118, "ok": 118, "errors": 0, "reqPerSec": 19.3, "p50ms": 1296, "p95ms": 1600, "p99ms": 1696 },
+      { "users": 50, "requests": 131, "ok": 131, "errors": 0, "reqPerSec": 17.4, "p50ms": 2680, "p95ms": 3000, "p99ms": 3100 }
+    ]
+  }
+}
