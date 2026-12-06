@@ -11,6 +11,45 @@ export class Shell {
   store = inject(Store);
   dark = signal(document.documentElement.dataset["theme"] === "dark");
   sidebarCollapsed = signal(localStorage.getItem("committee-sidebar") === "collapsed");
+  notifOpen = signal(false);
+  toggleNotif() {
+    this.notifOpen.set(!this.notifOpen());
+  }
+  closeNotif() {
+    this.notifOpen.set(false);
+  }
+  openNotif(route: string[]) {
+    this.notifOpen.set(false);
+    void this.router.navigate(route);
+  }
+  notifications = computed(() => {
+    const role = this.store.user()?.role;
+    const tasks = this.store.tasks();
+    const taskItems = (role === "member"
+      ? tasks.filter((t) => t.review === "Returned")
+      : tasks.filter((t) => t.review === "Awaiting review")
+    ).map((t) => ({
+      id: "t-" + t.id,
+      title: t.title,
+      sub: role === "member"
+        ? (t.reason ? `Returned: ${t.reason}` : this.store.committee(t.committeeId))
+        : `${this.store.person(t.assignedTo)} · ${this.store.committee(t.committeeId)}`,
+      tag: role === "member" ? "Returned" : "Awaiting review",
+      tone: role === "member" ? "red" : "amber",
+      route: ["/app/tasks", t.id],
+    }));
+    const flagItems = this.store.data().flags
+      .filter((f) => !f.acknowledged)
+      .map((f) => ({
+        id: "f-" + f.id,
+        title: f.target,
+        sub: f.message,
+        tag: "Review flag",
+        tone: "amber",
+        route: ["/app/sync"],
+      }));
+    return [...taskItems, ...flagItems].slice(0, 8);
+  });
   toggleTheme() {
     const next = !this.dark();
     this.dark.set(next);
