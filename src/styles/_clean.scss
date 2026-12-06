@@ -2858,6 +2858,27 @@ button.text-link:hover {
   .mobile-only-menu { display: none !important; }
 }
 
+// Align Committee workload table numeric headers and values cleanly
+.workload-table {
+  width: 100%;
+  table-layout: fixed;
+}
+.workload-table th:first-child,
+.workload-table td:first-child {
+  text-align: left !important;
+}
+.workload-table th.num,
+.workload-table td.num {
+  width: 110px;
+  text-align: center !important;
+  font-variant-numeric: tabular-nums;
+}
+.workload-table th:last-child,
+.workload-table td:last-child {
+  width: 165px;
+  text-align: left !important;
+}
+
 .board-card:hover,
 .committee-card:hover,
 .event-card:hover {
