@@ -6,7 +6,7 @@ Ionic 9 / Angular 21 web and Android WebView application for the PLV **BSIT 3-11
 
 - **Live Web App (HTTPS):** [https://committee-system-cl0w.onrender.com](https://committee-system-cl0w.onrender.com)
 - **Android APK (`CommitTask`):** Built automatically via GitHub Actions ([Build Committee Android APK](../../actions/workflows/build-apk.yml) -> latest green run -> **Artifacts** -> `Committee-APK`). Includes offline WebView cache support and the teal `C` launcher icon.
-- **Demo Accounts** (password for all: `demo123`):
+- **Demo Accounts** (credentials provided separately for defense/evaluation):
   - **Administrator:** `ADM-001` (Taylor Cruz)
   - **Committee Head:** `FAC-001` (Jamie Santos) / `FAC-002` (Morgan Reyes)
   - **Member:** `2026-001` (Alex Rivera)
@@ -78,7 +78,7 @@ Set `SUPABASE_URL` and `SUPABASE_SERVICE_KEY` in `.env` (or Render). The API cre
 4. Optional MariaDB replica on port 3308: `mysqld --defaults-file=replica/my-replica.ini --standalone`, then `node replica/setup-replica.mjs`.
 
 ## Demo accounts
-All seeded accounts use password `demo123` (stored as salted `scrypt` hashes).
+All seeded accounts store passwords as salted `scrypt` hashes (demo credentials provided separately for evaluation).
 
 | Role | Institutional ID | Name |
 | --- | --- | --- |
