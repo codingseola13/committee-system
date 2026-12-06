@@ -2613,10 +2613,20 @@ html[data-theme="dark"] .bottom-nav a.active ion-icon {
 }
 
 // Collapsible desktop sidebar + hide duplicate top-right avatar on desktop
+.sidebar-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+.sidebar-head .brand {
+  flex: 1;
+  min-width: 0;
+}
 .sidebar-toggle {
   display: none;
-  width: 32px;
-  height: 32px;
+  width: 30px;
+  height: 30px;
   padding: 0;
   border: 1px solid transparent;
   border-radius: 8px;
@@ -2628,11 +2638,17 @@ html[data-theme="dark"] .bottom-nav a.active ion-icon {
   transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
 .sidebar-toggle:hover {
-  background: rgba(17, 58, 52, 0.07);
+  background: rgba(17, 58, 52, 0.08);
   color: var(--ink, #102a27);
 }
+[data-theme="dark"] .sidebar-toggle:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #e9f2ef;
+}
+.sidebar-toggle-open { display: none !important; }
 @media (min-width: 960px) {
-  .sidebar-toggle { display: inline-grid; }
+  .sidebar-head .sidebar-toggle { display: inline-grid; margin-top: 2px; }
+  .app-layout.sidebar-collapsed .sidebar-toggle-open { display: inline-grid !important; }
   .mobile-avatar { display: none !important; }
   .app-layout.sidebar-collapsed { grid-template-columns: 0 1fr !important; }
   .app-layout.sidebar-collapsed .sidebar {
