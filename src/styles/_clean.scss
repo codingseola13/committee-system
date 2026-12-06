@@ -2613,7 +2613,24 @@ html[data-theme="dark"] .bottom-nav a.active ion-icon {
 }
 
 // Collapsible desktop sidebar + hide duplicate top-right avatar on desktop
-.sidebar-toggle { display: none; }
+.sidebar-toggle {
+  display: none;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink-2, #4b5c58);
+  place-items: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+.sidebar-toggle:hover {
+  background: rgba(17, 58, 52, 0.07);
+  color: var(--ink, #102a27);
+}
 @media (min-width: 960px) {
   .sidebar-toggle { display: inline-grid; }
   .mobile-avatar { display: none !important; }
