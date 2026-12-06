@@ -74,6 +74,14 @@ import { Store, type AdminTasksPage } from "../core/store";
       </div>
     </div>
     @if (view === "all" && store.user()?.role === "admin") {
+      @if (allData) {
+        <div class="stat-tiles report-tiles" style="margin-bottom:14px">
+          <div class="tile tile-mint"><span class="tile-badge"><ion-icon name="server-outline" /></span><strong>{{ allData.total | number }}</strong><span class="tile-label">Total records</span><small>Live database workload</small></div>
+          <div class="tile tile-sand"><span class="tile-badge"><ion-icon name="time-outline" /></span><strong>{{ allData.summary.pending | number }}</strong><span class="tile-label">Pending</span><small>Not started yet</small></div>
+          <div class="tile tile-sky"><span class="tile-badge"><ion-icon name="pulse-outline" /></span><strong>{{ allData.summary.ongoing | number }}</strong><span class="tile-label">Ongoing</span><small>In progress</small></div>
+          <div class="tile tile-peach"><span class="tile-badge"><ion-icon name="checkmark-circle-outline" /></span><strong>{{ allData.summary.done | number }}</strong><span class="tile-label">Done</span><small>Completed tasks</small></div>
+        </div>
+      }
       <div class="panel" style="padding:16px;margin-bottom:14px">
         <div class="filters" style="margin-bottom:10px">
           <ion-searchbar
