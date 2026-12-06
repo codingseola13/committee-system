@@ -1,0 +1,31 @@
+{
+  "test": "TC-TECH-01 (PostgreSQL UNLOGGED tables)",
+  "environment": {
+    "testedAt": "2026-12-06T08:07:55.999Z",
+    "os": "Windows_NT 10.0.26300 (x64)",
+    "cpu": "13th Gen Intel(R) Core(TM) i5-13450HX",
+    "cpuCores": 16,
+    "ramGB": 7.7,
+    "node": "v24.19.0",
+    "database": "PostgreSQL 16.16 (local)"
+  },
+  "problem": "The ETL rebuilds warehouse tables on every refresh. Writing them through the write-ahead log costs time, even though they can always be rebuilt from the live data.",
+  "rows": 15354,
+  "load": {
+    "loggedMedianMs": 22.45,
+    "unloggedMedianMs": 16.98,
+    "improvementPct": 24.4,
+    "runs": 7
+  },
+  "read": {
+    "loggedMedianMs": 2.749,
+    "unloggedMedianMs": 2.711,
+    "sameResult": true,
+    "runs": 50
+  },
+  "persistence": {
+    "unloggedRelpersistence": "u",
+    "meaning": "'u' = unlogged: emptied by PostgreSQL after a crash or unclean shutdown, and not replicated"
+  },
+  "conclusion": "Use unlogged tables only for data that can be rebuilt (ETL staging, dashboard cache). Keep live data and the published warehouse logged."
+}

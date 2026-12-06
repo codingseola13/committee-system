@@ -1,0 +1,4 @@
+task_id	status	review	revision	approved_by	updated_at
+t5	Done	Approved	1	h1	2026-12-06 02:30:50.183
+operation_id	actor_id	applied_at
+op-830b0aea-e1aa-4e35-b157-74dc694519d5	h1	2026-12-06 10:32:02.004

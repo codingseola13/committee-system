@@ -1,0 +1,91 @@
+<ion-content
+  ><div class="login-layout">
+    <button type="button" class="theme-toggle login-theme" (click)="toggleTheme()" [attr.aria-label]="dark()?'Switch to light mode':'Switch to dark mode'"><ion-icon [name]="dark()?'sunny-outline':'moon-outline'" /></button>
+    <aside class="login-story">
+      <a class="brand" href="/login"
+        ><img src="assets/mark.svg" alt="" /><span
+          >committee<small>One team. Clear progress.</small></span
+        ></a
+      >
+      <div class="story-copy">
+        <h1>Every committee task,<br /><em>one clear list.</em></h1>
+        <p>
+          Heads assign the work. Members send a photo when it is done.
+          Attendance takes one QR scan, and it keeps working when the Wi-Fi drops.
+        </p>
+      </div>
+      <div class="story-stack" aria-hidden="true">
+        <div class="float-card fc-task">
+          <span class="fc-committee">Events &amp; Logistics</span>
+          <strong>Prepare the venue checklist</strong>
+          <span class="fc-row"><span class="mini-avatar">AR</span>Alex Rivera<span class="pill pill-amber">Awaiting review</span></span>
+        </div>
+        <div class="float-card fc-progress">
+          <span class="fc-label">Tasks approved</span>
+          <strong>12<small> / 16</small></strong>
+          <span class="split-bar"><span style="width: 75%"></span></span>
+        </div>
+        <div class="float-card fc-scan">
+          <span class="fc-label"><ion-icon name="qr-code-outline" />Attendance</span>
+          <code>event&nbsp;&nbsp;&nbsp;coord-session<br />time-in 09:12 AM<br />method&nbsp;&nbsp;QR&nbsp;&nbsp;✓ accepted</code>
+        </div>
+      </div>
+    </aside>
+    <section class="login-form-side">
+      <div class="login-form">
+        <div class="brand mobile-brand">
+          <img src="assets/mark.svg" alt="" /><span>committee</span>
+        </div>
+        <h2>Welcome back</h2>
+        <p class="subtitle">
+          Sign in with your institutional ID to see your committee's tasks.
+        </p>
+        <form (ngSubmit)="submit()">
+          <label class="field"
+            ><span>Institutional ID</span
+            ><input
+              name="id"
+              [(ngModel)]="id"
+              required
+              autocomplete="username"
+              placeholder="e.g. 2026-001" /></label
+          ><label class="field"
+            ><span>Password</span>
+            <div class="password-wrap">
+              <input
+                name="password"
+                [(ngModel)]="password"
+                required
+                autocomplete="current-password"
+                [type]="visible ? 'text':'password'"
+                placeholder="Enter your password"
+              /><button
+                class="icon-button"
+                type="button"
+                (click)="visible=!visible"
+                [attr.aria-label]="visible ? 'Hide password':'Show password'"
+              >
+                <ion-icon [name]="visible ? 'eye-off-outline':'eye-outline'" />
+              </button></div></label
+          ><button
+            class="btn block"
+            type="submit"
+            [disabled]="busy() || !id.trim() || !password"
+          >
+            @if(busy()){<ion-spinner
+              name="crescent"
+              style="width: 18px; height: 18px"
+            />} Sign in <ion-icon name="arrow-forward-outline" />
+          </button>
+        </form>
+        <details class="help-details">
+          <summary>Need help signing in?</summary>
+          <p>
+            Use the institutional ID and password provided for your class account.
+            Check the ID carefully if you cannot sign in.
+          </p>
+        </details>
+      </div>
+    </section>
+  </div></ion-content
+>

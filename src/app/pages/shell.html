@@ -1,0 +1,110 @@
+<div class="app-layout">
+  <aside class="sidebar">
+    <a class="brand" routerLink="/app/home"
+      ><img src="assets/mark.svg" alt="Committee" /><span
+        >committee<small>Work together. Stay on track.</small></span
+      ></a
+    >
+    <p class="nav-section">Workspace</p>
+    <nav aria-label="Main navigation">
+      @for(item of nav();track item.path){<a
+        class="navlink"
+        [routerLink]="'/app/'+item.path"
+        routerLinkActive="active"
+        [attr.aria-label]="item.label"
+        [attr.title]="item.label"
+        ><ion-icon [name]="item.icon" /><span>{{item.label}}</span
+        >@if(item.path==='tasks' && store.tasks().length){<span class="navcount"
+          >{{store.tasks().length}}</span
+        >}</a
+      >}
+    </nav>
+    @if(store.user()?.role!=='admin'){
+    <p class="nav-section">Your team</p>
+    <a class="navlink" routerLink="/app/committees" routerLinkActive="active" aria-label="Committees" title="Committees"
+      ><ion-icon name="people-outline" /><span>Committees</span></a
+    ><a class="navlink" routerLink="/app/sync" routerLinkActive="active" aria-label="Sync center" title="Sync center"
+      ><ion-icon name="sync-outline" /><span>Sync center</span
+      >@if(store.pending().length){<span class="navcount"
+        >{{store.pending().length}}</span
+      >}</a
+    >}
+    <div class="sidebar-bottom">
+      <a class="user-row" routerLink="/app/more" aria-label="Open profile"
+        ><span class="avatar">{{initials()}}</span>
+        <div>
+          <strong>{{store.user()?.name}}</strong><small>{{roleLabel()}}</small>
+        </div></a
+      >
+    </div>
+  </aside>
+  <main class="workspace">
+    <header class="topbar">
+      <a class="brand mobile-brand" routerLink="/app/home"
+        ><img src="assets/mark.svg" alt="" /><span>committee</span></a
+      >
+      <div class="context">
+        <strong
+          >{{store.user()?.role==='admin'?'Administration workspace':'Your
+          committee workspace'}}</strong
+        >Committee Task Monitoring and Attendance
+      </div>
+      <form class="top-search" role="search" (submit)="$event.preventDefault(); find(q.value); q.value=''">
+        <ion-icon name="search-outline" />
+        <input #q type="search" placeholder="Search tasks…" aria-label="Search tasks" />
+      </form>
+      <div class="topbar-actions">
+        <button type="button" class="theme-toggle" (click)="toggleTheme()" [attr.aria-label]="dark()?'Switch to light mode':'Switch to dark mode'" [attr.title]="dark()?'Light mode':'Dark mode'"
+          ><ion-icon [name]="dark()?'sunny-outline':'moon-outline'" /></button>
+        <a class="bell" routerLink="/app/tasks" [queryParams]="{review: store.user()?.role==='member' ? 'Returned' : 'Awaiting review'}" [attr.aria-label]="alerts()+' items need attention'" [attr.title]="store.user()?.role==='member' ? 'Tasks returned to you' : 'Proofs waiting for review'"
+          ><ion-icon name="notifications-outline" />@if(alerts()){<span class="bell-dot">{{alerts()}}</span>}</a
+        >
+        <a
+          routerLink="/app/sync"
+          class="connection"
+          [class.offline]="!store.reachable()"
+          ><span class="dot"></span
+          >{{store.syncing()?'Syncing…':!store.online()?'Offline':!store.reachable()?'Sync
+          unavailable':store.pending().length ? store.pending().length+'
+          pending':'Up to date'}}</a
+        ><a routerLink="/app/more" class="avatar" aria-label="Open profile" title="Profile"
+          >{{initials()}}</a
+        >
+      </div>
+    </header>
+    @if(!store.online() && store.user()?.role!=='admin'){
+    <div class="offline-banner">
+      You're offline. Cached work stays available; changes save on this device.
+    </div>
+    }<ion-content class="screen"
+      >@if(store.user()?.role==='admin' && !store.reachable()){
+      <div class="online-required">
+        <ion-icon name="cloud-offline-outline" />
+        <h1>Connection required</h1>
+        <p class="muted">
+          The administrator dashboard is online only. Changes are disabled.
+        </p>
+        <button
+          class="btn"
+          (click)="store.setOffline(false);store.serverUnavailable.set(false)"
+        >
+          Restore connection
+        </button>
+      </div>
+      }@else{
+      <div class="content-pad"><router-outlet /></div>
+      }</ion-content
+    >
+    <nav class="bottom-nav" aria-label="Mobile navigation">
+      @for(item of mobileNav();track item.path){<a
+        [routerLink]="'/app/'+item.path"
+        routerLinkActive="active"
+        [attr.aria-label]="item.label"
+        [attr.title]="item.label"
+        ><ion-icon [name]="item.icon" /><span
+          >{{item.path==='tasks'?'Tasks':item.label}}</span
+        ></a
+      >}
+    </nav>
+  </main>
+</div>

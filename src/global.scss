@@ -1,0 +1,15 @@
+@import "@ionic/angular/css/core.css";
+@import "@ionic/angular/css/normalize.css";
+@import "@ionic/angular/css/structure.css";
+@import "@ionic/angular/css/typography.css";
+@import "@ionic/angular/css/display.css";
+
+@import "./styles/tokens";
+@import "./styles/layout";
+@import "./styles/components";
+@import "./styles/responsive";
+@import "./styles/glass";
+@import "./styles/accessibility";
+@import "./styles/refresh"; // UI refresh: readability + responsive (remove this line to undo)
+@import "./styles/layout-v2"; // premium layout pass (remove this line to undo)
+@import "./styles/clean"; // flat clean pass (remove this line to undo)

@@ -1,0 +1,213 @@
+<a class="back-link" routerLink="/app/tasks"
+  ><ion-icon name="arrow-back-outline" />Back to tasks</a
+>@if(task;as t){
+<div class="detail-grid">
+  <div>
+    <section class="panel">
+      <span class="eyebrow">{{store.committee(t.committeeId)}}</span>
+      <h1 class="detail-title">{{t.title}}</h1>
+      @if (editable) {
+        <div class="record-actions">
+          <a class="btn secondary" [routerLink]="['/app/tasks',t.id,'edit']"><ion-icon name="create-outline" />Edit task</a>
+          @if(t.status === 'Pending') {
+            <button class="btn danger" (click)="remove()" [disabled]="store.saving()||store.syncing()">
+              <ion-icon name="trash-outline" />Delete task
+            </button>
+          }
+        </div>
+      }
+      <div class="task-flags">
+        <span class="badge">{{t.status}}</span
+        ><span
+          class="badge"
+          [class.success]="t.review==='Approved'"
+          [class.warning]="t.review==='Returned'||t.review==='Awaiting review'"
+          >{{t.review}}</span
+        >@if(store.pendingTask(t.id)){<span class="pending-text"
+          ><ion-icon name="cloud-upload-outline" />Saved on this device</span
+        >}
+      </div>
+      <dl class="metadata">
+        <div>
+          <dt>ASSIGNED TO</dt>
+          <dd>{{store.person(t.assignedTo)}}</dd>
+        </div>
+        <div>
+          <dt>DUE DATE · MANILA</dt>
+          <dd>{{t.dueDate | manila}}</dd>
+        </div>
+        <div>
+          <dt>ASSIGNED BY</dt>
+          <dd>{{store.person(t.assignedBy)}}</dd>
+        </div>
+        <div>
+          <dt>LAST UPDATED</dt>
+          <dd>{{t.updatedAt | manila}}</dd>
+        </div>
+      </dl>
+      @if(t.reason){
+      <div class="info-note warning">
+        <ion-icon name="chatbubble-ellipses-outline" />
+        <div>
+          <strong>A little feedback from your head</strong><br />{{t.reason}}
+        </div>
+      </div>
+      }@if(member&&t.status==='Pending'){<button
+        class="btn"
+        (click)="start()"
+        [disabled]="store.saving()||store.syncing()"
+      >
+        Start working<ion-icon name="arrow-forward-outline" /></button
+      >}
+    </section>
+    <section class="panel space-top">
+      <div class="section-title" style="margin-top: 0">
+        <h2>Photo proof</h2>
+        <span class="small muted">1 photo per task</span>
+      </div>
+      @if(photo()||t.proof){<img
+        class="proof-image"
+        [src]="photo()||t.proof"
+        alt="Task completion proof"
+      />}@else{
+      <p>No proof submitted yet. Add a clear photo when the work is ready.</p>
+      }@if(member&&t.status==='Ongoing'){<label class="upload space-top"
+        ><ion-icon name="camera-outline" /><strong
+          >{{photo()?'Choose a different photo':'Add your completion
+          photo'}}</strong
+        ><span>JPG or PNG · compressed on this device</span
+        ><input
+          type="file"
+          accept="image/*"
+          capture="environment"
+          aria-label="Choose or capture photo proof"
+          (change)="file($event)" [disabled]="processing()||store.saving()||store.syncing()" /></label
+      >@if(native){<button
+        class="btn secondary space-top"
+        (click)="nativePhoto()"
+      >
+        Open device camera</button
+      >}@if(processing()){
+      <p class="loading"><ion-spinner name="dots" />Preparing your photo…</p>
+      }@if(photo()){
+      <div class="form-actions">
+        <button class="btn secondary" (click)="photo.set('')">
+          Remove preview</button
+        ><button
+          class="btn"
+          (click)="submit()"
+          [disabled]="processing()||store.saving()||store.syncing()"
+        >
+          Submit for review<ion-icon name="arrow-forward-outline" />
+        </button>
+      </div>
+      }
+      <p class="footnote">
+        Browser uses a file picker or device camera chooser. Native Camera
+        integration requires an Android build and permission testing.
+      </p>
+      }@if(t.review==='Awaiting review'){
+      <div class="info-note">
+        <ion-icon name="time-outline" />{{member?'Your proof is submitted. Your
+        head will review it after synchronization.':'Check the photo before
+        approving or returning this task.'}}
+      </div>
+      }@if(t.review==='Approved'){
+      <div class="info-note">
+        <ion-icon
+          name="checkmark-circle-outline"
+        />{{store.pendingTask(t.id)?'Approval saved locally. Server confirmation
+        is pending.':'This task has been approved. Thank you for following
+        through.'}}
+      </div>
+      }
+    </section>
+  </div>
+  <aside>
+    <section class="panel">
+      <h2>Where things stand</h2>
+      <div class="timeline">
+        <div class="timeline-row">
+          Assigned<small>A clear task and due date</small>
+        </div>
+        <div class="timeline-row">
+          {{t.status==='Pending'?'Ready to start':'Work in progress'}}<small
+            >{{t.status==='Pending'?'Your next step is to start.':'Keep your
+            head updated.'}}</small
+          >
+        </div>
+        <div class="timeline-row">
+          {{t.review==='Not submitted'?'Proof not submitted':t.review}}<small
+            >{{t.review==='Approved'?'Reviewed by
+            '+store.person(t.approvedBy||t.assignedBy):'Photo proof and
+            review'}}</small
+          >
+        </div>
+      </div>
+    </section>
+    @if(store.user()?.role==='head'&&t.review==='Awaiting review'){
+    <section class="panel space-top">
+      <h2>Review this submission</h2>
+      <p>Approve completed work or return it with a clear next step.</p>
+      <button
+        class="btn block"
+        (click)="review('Approved')"
+        [disabled]="!t.proof||store.saving()||store.syncing()"
+      >
+        Approve task<ion-icon name="checkmark-outline" /></button
+      ><button
+        class="btn secondary block space-top"
+        (click)="returnOpen=true"
+        [disabled]="!t.proof||store.syncing()"
+      >
+        Return with feedback
+      </button>
+    </section>
+    }
+    <div class="info-note">
+      <ion-icon name="cloud-upload-outline" /><span
+        >{{store.pendingTask(t.id)?'Pending changes are saved on this device.
+        They are waiting to sync.':'This is saved data. Open Sync center to
+        check for updates.'}}</span
+      >
+    </div>
+  </aside>
+</div>
+<ion-modal [isOpen]="returnOpen" (didDismiss)="returnOpen=false"
+  ><ng-template
+    ><div class="modal-body">
+      <h2>Return task</h2>
+      <p>Tell the member what needs to change before resubmitting.</p>
+      <label class="field"
+        ><span>Return reason</span
+        ><textarea
+          [(ngModel)]="reason"
+          maxlength="500"
+          placeholder="Describe what needs to be changed"
+          aria-describedby="return-reason-hint"
+        ></textarea>
+        <small id="return-reason-hint">Please enter at least three characters.</small>
+      </label>
+      <div class="form-actions">
+        <button class="btn secondary" (click)="returnOpen=false">Cancel</button
+        ><button
+          class="btn"
+          (click)="review('Returned')"
+          [disabled]="reason.trim().length<3||store.saving()||store.syncing()"
+        >
+          Return task
+        </button>
+      </div>
+    </div></ng-template
+  ></ion-modal
+>}@else{
+<div class="empty">
+  <ion-icon name="lock-closed-outline" />
+  <h2>Task unavailable.</h2>
+  <p>
+    This task isn't in your accessible cache. Sync your data or return to your
+    tasks.
+  </p>
+  <a class="btn" routerLink="/app/tasks">My tasks</a>
+</div>
+}

@@ -1,0 +1,169 @@
+{
+  "test": "Scale test: 3,031 accounts, 30 committees, 90,000 tasks, 40,940 time-ins (current school year)",
+  "environment": {
+    "testedAt": "2026-12-06T08:10:28.190Z",
+    "os": "Windows_NT 10.0.26300 (x64)",
+    "cpu": "13th Gen Intel(R) Core(TM) i5-13450HX",
+    "cpuCores": 16,
+    "ramGB": 7.7,
+    "node": "v24.19.0",
+    "database": "PostgreSQL 16.16 (local)"
+  },
+  "perRole": {
+    "member": {
+      "account": "S-0001",
+      "payloadKB": 28,
+      "medianMs": 16,
+      "tasksReturned": 30
+    },
+    "head": {
+      "account": "FAC-001",
+      "payloadKB": 866,
+      "medianMs": 59,
+      "tasksReturned": 3000
+    },
+    "admin": {
+      "account": "ADM-001",
+      "payloadKB": 3071,
+      "medianMs": 191,
+      "tasksReturned": 2000
+    }
+  },
+  "membersReadCrash": {
+    "levels": [
+      {
+        "users": 10,
+        "p50ms": 8727,
+        "p95ms": 15299,
+        "errors": 0
+      },
+      {
+        "users": 25,
+        "p50ms": 25794,
+        "p95ms": 29706,
+        "errors": 0
+      },
+      {
+        "users": 50,
+        "result": "API process crashed: JavaScript heap out of memory"
+      }
+    ]
+  },
+  "membersRead": [
+    {
+      "users": 1,
+      "reqPerSec": 54,
+      "p50ms": 16,
+      "p95ms": 32,
+      "p99ms": 39,
+      "errors": 0
+    },
+    {
+      "users": 10,
+      "reqPerSec": 373,
+      "p50ms": 26,
+      "p95ms": 36,
+      "p99ms": 41,
+      "errors": 0
+    },
+    {
+      "users": 25,
+      "reqPerSec": 391,
+      "p50ms": 64,
+      "p95ms": 80,
+      "p99ms": 87,
+      "errors": 0
+    },
+    {
+      "users": 50,
+      "reqPerSec": 391,
+      "p50ms": 129,
+      "p95ms": 147,
+      "p99ms": 159,
+      "errors": 0
+    },
+    {
+      "users": 100,
+      "reqPerSec": 389,
+      "p50ms": 262,
+      "p95ms": 295,
+      "p99ms": 309,
+      "errors": 0
+    }
+  ],
+  "headsRead": [
+    {
+      "users": 1,
+      "reqPerSec": 15,
+      "p50ms": 64,
+      "p95ms": 96,
+      "p99ms": 110,
+      "errors": 0
+    },
+    {
+      "users": 5,
+      "reqPerSec": 34,
+      "p50ms": 149,
+      "p95ms": 193,
+      "p99ms": 227,
+      "errors": 0
+    },
+    {
+      "users": 10,
+      "reqPerSec": 33,
+      "p50ms": 306,
+      "p95ms": 369,
+      "p99ms": 426,
+      "errors": 0
+    },
+    {
+      "users": 30,
+      "reqPerSec": 33,
+      "p50ms": 972,
+      "p95ms": 1100,
+      "p99ms": 1125,
+      "errors": 0
+    }
+  ],
+  "writes": [
+    {
+      "writers": 10,
+      "totalSeconds": 0.07,
+      "writesPerSec": 147.5,
+      "p50ms": 64,
+      "p95ms": 67,
+      "maxMs": 67,
+      "failed": 0,
+      "rowsChangedInDb": 10
+    },
+    {
+      "writers": 50,
+      "totalSeconds": 0.23,
+      "writesPerSec": 214.7,
+      "p50ms": 173,
+      "p95ms": 224,
+      "maxMs": 232,
+      "failed": 0,
+      "rowsChangedInDb": 50
+    },
+    {
+      "writers": 100,
+      "totalSeconds": 0.47,
+      "writesPerSec": 213,
+      "p50ms": 333,
+      "p95ms": 463,
+      "maxMs": 466,
+      "failed": 0,
+      "rowsChangedInDb": 100
+    }
+  ],
+  "analytics": {
+    "allCommitteesMedianMs": 66,
+    "oneCommitteeMedianMs": 15,
+    "runs": 20
+  },
+  "storageMB": {
+    "operational": 33.7,
+    "warehouse": 19.6
+  }
+}

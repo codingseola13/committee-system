@@ -1,0 +1,696 @@
+{
+  "test": "TC-PERF-01..03",
+  "environment": {
+    "testedAt": "2026-12-06T02:34:49.447Z",
+    "os": "Windows_NT 10.0.26300 (x64)",
+    "cpu": "13th Gen Intel(R) Core(TM) i5-13450HX",
+    "cpuCores": 16,
+    "ramGB": 7.7,
+    "node": "v24.19.0",
+    "database": "MariaDB 10.4.32-MariaDB (XAMPP)"
+  },
+  "runsPerCondition": 30,
+  "warmupRuns": 3,
+  "cachePolicy": "SQL_NO_CACHE on every statement; InnoDB buffer pool warm (same for both phases); single client, no concurrency",
+  "dataset": {
+    "tasks": 15355,
+    "attendance": 6987,
+    "committees": 19,
+    "assignees": 409,
+    "statusReviewDistribution": [
+      {
+        "status": "Done",
+        "review": "Approved",
+        "n": 10707
+      },
+      {
+        "status": "Done",
+        "review": "Awaiting review",
+        "n": 661
+      },
+      {
+        "status": "Ongoing",
+        "review": "Not submitted",
+        "n": 1606
+      },
+      {
+        "status": "Ongoing",
+        "review": "Returned",
+        "n": 810
+      },
+      {
+        "status": "Pending",
+        "review": "Not submitted",
+        "n": 1571
+      }
+    ]
+  },
+  "summary": [
+    {
+      "id": "Q-01",
+      "purpose": "Overdue work list: unfinished tasks past their deadline, oldest first (admin monitoring)",
+      "rowsReturned": 50,
+      "rowsInTable": 15355,
+      "baselineMedianMs": 5.164,
+      "optimizedMedianMs": 0.556,
+      "changePct": 89.2,
+      "sameResult": true,
+      "baselinePlan": [
+        "tasks: type=ALL, key=NULL, rows=15462, extra=Using where; Using filesort"
+      ],
+      "optimizedPlan": [
+        "tasks: type=range, key=ix_tasks_due, rows=7528, extra=Using index condition; Using where"
+      ]
+    },
+    {
+      "id": "Q-02",
+      "purpose": "Committee backlog: one committee's pending tasks due before a date (head view)",
+      "rowsReturned": 115,
+      "rowsInTable": 15355,
+      "baselineMedianMs": 1.786,
+      "optimizedMedianMs": 0.503,
+      "changePct": 71.8,
+      "sameResult": true,
+      "baselinePlan": [
+        "tasks: type=ref, key=fk_tasks_committee, rows=977, extra=Using index condition; Using where; Using filesort"
+      ],
+      "optimizedPlan": [
+        "tasks: type=range, key=ix_tasks_committee_status_due, rows=115, extra=Using index condition"
+      ]
+    },
+    {
+      "id": "Q-03",
+      "purpose": "Review queue: submissions still awaiting review, counted per committee (dashboard)",
+      "rowsReturned": 18,
+      "rowsInTable": 15355,
+      "baselineMedianMs": 12.942,
+      "optimizedMedianMs": 1.303,
+      "changePct": 89.9,
+      "sameResult": true,
+      "baselinePlan": [
+        "c: type=index, key=uq_committees_name_year, rows=19, extra=Using index; Using temporary; Using filesort",
+        "t: type=ref, key=fk_tasks_committee, rows=406, extra=Using where"
+      ],
+      "optimizedPlan": [
+        "c: type=index, key=uq_committees_name_year, rows=19, extra=Using index; Using temporary; Using filesort",
+        "t: type=ref, key=ix_tasks_review_committee, rows=104, extra=Using where; Using index"
+      ]
+    }
+  ],
+  "writeCost": {
+    "insert2000RowsMedianMs": {
+      "before": 40.72,
+      "after": 61.53
+    },
+    "tasksTableSizeAfter": {
+      "data_mb": "2.50",
+      "index_mb": "8.31"
+    }
+  },
+  "sql": {
+    "Q-01": {
+      "sql": "SELECT SQL_NO_CACHE task_id, title, committee_id, assigned_to, due_date FROM tasks WHERE due_date < ? AND status IN ('Pending','Ongoing') ORDER BY due_date, task_id LIMIT 50",
+      "params": [
+        "2026-06-01 00:00:00"
+      ]
+    },
+    "Q-02": {
+      "sql": "SELECT SQL_NO_CACHE task_id, title, assigned_to, due_date FROM tasks WHERE committee_id = ? AND status = ? AND due_date < ? ORDER BY due_date, task_id",
+      "params": [
+        "c2025-8",
+        "Pending",
+        "2026-03-01 00:00:00"
+      ]
+    },
+    "Q-03": {
+      "sql": "SELECT SQL_NO_CACHE c.name, c.school_year, COUNT(*) AS awaiting FROM tasks t JOIN committees c ON c.committee_id = t.committee_id WHERE t.review = ? GROUP BY c.committee_id, c.name, c.school_year ORDER BY awaiting DESC, c.name, c.school_year",
+      "params": [
+        "Awaiting review"
+      ]
+    }
+  },
+  "raw": {
+    "baseline": {
+      "Q-01": {
+        "plan": {
+          "explain": [
+            {
+              "id": 1,
+              "select_type": "SIMPLE",
+              "table": "tasks",
+              "type": "ALL",
+              "possible_keys": null,
+              "key": null,
+              "key_len": null,
+              "ref": null,
+              "rows": "15462",
+              "Extra": "Using where; Using filesort"
+            }
+          ],
+          "analyze": {
+            "query_block": {
+              "select_id": 1,
+              "r_loops": 1,
+              "r_total_time_ms": 5.1707,
+              "read_sorted_file": {
+                "r_rows": 50,
+                "filesort": {
+                  "sort_key": "tasks.due_date, tasks.task_id",
+                  "r_loops": 1,
+                  "r_total_time_ms": 5.0115,
+                  "r_limit": 50,
+                  "r_used_priority_queue": true,
+                  "r_output_rows": 51,
+                  "table": {
+                    "table_name": "tasks",
+                    "access_type": "ALL",
+                    "r_loops": 1,
+                    "rows": 15462,
+                    "r_rows": 15355,
+                    "r_total_time_ms": 2.5477,
+                    "filtered": 100,
+                    "r_filtered": 25.913,
+                    "attached_condition": "tasks.due_date < '2026-06-01 00:00:00' and tasks.`status` in ('Pending','Ongoing')"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "timing": {
+          "ms": [
+            5.583,
+            5.277,
+            5.114,
+            5.42,
+            5.365,
+            5.398,
+            5.145,
+            5.174,
+            5.55,
+            5.083,
+            4.845,
+            5.236,
+            5.498,
+            5.954,
+            5.797,
+            4.979,
+            5.199,
+            4.788,
+            4.791,
+            4.988,
+            5.159,
+            5.169,
+            4.926,
+            4.838,
+            5.088,
+            4.936,
+            5.072,
+            5.081,
+            5.23,
+            7.361
+          ],
+          "median": 5.164,
+          "hash": "2798c0b40bc2f251"
+        }
+      },
+      "Q-02": {
+        "plan": {
+          "explain": [
+            {
+              "id": 1,
+              "select_type": "SIMPLE",
+              "table": "tasks",
+              "type": "ref",
+              "possible_keys": "fk_tasks_committee",
+              "key": "fk_tasks_committee",
+              "key_len": "258",
+              "ref": "const",
+              "rows": "977",
+              "Extra": "Using index condition; Using where; Using filesort"
+            }
+          ],
+          "analyze": {
+            "query_block": {
+              "select_id": 1,
+              "r_loops": 1,
+              "r_total_time_ms": 1.7323,
+              "read_sorted_file": {
+                "r_rows": 115,
+                "filesort": {
+                  "sort_key": "tasks.due_date, tasks.task_id",
+                  "r_loops": 1,
+                  "r_total_time_ms": 1.6368,
+                  "r_used_priority_queue": false,
+                  "r_output_rows": 115,
+                  "r_buffer_size": "511Kb",
+                  "table": {
+                    "table_name": "tasks",
+                    "access_type": "ref",
+                    "possible_keys": [
+                      "fk_tasks_committee"
+                    ],
+                    "key": "fk_tasks_committee",
+                    "key_length": "258",
+                    "used_key_parts": [
+                      "committee_id"
+                    ],
+                    "ref": [
+                      "const"
+                    ],
+                    "r_loops": 1,
+                    "rows": 977,
+                    "r_rows": 977,
+                    "r_total_time_ms": 1.3637,
+                    "filtered": 100,
+                    "r_filtered": 11.771,
+                    "index_condition": "tasks.committee_id = 'c2025-8'",
+                    "attached_condition": "tasks.committee_id <=> 'c2025-8' and tasks.`status` = 'Pending' and tasks.due_date < '2026-03-01 00:00:00'"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "timing": {
+          "ms": [
+            1.624,
+            2.599,
+            3.064,
+            2.273,
+            1.753,
+            1.524,
+            3.338,
+            1.986,
+            1.773,
+            2.153,
+            1.686,
+            1.615,
+            1.708,
+            1.837,
+            1.807,
+            1.731,
+            1.664,
+            1.799,
+            1.686,
+            1.682,
+            1.64,
+            1.68,
+            1.602,
+            2.285,
+            2.445,
+            2.391,
+            1.658,
+            1.949,
+            1.861,
+            4.856
+          ],
+          "median": 1.786,
+          "hash": "6b6a8a1cc9dad919"
+        }
+      },
+      "Q-03": {
+        "plan": {
+          "explain": [
+            {
+              "id": 1,
+              "select_type": "SIMPLE",
+              "table": "c",
+              "type": "index",
+              "possible_keys": "PRIMARY",
+              "key": "uq_committees_name_year",
+              "key_len": "358",
+              "ref": null,
+              "rows": "19",
+              "Extra": "Using index; Using temporary; Using filesort"
+            },
+            {
+              "id": 1,
+              "select_type": "SIMPLE",
+              "table": "t",
+              "type": "ref",
+              "possible_keys": "fk_tasks_committee",
+              "key": "fk_tasks_committee",
+              "key_len": "258",
+              "ref": "committee_db.c.committee_id",
+              "rows": "406",
+              "Extra": "Using where"
+            }
+          ],
+          "analyze": {
+            "query_block": {
+              "select_id": 1,
+              "r_loops": 1,
+              "r_total_time_ms": 13.238,
+              "filesort": {
+                "sort_key": "count(0) desc, c.`name`, c.school_year",
+                "r_loops": 1,
+                "r_total_time_ms": 0.0147,
+                "r_used_priority_queue": false,
+                "r_output_rows": 18,
+                "r_buffer_size": "32Kb",
+                "temporary_table": {
+                  "table": {
+                    "table_name": "t",
+                    "access_type": "ref",
+                    "possible_keys": [
+                      "fk_tasks_committee"
+                    ],
+                    "key": "fk_tasks_committee",
+                    "key_length": "258",
+                    "used_key_parts": [
+                      "committee_id"
+                    ],
+                    "ref": [
+                      "committee_db.c.committee_id"
+                    ],
+                    "r_loops": 19,
+                    "rows": 406,
+                    "r_rows": 808.16,
+                    "r_total_time_ms": 11.538,
+                    "filtered": 100,
+                    "r_filtered": 4.3048,
+                    "attached_condition": "t.review = 'Awaiting review'"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "timing": {
+          "ms": [
+            12.272,
+            11.84,
+            11.467,
+            15.239,
+            15.346,
+            13.343,
+            14.443,
+            12.972,
+            13.633,
+            14.594,
+            16.131,
+            13.171,
+            13.795,
+            13.237,
+            12.75,
+            12.761,
+            12.679,
+            12.886,
+            13.067,
+            12.72,
+            12.628,
+            12.644,
+            12.455,
+            13.02,
+            12.309,
+            13.457,
+            10.978,
+            12.326,
+            12.913,
+            13.545
+          ],
+          "median": 12.942,
+          "hash": "5ed28bdabc7c169a"
+        }
+      }
+    },
+    "optimized": {
+      "Q-01": {
+        "plan": {
+          "explain": [
+            {
+              "id": 1,
+              "select_type": "SIMPLE",
+              "table": "tasks",
+              "type": "range",
+              "possible_keys": "ix_tasks_due",
+              "key": "ix_tasks_due",
+              "key_len": "7",
+              "ref": null,
+              "rows": "7528",
+              "Extra": "Using index condition; Using where"
+            }
+          ],
+          "analyze": {
+            "query_block": {
+              "select_id": 1,
+              "r_loops": 1,
+              "r_total_time_ms": 0.49,
+              "table": {
+                "table_name": "tasks",
+                "access_type": "range",
+                "possible_keys": [
+                  "ix_tasks_due"
+                ],
+                "key": "ix_tasks_due",
+                "key_length": "7",
+                "used_key_parts": [
+                  "due_date"
+                ],
+                "r_loops": 1,
+                "rows": 7528,
+                "r_rows": 200,
+                "r_total_time_ms": 0.4609,
+                "filtered": 100,
+                "r_filtered": 25,
+                "index_condition": "tasks.due_date < '2026-06-01 00:00:00'",
+                "attached_condition": "tasks.`status` in ('Pending','Ongoing')"
+              }
+            }
+          }
+        },
+        "timing": {
+          "ms": [
+            1.371,
+            0.924,
+            0.846,
+            0.758,
+            0.899,
+            0.808,
+            0.728,
+            1.13,
+            0.612,
+            0.572,
+            0.579,
+            0.612,
+            0.531,
+            0.588,
+            0.557,
+            0.877,
+            0.556,
+            0.423,
+            0.419,
+            0.524,
+            0.485,
+            0.47,
+            0.391,
+            0.474,
+            0.518,
+            0.531,
+            0.452,
+            0.484,
+            0.413,
+            0.395
+          ],
+          "median": 0.556,
+          "hash": "2798c0b40bc2f251"
+        }
+      },
+      "Q-02": {
+        "plan": {
+          "explain": [
+            {
+              "id": 1,
+              "select_type": "SIMPLE",
+              "table": "tasks",
+              "type": "range",
+              "possible_keys": "fk_tasks_committee,ix_tasks_due,ix_tasks_committee_status_due",
+              "key": "ix_tasks_committee_status_due",
+              "key_len": "307",
+              "ref": null,
+              "rows": "115",
+              "Extra": "Using index condition"
+            }
+          ],
+          "analyze": {
+            "query_block": {
+              "select_id": 1,
+              "r_loops": 1,
+              "r_total_time_ms": 1.5179,
+              "table": {
+                "table_name": "tasks",
+                "access_type": "range",
+                "possible_keys": [
+                  "fk_tasks_committee",
+                  "ix_tasks_due",
+                  "ix_tasks_committee_status_due"
+                ],
+                "key": "ix_tasks_committee_status_due",
+                "key_length": "307",
+                "used_key_parts": [
+                  "committee_id",
+                  "status",
+                  "due_date"
+                ],
+                "r_loops": 1,
+                "rows": 115,
+                "r_rows": 115,
+                "r_total_time_ms": 1.4917,
+                "filtered": 0.7638,
+                "r_filtered": 100,
+                "index_condition": "tasks.committee_id = 'c2025-8' and tasks.`status` = 'Pending' and tasks.due_date < '2026-03-01 00:00:00'"
+              }
+            }
+          }
+        },
+        "timing": {
+          "ms": [
+            0.484,
+            0.506,
+            0.481,
+            0.429,
+            0.456,
+            0.5,
+            0.517,
+            0.492,
+            0.49,
+            0.492,
+            0.52,
+            0.496,
+            0.448,
+            0.468,
+            0.517,
+            0.557,
+            0.472,
+            0.496,
+            0.418,
+            0.892,
+            0.526,
+            0.549,
+            0.432,
+            0.51,
+            1.195,
+            0.506,
+            0.554,
+            0.521,
+            0.528,
+            0.512
+          ],
+          "median": 0.503,
+          "hash": "6b6a8a1cc9dad919"
+        }
+      },
+      "Q-03": {
+        "plan": {
+          "explain": [
+            {
+              "id": 1,
+              "select_type": "SIMPLE",
+              "table": "c",
+              "type": "index",
+              "possible_keys": "PRIMARY",
+              "key": "uq_committees_name_year",
+              "key_len": "358",
+              "ref": null,
+              "rows": "19",
+              "Extra": "Using index; Using temporary; Using filesort"
+            },
+            {
+              "id": 1,
+              "select_type": "SIMPLE",
+              "table": "t",
+              "type": "ref",
+              "possible_keys": "fk_tasks_committee,ix_tasks_committee_status_due,ix_tasks_review_committee",
+              "key": "ix_tasks_review_committee",
+              "key_len": "340",
+              "ref": "const,committee_db.c.committee_id",
+              "rows": "104",
+              "Extra": "Using where; Using index"
+            }
+          ],
+          "analyze": {
+            "query_block": {
+              "select_id": 1,
+              "r_loops": 1,
+              "r_total_time_ms": 1.4066,
+              "filesort": {
+                "sort_key": "count(0) desc, c.`name`, c.school_year",
+                "r_loops": 1,
+                "r_total_time_ms": 0.0205,
+                "r_used_priority_queue": false,
+                "r_output_rows": 18,
+                "r_buffer_size": "32Kb",
+                "temporary_table": {
+                  "table": {
+                    "table_name": "t",
+                    "access_type": "ref",
+                    "possible_keys": [
+                      "fk_tasks_committee",
+                      "ix_tasks_committee_status_due",
+                      "ix_tasks_review_committee"
+                    ],
+                    "key": "ix_tasks_review_committee",
+                    "key_length": "340",
+                    "used_key_parts": [
+                      "review",
+                      "committee_id"
+                    ],
+                    "ref": [
+                      "const",
+                      "committee_db.c.committee_id"
+                    ],
+                    "r_loops": 19,
+                    "rows": 104,
+                    "r_rows": 34.789,
+                    "r_total_time_ms": 0.2632,
+                    "filtered": 100,
+                    "r_filtered": 100,
+                    "attached_condition": "t.review = 'Awaiting review'",
+                    "using_index": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "timing": {
+          "ms": [
+            1.236,
+            1.305,
+            1.313,
+            1.295,
+            1.181,
+            1.125,
+            1.305,
+            1.426,
+            1.394,
+            1.405,
+            1.47,
+            1.454,
+            1.649,
+            1.422,
+            1.316,
+            1.274,
+            1.278,
+            1.22,
+            1.22,
+            1.197,
+            1.245,
+            1.281,
+            1.391,
+            1.37,
+            1.666,
+            1.23,
+            1.341,
+            1.243,
+            1.302,
+            1.225
+          ],
+          "median": 1.303,
+          "hash": "5ed28bdabc7c169a"
+        }
+      }
+    }
+  }
+}

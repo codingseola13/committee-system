@@ -1,0 +1,111 @@
+{
+  "test": "TC-DIST / TC-DR-02,03",
+  "environment": {
+    "testedAt": "2026-12-06T02:40:24.239Z",
+    "os": "Windows_NT 10.0.26300 (x64)",
+    "cpu": "13th Gen Intel(R) Core(TM) i5-13450HX",
+    "cpuCores": 16,
+    "ramGB": 7.7,
+    "node": "v24.19.0",
+    "database": "MariaDB 10.4.32-MariaDB-log (XAMPP)"
+  },
+  "topology": {
+    "primary": "MariaDB 10.4.32 port 3307 (XAMPP), log-bin, server-id 1",
+    "replica": "MariaDB 10.4.32 port 3308, server-id 2, read_only=1, replicate_wild_do_table=committee_db.%, committee_dw.%",
+    "mode": "asynchronous binlog replication (ROW format)"
+  },
+  "singleRowLagMs": [
+    1.7,
+    0.9,
+    1.6,
+    1,
+    1.5,
+    0.8,
+    0.4,
+    0.4,
+    0.5,
+    0.6,
+    1.4,
+    0.9,
+    22.3,
+    14.3,
+    1.2,
+    1,
+    1.3,
+    0.6,
+    0.7,
+    1.1
+  ],
+  "burst": {
+    "rows": 1000,
+    "primaryWriteMs": 157,
+    "replicaVisibleAfterMs": 53
+  },
+  "outage": {
+    "primaryStoppedAt": "2026-12-06T02:40:24.842Z",
+    "primaryRestartedAt": "2026-12-06T02:40:26.932Z",
+    "writeUnavailableMs": 2090
+  },
+  "checksumsBefore": {
+    "primary": {
+      "committee_db.tasks": "1143566525",
+      "committee_db.attendance": "440282135",
+      "committee_db.users": "3024779302",
+      "committee_db.audit_log": "686910352",
+      "committee_dw.fact_task": "3046001461"
+    },
+    "replica": {
+      "committee_db.tasks": "1143566525",
+      "committee_db.attendance": "440282135",
+      "committee_db.users": "3024779302",
+      "committee_db.audit_log": "686910352",
+      "committee_dw.fact_task": "3046001461"
+    }
+  },
+  "checksumsAfter": {
+    "primary": {
+      "committee_db.tasks": "1143566525",
+      "committee_db.attendance": "440282135",
+      "committee_db.users": "3024779302",
+      "committee_db.audit_log": "686910352",
+      "committee_dw.fact_task": "3046001461"
+    },
+    "replica": {
+      "committee_db.tasks": "1143566525",
+      "committee_db.attendance": "440282135",
+      "committee_db.users": "3024779302",
+      "committee_db.audit_log": "686910352",
+      "committee_dw.fact_task": "3046001461"
+    }
+  },
+  "results": [
+    {
+      "id": "TC-DIST-01",
+      "method": "SHOW SLAVE STATUS + CHECKSUM TABLE on 5 tables (both servers)",
+      "expected": "Replication threads running; checksums equal",
+      "observed": "IO=Yes, SQL=Yes, behind=0s; all 5 checksums equal",
+      "status": "PASS"
+    },
+    {
+      "id": "TC-DIST-02",
+      "method": "20 single-row inserts, then one 1,000-row insert on the primary",
+      "expected": "Rows appear on the replica within 5 s",
+      "observed": "single-row lag median 1.0 ms (max 22.3 ms); 1,000-row burst visible after 53.3 ms",
+      "status": "PASS"
+    },
+    {
+      "id": "TC-DIST-03",
+      "method": "Shut down the primary; read from the replica",
+      "expected": "Primary unreachable; replica still serves reads; writes refused",
+      "observed": "primary reachable=false; replica tasks=16375, warehouse facts=15355; IO thread=Connecting; write as committee_app -> 1290 The MariaDB server is running with the --read-only option so it cannot execute this statement",
+      "status": "PASS"
+    },
+    {
+      "id": "TC-DR-03",
+      "method": "Restart primary, delete the 1,020 test rows, compare checksums",
+      "expected": "Replica reconnects, applies the delete, checksums equal",
+      "observed": "IO=Yes, SQL=Yes; delete visible after 171 ms; all 5 checksums equal",
+      "status": "PASS"
+    }
+  ]
+}

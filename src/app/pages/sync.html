@@ -1,0 +1,127 @@
+<div class="page-heading">
+  <div>
+    <h1>
+      {{store.user()?.role==='admin'?'Review & activity':'Your work, safely in
+      sync.'}}
+    </h1>
+    <p>Device saves, accepted changes, and anything that needs attention.</p>
+  </div>
+</div>
+<div class="panel">
+  <div style="display: flex; gap: 18px; align-items: center">
+    <span class="task-symbol"
+      ><ion-icon
+        [name]="store.reachable()?'cloud-done-outline':'cloud-offline-outline'"
+    /></span>
+    <div>
+      <h2 style="margin: 0 0 7px">{{status}}</h2>
+      <span class="small muted"
+        >Last successful sync · {{store.lastSync() | manila}}</span
+      >
+    </div>
+  </div>
+  <div class="form-actions">
+    <span class="small muted" style="margin-right: auto"
+      >{{store.pending().length}} actions waiting</span
+    ><button
+      class="btn"
+      (click)="store.sync()"
+      [disabled]="store.syncing()||store.saving()||!store.reachable()"
+    >
+      @if(store.syncing()){<ion-spinner
+        name="crescent"
+        style="width: 17px; height: 17px"
+      />}@else{<ion-icon name="sync-outline" />}Sync now
+    </button>
+  </div>
+</div>
+@if(store.queue().length){
+<div class="section-title"><h2>Device queue</h2></div>
+<div class="panel">
+  @for(op of store.queue();track op.id){
+  <div class="list-row">
+    <div>
+      <strong>{{op.command.type.replace('.',' · ')}}</strong
+      ><small>{{targetOf(op.command)}} · {{op.time | manila}}</small
+      >@if(op.error){<small class="danger-text">{{op.error}}</small>}
+    </div>
+    <span class="badge" [class.warning]="op.state!=='pending'"
+      >{{op.state}}</span
+    >
+  </div>
+  }
+</div>
+}@else{
+<div class="info-note">
+  <ion-icon name="checkmark-circle-outline" />No queued changes on this device.
+  Accepted updates are in your cached records.
+</div>
+}@if(store.user()?.role!=='member'){
+<div class="section-title"><h2>Review flags</h2></div>
+<div class="panel">
+  @for(f of flags;track f.id){
+  <div class="list-row">
+    <div>
+      <strong>{{f.target}}</strong><small>{{f.message}}</small
+      ><small>{{store.person(f.actorId)}} · {{f.time | manila}}</small>
+    </div>
+    @if(!f.acknowledged){<button
+      class="btn secondary"
+      (click)="acknowledge(f.id)"
+      [disabled]="store.saving()||store.syncing()"
+    >
+      Acknowledge</button
+    >}@else{<span class="badge success">Reviewed</span>}
+  </div>
+  }@empty{
+  <p>No conflicts or attendance flags in your current cache.</p>
+  }
+</div>
+<div class="section-title"><h2>Recent activity</h2></div>
+<div class="panel">
+  @for(a of store.data().audit.slice(0,20);track a.id){
+  <div class="list-row">
+    <div>
+      <strong>{{a.action.replace('.',' · ')}}</strong
+      ><small>{{store.person(a.actorId)}} · {{a.time | manila}}</small
+      ><small>{{a.target}}</small>
+    </div>
+    <ion-icon name="checkmark-circle-outline" class="muted" />
+  </div>
+  }@empty{
+  <p>Recent accepted changes will appear here.</p>
+  }
+</div>
+}
+<details class="panel space-top">
+  <summary style="cursor: pointer; font-size: 13px; font-weight: 600">
+    Connection testing
+  </summary>
+  <p>
+    These controls simulate connectivity and server conflicts. They do not
+    change your computer's internet connection.
+  </p>
+  <label class="check-label"
+    ><input
+      type="checkbox"
+      [checked]="store.forcedOffline()"
+      (change)="store.toggleOffline()"
+    />Simulate offline mode</label
+  ><label class="check-label"
+    ><input
+      type="checkbox"
+      [checked]="store.serverUnavailable()"
+      (change)="store.serverUnavailable.set(!store.serverUnavailable());store.sync()"
+    />Simulate server unavailable</label
+  >@if(store.user()?.role==='head'){<button
+    class="btn secondary space-top"
+    (click)="store.simulateConflict()"
+  >
+    Simulate competing approval
+  </button>
+  <p class="small">
+    Go offline, review a submitted task, then run this scenario. Reconnect to
+    preserve the server's earlier approval and inspect the later flag.
+  </p>
+  }
+</details>

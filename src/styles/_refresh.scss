@@ -1,0 +1,952 @@
+// =====================================================================
+// UI refresh (Dec 2026): readability, layout fixes, responsive behavior.
+// Loaded LAST from global.scss, so it overrides the original style files
+// without editing them. Delete the import line to go back to the old look.
+//
+// Type: Atkinson Hyperlegible Next, made by the Braille Institute for
+// legibility. Bundled with the app, so it also works offline.
+// Scale (base 16px): 13 meta, 14.5 secondary, 16 body, 18.5 card title,
+// 22 section title, 28-34 page title.
+// Breakpoints: >=1280 wide laptop, 1024-1279 laptop, 768-1023 tablet
+// (icon rail), <768 phone (bottom navigation), <380 small phones.
+// =====================================================================
+
+:root {
+  --ion-font-family: "Atkinson Hyperlegible Next Variable", -apple-system,
+    BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --muted: #4a605a; // darker than before: passes WCAG AA on white and on the page background
+  --fs-meta: 0.8125rem; // 13.8px at the 17px root, the smallest text
+  --fs-small: 0.9375rem;
+  --fs-body: 1rem;
+  --fs-card: 1.25rem;
+  --fs-section: 1.5rem;
+  --fs-page: clamp(1.875rem, 1.3rem + 1.7vw, 2.375rem);
+  --tap: 48px; // minimum touch target
+}
+
+html {
+  font-size: 100%;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+html,
+body,
+ion-app {
+  font-family: var(--ion-font-family);
+  font-size: var(--fs-body);
+  line-height: 1.5;
+}
+
+// ---------------------------------------------------------------- sidebar
+.sidebar {
+  width: 268px;
+  padding: 28px 16px 20px;
+  overflow-y: auto;
+}
+.brand {
+  font-size: 1.5rem;
+  letter-spacing: -0.5px;
+}
+.brand small {
+  font-size: var(--fs-meta);
+  letter-spacing: 0;
+  text-transform: none;
+  font-weight: 500;
+  margin-top: 2px;
+}
+.nav-section {
+  font-size: var(--fs-meta);
+  letter-spacing: 0;
+  text-transform: none;
+  font-weight: 700;
+  color: #6b7c75;
+  margin: 32px 12px 8px;
+}
+.navlink {
+  min-height: var(--tap);
+  padding: 10px 12px;
+  gap: 12px;
+  font-size: var(--fs-body);
+  font-weight: 600;
+  line-height: 1.25;
+  color: #4f625b;
+}
+.navlink:hover {
+  background: #f1f6f2;
+}
+.navlink.active {
+  color: #135a52;
+}
+// Label takes the free space; long labels wrap on their own line
+// instead of squeezing the counter.
+.navlink > span:not(.navcount) {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+// Fix: the counter used to break into two lines ("1" over "3").
+.navlink .navcount {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  min-width: 28px;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--fs-meta);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  color: #135a52;
+}
+.user-row strong {
+  font-size: var(--fs-small);
+}
+.user-row small {
+  font-size: var(--fs-meta);
+}
+.avatar {
+  width: 42px;
+  height: 42px;
+  font-size: var(--fs-small);
+}
+
+// ----------------------------------------------------------------- topbar
+.topbar {
+  min-height: 76px;
+  padding: 0 36px;
+}
+.topbar .context {
+  font-size: var(--fs-small);
+}
+.topbar .context strong {
+  font-size: var(--fs-body);
+}
+.connection {
+  font-size: var(--fs-meta);
+  font-weight: 600;
+  padding: 8px 14px;
+  min-height: 36px;
+  white-space: nowrap;
+}
+.dot {
+  width: 8px;
+  height: 8px;
+}
+.offline-banner {
+  font-size: var(--fs-small);
+  padding: 10px 20px;
+}
+.content-pad {
+  padding: 32px 36px 56px;
+  max-width: 1280px;
+}
+
+// ---------------------------------------------------------- page headings
+.page-heading {
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+}
+.page-heading > div {
+  flex: 1 1 320px;
+  min-width: 0;
+}
+.page-heading h1 {
+  font-size: var(--fs-page);
+  letter-spacing: -0.5px;
+}
+.page-heading p {
+  font-size: var(--fs-body);
+  max-width: 65ch;
+}
+.eyebrow {
+  font-size: var(--fs-meta);
+  letter-spacing: 0.2px;
+  text-transform: none;
+  font-weight: 700;
+}
+.section-title h2 {
+  font-size: var(--fs-section);
+  letter-spacing: -0.2px;
+}
+.text-link {
+  font-size: var(--fs-small);
+  min-height: 40px;
+}
+.small {
+  font-size: var(--fs-small);
+}
+
+// ------------------------------------------------------------ components
+.hero .eyebrow {
+  font-size: var(--fs-meta);
+  letter-spacing: 0;
+}
+.stat strong {
+  margin: 8px 0 2px;
+  letter-spacing: -0.5px;
+}
+.hero h2 {
+  font-size: clamp(1.5rem, 1.1rem + 1.4vw, 2rem);
+  line-height: 1.2;
+}
+.hero p {
+  font-size: var(--fs-body);
+  line-height: 1.55;
+}
+.hero .light-button {
+  font-size: var(--fs-small);
+  min-height: 44px;
+}
+.hero-art strong {
+  font-size: 2.125rem;
+}
+.hero-art span {
+  font-size: var(--fs-meta);
+}
+
+.stats {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.hero > div:first-child {
+  min-width: 0;
+}
+.hero-art {
+  width: 136px;
+  height: 136px;
+  flex-shrink: 0;
+}
+.hero-art span {
+  display: block;
+  max-width: 88px;
+  margin: 2px auto 0;
+  text-align: center;
+  line-height: 1.2;
+}
+.stat-top {
+  font-size: var(--fs-small);
+}
+.stat strong {
+  font-size: 2rem;
+}
+.stat small {
+  font-size: var(--fs-meta);
+}
+
+.panel {
+  padding: 24px;
+}
+.panel h3 {
+  font-size: var(--fs-card);
+}
+.panel p {
+  font-size: var(--fs-body);
+  line-height: 1.55;
+}
+
+.task-card {
+  padding: 18px 20px;
+  gap: 14px;
+}
+.task-body {
+  min-width: 0;
+}
+.task-body .eyebrow {
+  font-size: var(--fs-meta);
+}
+.task-body strong {
+  font-size: var(--fs-body);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.task-meta {
+  font-size: var(--fs-meta);
+  flex-wrap: wrap;
+}
+.badge {
+  font-size: var(--fs-meta);
+  padding: 4px 10px;
+  white-space: nowrap;
+}
+.pending-text {
+  font-size: var(--fs-meta);
+}
+.date-tile {
+  font-size: var(--fs-meta);
+}
+.date-tile b {
+  font-size: 1.5rem;
+}
+.event-mini strong {
+  font-size: var(--fs-body);
+}
+.event-mini small {
+  font-size: var(--fs-meta);
+}
+.quick-action {
+  font-size: var(--fs-small);
+}
+.info-note {
+  font-size: var(--fs-small);
+  line-height: 1.5;
+}
+
+// Forms: 16px inputs stop iPhones from zooming in when a field is tapped.
+.field > span,
+.field > label {
+  font-size: var(--fs-small);
+  margin-bottom: 8px;
+}
+.field small {
+  font-size: var(--fs-meta);
+}
+input,
+select,
+textarea {
+  font-size: 16px;
+  min-height: var(--tap);
+}
+input[type="checkbox"] {
+  width: 20px;
+  min-height: 20px;
+}
+textarea {
+  font-size: 16px;
+}
+.form-grid {
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+}
+.btn {
+  font-size: var(--fs-small);
+  min-height: var(--tap);
+  padding: 12px 20px;
+}
+.back-link {
+  font-size: var(--fs-small);
+  min-height: 40px;
+}
+.detail-title {
+  font-size: clamp(1.5rem, 1.2rem + 1vw, 1.875rem);
+  overflow-wrap: anywhere;
+}
+.metadata dt {
+  font-size: var(--fs-meta);
+}
+.metadata dd {
+  font-size: var(--fs-body);
+}
+.upload strong {
+  font-size: var(--fs-body);
+}
+.upload span,
+.upload input {
+  font-size: var(--fs-small);
+}
+.timeline-row {
+  font-size: var(--fs-small);
+}
+.timeline-row small {
+  font-size: var(--fs-meta);
+}
+.committee-card h2 {
+  font-size: var(--fs-card);
+}
+.committee-card p {
+  font-size: var(--fs-body);
+}
+.committee-card footer {
+  font-size: var(--fs-small);
+}
+.card-grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+}
+.empty h2 {
+  font-size: var(--fs-card);
+}
+.empty p {
+  font-size: var(--fs-body);
+}
+
+// Tables scroll sideways inside their box instead of breaking the page.
+.table-wrap {
+  -webkit-overflow-scrolling: touch;
+  border-radius: 12px;
+}
+.data-table {
+  font-size: var(--fs-small);
+  min-width: 640px;
+}
+.data-table th {
+  font-size: var(--fs-meta);
+  letter-spacing: 0;
+  text-transform: none;
+  white-space: nowrap;
+}
+.data-table td,
+.data-table th {
+  padding: 12px 14px;
+}
+.person-cell strong {
+  font-size: var(--fs-small);
+}
+.list-row strong {
+  font-size: var(--fs-body);
+}
+.list-row small {
+  font-size: var(--fs-meta);
+}
+.scan-result h2 {
+  font-size: var(--fs-section);
+}
+.menu-link {
+  font-size: var(--fs-body);
+  min-height: var(--tap);
+}
+
+ion-segment {
+  max-width: 100%;
+  min-height: var(--tap);
+}
+ion-segment-button {
+  font-size: var(--fs-small);
+  min-height: 40px;
+  min-width: 0;
+}
+ion-searchbar {
+  --placeholder-font-size: 16px;
+  font-size: 16px;
+}
+
+.filters > * {
+  min-width: 0;
+}
+.filters select {
+  flex: 1 1 200px;
+  width: auto;
+}
+
+// ----------------------------------------------------------------- login
+.login-story h1 {
+  font-size: clamp(2.25rem, 1.5rem + 2.2vw, 3rem);
+}
+.login-story p {
+  font-size: var(--fs-body);
+}
+.story-card strong {
+  font-size: var(--fs-body);
+}
+.story-card p {
+  font-size: var(--fs-small);
+}
+.login-form h2 {
+  font-size: clamp(1.75rem, 1.4rem + 1vw, 2rem);
+}
+.login-form .subtitle {
+  font-size: var(--fs-body);
+}
+.help-details,
+.check-label {
+  font-size: var(--fs-small);
+}
+.footnote,
+.loading {
+  font-size: var(--fs-meta);
+}
+
+.modal-body p {
+  font-size: var(--fs-body);
+}
+
+// =========================================================== breakpoints
+// Laptop
+@media (max-width: 1279px) {
+  .sidebar {
+    width: 240px;
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+  .topbar {
+    padding: 0 26px;
+  }
+  .content-pad {
+    padding: 28px 26px 48px;
+  }
+  .columns,
+  .detail-grid {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    gap: 20px;
+  }
+}
+
+// Tablet: icon rail, labels as tooltips
+@media (max-width: 1023px) {
+  .sidebar {
+    width: 84px;
+    padding: 22px 12px;
+  }
+  .sidebar .brand {
+    justify-content: center;
+  }
+  .sidebar .brand > span,
+  .sidebar .nav-section,
+  .sidebar .navlink > span,
+  .sidebar .user-row > div,
+  .sidebar .navcount {
+    display: none;
+  }
+  .sidebar nav {
+    margin-top: 28px;
+  }
+  .sidebar .navlink {
+    justify-content: center;
+    padding: 12px 0;
+    min-height: 52px;
+    position: relative;
+  }
+  .sidebar .navlink ion-icon {
+    font-size: 24px;
+  }
+  .sidebar .user-row {
+    justify-content: center;
+  }
+  .columns,
+  .detail-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .hero {
+    padding: 26px;
+  }
+  .login-story {
+    padding: 36px 28px;
+  }
+  .login-form-side {
+    padding: 32px;
+  }
+}
+
+// Phone: bottom navigation, single column
+@media (max-width: 767px) {
+  .sidebar {
+    display: none;
+  }
+  .topbar {
+    min-height: 64px;
+    padding: calc(8px + env(safe-area-inset-top)) 16px 8px;
+  }
+  .topbar .context {
+    display: none;
+  }
+  .mobile-brand {
+    display: flex;
+    font-size: 1.25rem;
+  }
+  .mobile-brand img {
+    width: 32px;
+    height: 32px;
+  }
+  .topbar-actions {
+    gap: 10px;
+  }
+  .topbar-actions .avatar {
+    width: 40px;
+    height: 40px;
+    font-size: var(--fs-meta);
+  }
+  .connection {
+    font-size: var(--fs-meta);
+    padding: 7px 12px;
+  }
+  .content-pad {
+    padding: 22px 16px 28px;
+  }
+  .screen {
+    margin-bottom: 0;
+  }
+  .bottom-nav {
+    display: flex;
+    position: relative;
+    flex-shrink: 0;
+    padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+    background: #fff;
+    border-top: 1px solid var(--line);
+    z-index: 20;
+    justify-content: space-around;
+  }
+  .bottom-nav a {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 56px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    font-size: 0.75rem; // 12px: five labels must fit a 320px screen
+    font-weight: 600;
+    line-height: 1.15;
+    text-align: center;
+    color: #5f716a;
+    border-radius: 10px;
+  }
+  .bottom-nav a > span {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    padding: 0 2px;
+  }
+  .bottom-nav a.active {
+    color: var(--green);
+  }
+  .bottom-nav ion-icon {
+    font-size: 24px;
+  }
+  .page-heading {
+    margin-bottom: 20px;
+  }
+  .page-heading > div {
+    flex-basis: 100%;
+  }
+  .page-heading .btn {
+    font-size: var(--fs-small);
+    padding: 12px 16px;
+    min-height: var(--tap);
+  }
+  .hero {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 22px 20px;
+    gap: 16px;
+    border-radius: 16px;
+  }
+  .hero h2,
+  .hero p {
+    max-width: none;
+  }
+  .hero h2 {
+    font-size: 1.5rem;
+    margin-top: 8px;
+  }
+  .hero p {
+    font-size: var(--fs-body);
+  }
+  .hero .eyebrow {
+    font-size: var(--fs-meta);
+  }
+  .hero .light-button {
+    font-size: var(--fs-small);
+    padding: 12px 16px;
+  }
+  .hero-art {
+    width: 96px;
+    height: 96px;
+    align-self: flex-end;
+    margin-top: -64px;
+  }
+  .hero-art strong {
+    font-size: 1.625rem;
+  }
+  .hero-art span {
+    font-size: 0.75rem;
+  }
+  .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 16px;
+  }
+  .stat {
+    padding: 16px;
+  }
+  .stat strong {
+    font-size: 1.75rem;
+  }
+  .stat-top {
+    font-size: var(--fs-meta);
+  }
+  .section-title h2 {
+    font-size: 1.25rem;
+  }
+  .panel {
+    padding: 18px;
+    border-radius: 14px;
+  }
+  .task-card {
+    padding: 16px;
+    gap: 12px;
+  }
+  .task-body strong {
+    font-size: var(--fs-body);
+  }
+  .task-body .eyebrow {
+    font-size: var(--fs-meta);
+  }
+  .card-grid,
+  .form-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .filters {
+    gap: 10px;
+  }
+  .filters select,
+  .filters ion-searchbar {
+    flex: 1 1 100%;
+    width: 100%;
+  }
+  .quick-action {
+    font-size: var(--fs-meta);
+    padding: 16px 8px;
+  }
+  .detail-title {
+    font-size: 1.5rem;
+  }
+  .login-layout {
+    display: block;
+  }
+  .login-story {
+    display: none;
+  }
+  .login-form-side {
+    padding: 36px 20px;
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+  .login-form .mobile-brand {
+    margin-bottom: 36px;
+    font-size: 1.5rem;
+  }
+  .login-form h2 {
+    font-size: 1.75rem;
+  }
+  .modal-body {
+    padding: 22px;
+  }
+  ion-modal {
+    --width: calc(100% - 24px);
+  }
+  .online-required {
+    margin: 16px;
+    padding: 24px;
+  }
+}
+
+// Small phones (iPhone SE, small Androids)
+@media (max-width: 379px) {
+  .content-pad {
+    padding: 18px 12px 24px;
+  }
+  .stat {
+    padding: 14px 12px;
+  }
+  .stat strong {
+    font-size: 1.5rem;
+  }
+  .connection {
+    padding: 6px 10px;
+  }
+  .bottom-nav a {
+    font-size: 0.6875rem;
+  }
+  .page-heading .btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+// Phones held sideways: keep content visible above the bottom bar
+@media (max-height: 480px) and (orientation: landscape) and (max-width: 1023px) {
+  .bottom-nav a {
+    min-height: 44px;
+    flex-direction: row;
+    gap: 6px;
+  }
+  .topbar {
+    min-height: 54px;
+  }
+}
+
+// Large monitors: keep line lengths comfortable
+@media (min-width: 1600px) {
+  .content-pad {
+    max-width: 1360px;
+  }
+  .sidebar {
+    width: 284px;
+    padding-left: 22px;
+    padding-right: 22px;
+  }
+}
+
+// Search box lines up with the dropdowns beside it
+ion-searchbar.searchbar-has-value,
+ion-searchbar {
+  padding-inline: 0 !important;
+  --border-radius: 12px;
+  min-height: var(--tap);
+}
+
+// ------------------------------------------------- "On the calendar" list
+// Each event wears its committee's color (--accent, set in home.html):
+// a colored month band on the date tile and a matching edge on hover.
+.panel:has(> .event-mini) {
+  padding: 8px;
+}
+.event-mini {
+  --accent: #17665d;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 12px;
+  border-radius: 12px;
+  border-bottom: 0;
+  position: relative;
+  transition: background-color 0.15s ease;
+}
+.event-mini + .event-mini {
+  margin-top: 4px;
+}
+.event-mini + .event-mini::before {
+  content: "";
+  position: absolute;
+  top: -2px;
+  left: 12px;
+  right: 12px;
+  border-top: 1px solid var(--line);
+}
+.event-mini:last-child {
+  padding-bottom: 14px;
+}
+.event-mini:hover,
+.event-mini:focus-visible {
+  background: color-mix(in srgb, var(--accent) 7%, white);
+}
+.date-tile {
+  width: 60px;
+  min-width: 60px;
+  height: auto;
+  padding: 0 0 6px;
+  border: 1px solid color-mix(in srgb, var(--accent) 28%, white);
+  border-radius: 12px;
+  background: #fff;
+  overflow: hidden;
+  gap: 0;
+  align-self: center;
+  color: var(--ink);
+  box-shadow: 0 2px 6px color-mix(in srgb, var(--accent) 14%, transparent);
+}
+.date-tile .date-month {
+  display: block;
+  width: 100%;
+  background: var(--accent);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-align: center;
+  padding: 3px 0 2px;
+  letter-spacing: 0.3px;
+}
+.date-tile b {
+  font-size: 1.625rem;
+  line-height: 1.1;
+  margin-top: 4px;
+  color: var(--ink);
+  font-weight: 750;
+}
+.date-tile .date-weekday {
+  font-size: 0.75rem;
+  color: var(--muted);
+  line-height: 1.2;
+}
+.event-info {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.event-info strong {
+  font-size: var(--fs-body);
+  line-height: 1.3;
+  margin: 0;
+}
+.event-committee {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: var(--fs-meta);
+  font-weight: 600;
+  color: color-mix(in srgb, var(--accent) 70%, var(--ink));
+}
+.event-committee::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  flex-shrink: 0;
+}
+.event-time {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-meta);
+  color: var(--muted);
+}
+.event-time ion-icon {
+  font-size: 15px;
+}
+.event-status {
+  align-self: flex-start;
+  margin-top: 4px;
+  font-size: var(--fs-meta);
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 12%, white);
+  color: color-mix(in srgb, var(--accent) 75%, var(--ink));
+}
+// "Open now" gets a live dot so it stands out from upcoming events
+.event-status.live {
+  background: #e3f4e6;
+  color: #1c6b3a;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.event-status.live::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #25a352;
+  box-shadow: 0 0 0 0 rgba(37, 163, 82, 0.5);
+  animation: live-pulse 2s ease-out infinite;
+}
+@keyframes live-pulse {
+  70% {
+    box-shadow: 0 0 0 6px rgba(37, 163, 82, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(37, 163, 82, 0);
+  }
+}
+.event-go {
+  color: var(--muted);
+  font-size: 20px;
+}
+@media (max-width: 379px) {
+  .event-mini {
+    gap: 12px;
+    padding: 12px 8px;
+  }
+  .date-tile {
+    width: 54px;
+    min-width: 54px;
+  }
+  .event-go {
+    display: none;
+  }
+}

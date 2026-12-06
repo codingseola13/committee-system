@@ -1,0 +1,53 @@
+{
+  "name": "committee-system",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Committee task monitoring and attendance for PLV BSIT 3-11",
+  "scripts": {
+    "start": "ng serve --port 8100",
+    "serve": "ionic serve",
+    "build": "ng build",
+    "test": "node --experimental-strip-types --test tests/domain.test.ts tests/datetime.test.ts",
+    "format": "prettier --write src tests docs *.json *.ts *.md"
+  },
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "dependencies": {
+    "@angular/common": "~21.2.0",
+    "@angular/compiler": "~21.2.0",
+    "@angular/core": "~21.2.0",
+    "@angular/forms": "~21.2.0",
+    "@angular/platform-browser": "~21.2.0",
+    "@angular/router": "~21.2.0",
+    "@capacitor/android": "^8.0.0",
+    "@capacitor/camera": "^8.0.0",
+    "@capacitor/core": "^8.0.0",
+    "@fontsource-variable/atkinson-hyperlegible-next": "^5.3.0",
+    "@fontsource-variable/geist": "^5.3.0",
+    "@fontsource-variable/geist-mono": "^5.3.0",
+    "@fontsource-variable/jetbrains-mono": "^5.3.0",
+    "@ionic/angular": "9.0.9",
+    "@ionic/storage": "^4.0.0",
+    "express": "^4.22.3",
+    "ionicons": "^8.0.0",
+    "jspdf": "^4.0.0",
+    "jsqr": "^1.4.0",
+    "mysql2": "^3.26.1",
+    "pg": "^8.23.1",
+    "qrcode": "^1.5.4",
+    "rxjs": "~7.8.2",
+    "tslib": "^2.8.1"
+  },
+  "devDependencies": {
+    "@angular/build": "~21.2.0",
+    "@angular/cli": "~21.2.0",
+    "@angular/compiler-cli": "~21.2.0",
+    "@capacitor/cli": "^8.0.0",
+    "@ionic/cli": "^7.2.1",
+    "@types/qrcode": "^1.5.5",
+    "prettier": "^3.6.2",
+    "typescript": "~5.9.3"
+  }
+}

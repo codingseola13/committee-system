@@ -1,0 +1,103 @@
+<div class="page-heading">
+  <div>
+    <h1>Committee events</h1>
+    <p>Your committee events and attendance, in one place.</p>
+  </div>
+  @if(store.user()?.role==='head'){<button class="btn" (click)="edit()">
+    <ion-icon name="add-outline" />New event</button
+  >}
+</div>
+<div class="filters">
+  <ion-searchbar
+    placeholder="Search events"
+    [value]="search"
+    (ionInput)="search=$event.detail.value||''"
+    aria-label="Search events"
+  /><select [(ngModel)]="committee" aria-label="Filter event committee">
+    <option value="">All committees</option>
+    @for(c of store.committees();track c.id){
+    <option [value]="c.id">{{c.name}}</option>
+    }
+  </select>
+</div>
+<div class="card-grid">
+  @for(e of filtered;track e.id){<article class="committee-card ev" [style.--accent]="color(e.committeeId)">
+    <div class="ev-meta">
+      <span class="event-committee">{{store.committee(e.committeeId)}}</span>
+      <span class="event-status" [class.live]="store.eventStatus(e)==='Open now'">{{store.eventStatus(e)}}</span>
+    </div>
+    <div class="ev-top">
+      <div class="date-tile"><span class="date-month">{{month(e.start)}}</span><b>{{day(e.start)}}</b><span class="date-weekday">{{weekday(e.start)}}</span></div>
+      <div class="ev-title">
+        <h2><a [routerLink]="['/app/events',e.id]">{{e.title}}</a></h2>
+        <span class="event-time"><ion-icon name="time-outline" />{{e.start | manila:'time'}} – {{e.end | manila:'time'}}</span>
+      </div>
+    </div>
+    <div class="cc-progress">
+      <div class="cc-progress-top"><span>Attendance</span><strong>{{attended(e)}} / {{expected(e)}}</strong></div>
+      <span class="split-bar"><span [style.width.%]="expected(e) ? attended(e)*100/expected(e) : 0"></span></span>
+    </div>
+    <footer>
+      <a class="text-link" [routerLink]="['/app/events',e.id]">Attendance and QR<ion-icon name="arrow-forward-outline" /></a>
+      @if(canModify(e)) {<div class="inline-actions">
+        <button class="icon-button" [attr.aria-label]="'Edit '+e.title" (click)="edit(e)"><ion-icon name="create-outline" /></button>
+        <button class="icon-button danger-text" [attr.aria-label]="'Delete '+e.title" (click)="remove(e)" [disabled]="store.saving()||store.syncing()"><ion-icon name="trash-outline" /></button>
+      </div>}
+    </footer></article
+  >}@empty{
+  <div class="empty">
+    <h2>No events found.</h2>
+    <p>Try another filter or sync for current event information.</p>
+  </div>
+  }
+</div>
+<ion-modal [isOpen]="open" (didDismiss)="open=false"
+  ><ng-template
+    ><form class="modal-body" (ngSubmit)="save()">
+      <h2>{{editing ? "Edit event" : "Create event"}}</h2>
+      <p>{{editing ? "Change the schedule while preserving the QR token." : "Create an event and its QR attendance window."}}</p>
+      <label class="field"
+        ><span>Event title</span
+        ><input
+          name="title"
+          [(ngModel)]="title"
+          required
+          maxlength="160" /></label
+      ><label class="field"
+        ><span>Committee</span
+        ><select name="committee" [(ngModel)]="committeeId" [disabled]="!!editing" required>
+          @for(c of store.committees();track c.id){
+          <option [value]="c.id">{{c.name}}</option>
+          }
+        </select></label
+      ><label class="field"
+        ><span>Attendance opens · Manila</span
+        ><input
+          type="datetime-local"
+          name="start"
+          [(ngModel)]="start"
+          required /></label
+      ><label class="field"
+        ><span>Attendance closes · Manila</span
+        ><input type="datetime-local" name="end" [(ngModel)]="end" required
+      /></label>
+      @if(scheduleError){
+      <p class="form-error" role="alert">{{scheduleError}}</p>
+      }
+      <div class="info-note">
+        <ion-icon name="information-circle-outline" />One stable QR is generated
+        for the event. Setup requires a connection. Only upcoming events without attendance records can change.
+      </div>
+      <div class="form-actions">
+        <button class="btn secondary" type="button" (click)="open=false">
+          Cancel</button
+        ><button
+          class="btn"
+          [disabled]="!title.trim()||!committeeId||!start||!end||!!scheduleError||store.saving()||store.syncing()"
+        >
+          {{editing ? "Save changes" : "Create event"}}
+        </button>
+      </div>
+    </form></ng-template
+  ></ion-modal
+>

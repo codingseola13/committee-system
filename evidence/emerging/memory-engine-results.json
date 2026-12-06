@@ -1,0 +1,44 @@
+{
+  "test": "TC-TECH-01",
+  "technology": "MariaDB 10.4.32 MEMORY storage engine (in-memory tables)",
+  "environment": {
+    "testedAt": "2026-12-06T02:40:56.611Z",
+    "os": "Windows_NT 10.0.26300 (x64)",
+    "cpu": "13th Gen Intel(R) Core(TM) i5-13450HX",
+    "cpuCores": 16,
+    "ramGB": 7.7,
+    "node": "v24.19.0",
+    "database": "MariaDB 10.4.32-MariaDB-log (XAMPP)"
+  },
+  "problem": "The admin analytics dashboard re-runs the same backlog aggregation on every visit and every filter change.",
+  "setup": {
+    "rows": 15355,
+    "workload": "SELECT SQL_NO_CACHE committee_key, SUM(is_overdue) overdue, SUM(review='Awaiting review') awaiting, SUM(status='Done') done FROM <table> GROUP BY committee_key ORDER BY committee_key",
+    "runs": 50,
+    "warmup": 5
+  },
+  "baseline": {
+    "engine": "InnoDB (disk-based, default)",
+    "median": 23.164,
+    "min": 17.924,
+    "max": 47.561,
+    "sizeMB": 1.73
+  },
+  "prototype": {
+    "engine": "MEMORY",
+    "median": 10.557,
+    "min": 9.317,
+    "max": 15.639,
+    "sizeMB": 3.38
+  },
+  "readImprovementPct": 54.4,
+  "sameResult": true,
+  "insert2000RowsMedianMs": {
+    "innodb": 50.08,
+    "memory": 13.78
+  },
+  "afterServerRestart": {
+    "memoryRows": 0,
+    "innodbRows": 15355
+  }
+}

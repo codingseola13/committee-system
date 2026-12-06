@@ -1,0 +1,238 @@
+.app-layout {
+  display: flex;
+  height: 100%;
+}
+.sidebar {
+  width: 236px;
+  flex-shrink: 0;
+  border-right: 1px solid var(--line);
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+  padding: 32px 19px 20px;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  font-size: 23px;
+  font-weight: 750;
+  letter-spacing: -1px;
+}
+.brand img {
+  width: 38px;
+  height: 38px;
+}
+.brand small {
+  display: block;
+  font-size: 9px;
+  font-weight: 600;
+  color: var(--muted);
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  margin-top: 3px;
+}
+.nav-section {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.7px;
+  text-transform: uppercase;
+  color: #8a9891;
+  margin: 43px 14px 12px;
+}
+.navlink {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  color: #62736b;
+  padding: 13px 14px;
+  border-radius: 9px;
+  margin: 4px 0;
+  font-size: 14px;
+  font-weight: 550;
+}
+.navlink.active {
+  background: #e9f2e9;
+  color: #17665d;
+}
+.navlink .navcount {
+  margin-left: auto;
+  font-size: 11px;
+  background: #d8e7d4;
+  padding: 3px 6px;
+  border-radius: 6px;
+}
+.sidebar-bottom {
+  margin-top: auto;
+  padding-top: 30px;
+}
+.user-row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 20px 4px 0;
+}
+.user-row strong {
+  display: block;
+  font-size: 13px;
+}
+.user-row small {
+  color: var(--muted);
+  font-size: 11px;
+}
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  font-weight: 650;
+  background: #e6ecd9;
+  color: #4c6742;
+  flex-shrink: 0;
+  font-size: 13px;
+}
+.avatar.large {
+  width: 64px;
+  height: 64px;
+  font-size: 23px;
+}
+.workspace {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+.topbar {
+  min-height: 82px;
+  padding: 0 38px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+  background: #fff;
+  gap: 12px;
+}
+.topbar .context {
+  font-size: 13px;
+  color: var(--muted);
+}
+.topbar .context strong {
+  display: block;
+  font-size: 14px;
+  color: var(--ink);
+  margin-bottom: 4px;
+  font-weight: 600;
+}
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.connection {
+  display: inline-flex;
+  gap: 7px;
+  align-items: center;
+  font-size: 11px;
+  padding: 7px 11px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: #fff;
+  color: #526d60;
+}
+.dot {
+  width: 6px;
+  height: 6px;
+  background: #4a8b60;
+  border-radius: 50%;
+}
+.connection.offline .dot {
+  background: #b88030;
+}
+.screen {
+  position: relative;
+  flex: 1;
+}
+.content-pad {
+  padding: 34px 38px 50px;
+  max-width: 1240px;
+  margin: auto;
+}
+.mobile-brand,
+.bottom-nav {
+  display: none;
+}
+.offline-banner {
+  background: #fff3dc;
+  color: #8e641c;
+  padding: 10px 24px;
+  font-size: 12px;
+  text-align: center;
+}
+.online-required {
+  background: #fff;
+  padding: 40px;
+  margin: 24px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  text-align: center;
+}
+.page-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 27px;
+}
+.page-heading h1 {
+  font-size: 28px;
+  letter-spacing: -0.9px;
+  line-height: 1.2;
+  margin: 0 0 8px;
+  font-weight: 700;
+}
+.page-heading p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.eyebrow {
+  display: block;
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  font-weight: 650;
+}
+.section-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 28px 0 14px;
+}
+.section-title h2 {
+  font-size: 17px;
+  margin: 0;
+  letter-spacing: -0.3px;
+}
+.text-link {
+  font-size: 12px;
+  color: var(--green);
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.text-link ion-icon {
+  font-size: 15px;
+}
+.muted {
+  color: var(--muted);
+}
+.small {
+  font-size: 12px;
+}

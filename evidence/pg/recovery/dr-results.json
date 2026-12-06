@@ -1,0 +1,185 @@
+{
+  "test": "TC-DR-01 (PostgreSQL)",
+  "environment": {
+    "testedAt": "2026-12-06T08:07:31.857Z",
+    "os": "Windows_NT 10.0.26300 (x64)",
+    "cpu": "13th Gen Intel(R) Core(TM) i5-13450HX",
+    "cpuCores": 16,
+    "ramGB": 7.7,
+    "node": "v24.19.0",
+    "database": "PostgreSQL 16.16 (local)"
+  },
+  "backup": {
+    "tool": "pg_dump --format=custom --enable-row-security (account committee_backup)",
+    "file": "evidence/pg/recovery/committee_backup.dump",
+    "sizeKB": 758,
+    "sha256": "8f5ff10966de44f664ca08726dace97c2d9bf404025bb74adf70eddab256f699",
+    "durationMs": 468,
+    "completedAt": "2026-12-06T08:07:32.672Z"
+  },
+  "failure": {
+    "action": "DROP DATABASE committee WITH (FORCE)",
+    "at": "2026-12-06T08:07:32.740Z",
+    "apiHealthDuringOutage": 503
+  },
+  "restore": {
+    "command": "CREATE DATABASE committee; pg_restore committee_backup.dump",
+    "durationMs": 1103,
+    "functionsRestored": [
+      "log10",
+      "log10",
+      "log_attendance_insert",
+      "log_task_delete",
+      "log_task_update",
+      "log_user_update",
+      "sp_committee_summary",
+      "sp_record_manual_attendance",
+      "spg_bbox_quad_config",
+      "spg_box_quad_choose",
+      "spg_box_quad_config",
+      "spg_box_quad_inner_consistent",
+      "spg_box_quad_leaf_consistent",
+      "spg_box_quad_picksplit",
+      "spg_kd_choose",
+      "spg_kd_config",
+      "spg_kd_inner_consistent",
+      "spg_kd_picksplit",
+      "spg_poly_quad_compress",
+      "spg_quad_choose",
+      "spg_quad_config",
+      "spg_quad_inner_consistent",
+      "spg_quad_leaf_consistent",
+      "spg_quad_picksplit",
+      "spg_range_quad_choose",
+      "spg_range_quad_config",
+      "spg_range_quad_inner_consistent",
+      "spg_range_quad_leaf_consistent",
+      "spg_range_quad_picksplit",
+      "spg_text_choose",
+      "spg_text_config",
+      "spg_text_inner_consistent",
+      "spg_text_leaf_consistent",
+      "spg_text_picksplit",
+      "spghandler",
+      "split_part"
+    ],
+    "rlsPoliciesRestored": 13
+  },
+  "verification": {
+    "tablesChecked": 12,
+    "checksumMismatches": [],
+    "apiHealthAfter": 200,
+    "headCanSignInAndRead": true
+  },
+  "dataLoss": {
+    "writesAfterBackup": 1,
+    "lostRows": 1,
+    "lossWindowMs": 68
+  },
+  "outage": {
+    "from": "2026-12-06T08:07:32.740Z",
+    "to": "2026-12-06T08:07:34.604Z",
+    "measuredMs": 1864
+  },
+  "tablesBefore": {
+    "users": {
+      "rows": 421,
+      "checksum": "c86d285eee9845a57b75f68854123b71"
+    },
+    "committees": {
+      "rows": 19,
+      "checksum": "f21f07b5ee97ccd785160a2254762f66"
+    },
+    "memberships": {
+      "rows": 493,
+      "checksum": "b458491ec01606bacbd87727427d814b"
+    },
+    "tasks": {
+      "rows": 15354,
+      "checksum": "df95e5129edb3c9eb852660e2bceaaa7"
+    },
+    "task_proofs": {
+      "rows": 6,
+      "checksum": "76baf57e74a4e888cd0c6f86d78c84f9"
+    },
+    "events": {
+      "rows": 324,
+      "checksum": "0015f76b0a4ca6bbd781a2468c9ac535"
+    },
+    "attendance": {
+      "rows": 6987,
+      "checksum": "cd92180319162490435a6e9f8996685a"
+    },
+    "audit_log": {
+      "rows": 26048,
+      "checksum": "1fa3a7ffc5c8faf5ddb2e3ba0a3ab026"
+    },
+    "flags": {
+      "rows": 0,
+      "checksum": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "processed_operations": {
+      "rows": 2,
+      "checksum": "14d931e18d3ed97625a19ca95a167884"
+    },
+    "dw.fact_task": {
+      "rows": 15354,
+      "checksum": "28b274c8f8ae9f30a365bf71e491f805"
+    },
+    "dw.fact_attendance": {
+      "rows": 9610,
+      "checksum": "0d6374381ce666c8f0228caddfd2cce5"
+    }
+  },
+  "tablesAfter": {
+    "users": {
+      "rows": 421,
+      "checksum": "c86d285eee9845a57b75f68854123b71"
+    },
+    "committees": {
+      "rows": 19,
+      "checksum": "f21f07b5ee97ccd785160a2254762f66"
+    },
+    "memberships": {
+      "rows": 493,
+      "checksum": "b458491ec01606bacbd87727427d814b"
+    },
+    "tasks": {
+      "rows": 15354,
+      "checksum": "df95e5129edb3c9eb852660e2bceaaa7"
+    },
+    "task_proofs": {
+      "rows": 6,
+      "checksum": "76baf57e74a4e888cd0c6f86d78c84f9"
+    },
+    "events": {
+      "rows": 324,
+      "checksum": "0015f76b0a4ca6bbd781a2468c9ac535"
+    },
+    "attendance": {
+      "rows": 6987,
+      "checksum": "cd92180319162490435a6e9f8996685a"
+    },
+    "audit_log": {
+      "rows": 26048,
+      "checksum": "1fa3a7ffc5c8faf5ddb2e3ba0a3ab026"
+    },
+    "flags": {
+      "rows": 0,
+      "checksum": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "processed_operations": {
+      "rows": 2,
+      "checksum": "14d931e18d3ed97625a19ca95a167884"
+    },
+    "dw.fact_task": {
+      "rows": 15354,
+      "checksum": "28b274c8f8ae9f30a365bf71e491f805"
+    },
+    "dw.fact_attendance": {
+      "rows": 9610,
+      "checksum": "0d6374381ce666c8f0228caddfd2cce5"
+    }
+  },
+  "status": "PASS"
+}

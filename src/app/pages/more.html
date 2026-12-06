@@ -1,0 +1,112 @@
+<div class="page-heading">
+  <div>
+    <h1>Your profile</h1>
+    <p>Your profile, preferences, and helpful next steps.</p>
+  </div>
+</div>
+<div class="detail-grid">
+  <section>
+    <div class="panel">
+      <div class="profile-card">
+        <span class="avatar large">{{store.user()?.name?.slice(0,1)}}</span>
+        <div>
+          <h2 style="margin-bottom: 6px">{{store.user()?.name}}</h2>
+          <span class="small muted">{{store.user()?.studentId}}</span>
+          <div style="margin-top: 10px">
+            <span class="badge success"
+              >{{store.user()?.role==='member'?'Student / Alumni /
+              OJT':store.user()?.role==='head'?'Faculty / Head /
+              OIC':'Administrator · Web'}}</span
+            >
+          </div>
+        </div>
+      </div>
+      <dl class="metadata">
+        <div>
+          <dt>MEMBERSHIPS</dt>
+          <dd>{{store.committees().length}} accessible committees</dd>
+        </div>
+      </dl>
+    </div>
+    <div class="panel space-top">
+      <a class="menu-link" routerLink="/app/committees"
+        ><ion-icon name="people-outline" />Committees<ion-icon
+          name="chevron-forward-outline" /></a
+      ><a class="menu-link" routerLink="/app/attendance"
+        ><ion-icon name="calendar-outline" />Attendance history<ion-icon
+          name="chevron-forward-outline" /></a
+      ><a class="menu-link" routerLink="/app/sync"
+        ><ion-icon name="sync-outline" />{{store.user()?.role==='admin'?'Review
+        & activity':'Sync center'}}<ion-icon
+          name="chevron-forward-outline" /></a
+      >@if(store.user()?.role==='admin'){<a class="menu-link" routerLink="/app/tasks"
+        ><ion-icon name="checkbox-outline" />Task monitoring<ion-icon
+          name="chevron-forward-outline" /></a
+      ><a class="menu-link" routerLink="/app/events"
+        ><ion-icon name="calendar-outline" />Events<ion-icon
+          name="chevron-forward-outline" /></a
+      ><a class="menu-link" routerLink="/app/reports"
+        ><ion-icon name="bar-chart-outline" />Reports<ion-icon
+          name="chevron-forward-outline" /></a
+      ><a
+        class="menu-link"
+        routerLink="/app/accounts"
+        ><ion-icon name="people-circle-outline" />Account management<ion-icon
+          name="chevron-forward-outline" /></a
+      >}
+    </div>
+    @if(store.pending().length){
+    <div class="info-note warning">
+      <ion-icon name="cloud-upload-outline" />{{store.pending().length}} actions
+      need sync. Sign-out is blocked to protect unsynced work.
+    </div>
+    }<button class="btn secondary block space-top" (click)="logout()">
+      <ion-icon name="log-out-outline" />Sign out
+    </button>
+  </section>
+  <aside>
+    <div class="panel">
+      <h2>Here to help.</h2>
+      <details class="help-details">
+        <summary>How does offline work?</summary>
+        <p>
+          Previously loaded tasks and events remain available. Allowed
+          changes are saved on this device and applied when the connection
+          is restored.
+        </p>
+      </details>
+      <details class="help-details">
+        <summary>My QR scan isn't working.</summary>
+        <p>
+          Check your camera permissions and the event window. Ask your committee
+          head to record a manual time-in if scanning fails.
+        </p>
+      </details>
+      <details class="help-details">
+        <summary>Who can change my account?</summary>
+        <p>
+          Your administrator manages accounts and roles. Your committee head
+          manages memberships.
+        </p>
+      </details>
+      <details class="help-details">
+        <summary>Where is my work saved?</summary>
+        <p>
+          Records are saved in the committee database on the server. This device
+          also keeps a copy so you can keep working without internet; changes
+          sync when the connection returns.
+        </p>
+      </details>
+    </div>
+    <details class="panel space-top">
+      <summary style="cursor: pointer; font-size: 13px; font-weight: 600">
+        Reset saved data
+      </summary>
+      <p>
+        Clear the copy of your records saved on this device. Data already saved
+        in the MariaDB database stays. Unsynced pending work will be lost.
+      </p>
+      <button class="btn danger" (click)="reset()">Clear device data</button>
+    </details>
+  </aside>
+</div>

@@ -1,0 +1,1024 @@
+{
+  "test": "TC-PERF-01..03",
+  "environment": {
+    "testedAt": "2026-12-06T08:07:04.041Z",
+    "os": "Windows_NT 10.0.26300 (x64)",
+    "cpu": "13th Gen Intel(R) Core(TM) i5-13450HX",
+    "cpuCores": 16,
+    "ramGB": 7.7,
+    "node": "v24.19.0",
+    "database": "PostgreSQL 16.16 (local)"
+  },
+  "runsPerCondition": 30,
+  "warmupRuns": 3,
+  "cachePolicy": "SQL_NO_CACHE on every statement; InnoDB buffer pool warm (same for both phases); single client, no concurrency",
+  "dataset": {
+    "tasks": 15354,
+    "attendance": 6987,
+    "committees": 19,
+    "assignees": 409,
+    "statusReviewDistribution": [
+      {
+        "status": "Done",
+        "review": "Approved",
+        "n": 10706
+      },
+      {
+        "status": "Done",
+        "review": "Awaiting review",
+        "n": 662
+      },
+      {
+        "status": "Ongoing",
+        "review": "Not submitted",
+        "n": 1606
+      },
+      {
+        "status": "Ongoing",
+        "review": "Returned",
+        "n": 810
+      },
+      {
+        "status": "Pending",
+        "review": "Not submitted",
+        "n": 1570
+      }
+    ]
+  },
+  "summary": [
+    {
+      "id": "Q-01",
+      "purpose": "Overdue work list: unfinished tasks past their deadline, oldest first (admin monitoring)",
+      "rowsReturned": 50,
+      "rowsInTable": 15354,
+      "baselineMedianMs": 2.832,
+      "optimizedMedianMs": 0.449,
+      "changePct": 84.1,
+      "sameResult": true,
+      "baselinePlan": [
+        "Limit  (cost=623.53..623.65 rows=50 width=56) (actual time=2.263..2.267 rows=50 loops=1)",
+        "  Buffers: shared hit=262",
+        "  ->  Sort  (cost=623.53..633.40 rows=3950 width=56) (actual time=2.261..2.263 rows=50 loops=1)",
+        "        Sort Key: due_date, task_id",
+        "        Sort Method: top-N heapsort  Memory: 35kB",
+        "        Buffers: shared hit=262",
+        "        ->  Seq Scan on tasks  (cost=0.00..492.31 rows=3950 width=56) (actual time=0.009..1.761 rows=3979 loops=1)",
+        "              Filter: ((due_date < '2026-06-01 00:00:00+00'::timestamp with time zone) AND ((status)::text = ANY ('{Pending,Ongoing}'::text[])))",
+        "              Rows Removed by Filter: 11375",
+        "              Buffers: shared hit=262",
+        "Planning:",
+        "  Buffers: shared hit=76",
+        "Planning Time: 0.888 ms",
+        "Execution Time: 2.283 ms"
+      ],
+      "optimizedPlan": [
+        "Limit  (cost=2.58..21.23 rows=50 width=56) (actual time=0.108..0.132 rows=50 loops=1)",
+        "  Buffers: shared hit=189 read=1",
+        "  ->  Incremental Sort  (cost=2.58..1475.65 rows=3950 width=56) (actual time=0.107..0.129 rows=50 loops=1)",
+        "        Sort Key: due_date, task_id",
+        "        Presorted Key: due_date",
+        "        Full-sort Groups: 2  Sort Method: quicksort  Average Memory: 30kB  Peak Memory: 30kB",
+        "        Buffers: shared hit=189 read=1",
+        "        ->  Index Scan using ix_tasks_due on tasks  (cost=0.29..1360.98 rows=3950 width=56) (actual time=0.020..0.103 rows=57 loops=1)",
+        "              Index Cond: (due_date < '2026-06-01 00:00:00+00'::timestamp with time zone)",
+        "              Filter: ((status)::text = ANY ('{Pending,Ongoing}'::text[]))",
+        "              Rows Removed by Filter: 158",
+        "              Buffers: shared hit=189 read=1",
+        "Planning:",
+        "  Buffers: shared hit=112 read=5",
+        "Planning Time: 3.637 ms",
+        "Execution Time: 0.143 ms"
+      ]
+    },
+    {
+      "id": "Q-02",
+      "purpose": "Committee backlog: one committee's pending tasks due before a date (head view)",
+      "rowsReturned": 115,
+      "rowsInTable": 15354,
+      "baselineMedianMs": 0.656,
+      "optimizedMedianMs": 0.635,
+      "changePct": 3.2,
+      "sameResult": true,
+      "baselinePlan": [
+        "Sort  (cost=55.36..55.57 rows=84 width=49) (actual time=0.153..0.156 rows=115 loops=1)",
+        "  Sort Key: due_date, task_id",
+        "  Sort Method: quicksort  Memory: 34kB",
+        "  Buffers: shared hit=21",
+        "  ->  Index Scan using fk_tasks_committee on tasks  (cost=0.29..52.67 rows=84 width=49) (actual time=0.022..0.122 rows=115 loops=1)",
+        "        Index Cond: ((committee_id)::text = 'c2025-8'::text)",
+        "        Filter: ((due_date < '2026-03-01 00:00:00+00'::timestamp with time zone) AND ((status)::text = 'Pending'::text))",
+        "        Rows Removed by Filter: 862",
+        "        Buffers: shared hit=21",
+        "Planning Time: 0.074 ms",
+        "Execution Time: 0.168 ms"
+      ],
+      "optimizedPlan": [
+        "Sort  (cost=67.87..68.08 rows=84 width=49) (actual time=0.163..0.167 rows=115 loops=1)",
+        "  Sort Key: due_date, task_id",
+        "  Sort Method: quicksort  Memory: 34kB",
+        "  Buffers: shared hit=21",
+        "  ->  Index Scan using fk_tasks_committee on tasks  (cost=0.29..65.18 rows=84 width=49) (actual time=0.023..0.136 rows=115 loops=1)",
+        "        Index Cond: ((committee_id)::text = 'c2025-8'::text)",
+        "        Filter: ((due_date < '2026-03-01 00:00:00+00'::timestamp with time zone) AND ((status)::text = 'Pending'::text))",
+        "        Rows Removed by Filter: 862",
+        "        Buffers: shared hit=21",
+        "Planning:",
+        "  Buffers: shared hit=5",
+        "Planning Time: 0.095 ms",
+        "Execution Time: 0.178 ms"
+      ]
+    },
+    {
+      "id": "Q-03",
+      "purpose": "Review queue: submissions still awaiting review, counted per committee (dashboard)",
+      "rowsReturned": 18,
+      "rowsInTable": 15354,
+      "baselineMedianMs": 1.652,
+      "optimizedMedianMs": 0.695,
+      "changePct": 57.9,
+      "sameResult": true,
+      "baselinePlan": [
+        "Sort  (cost=473.49..473.67 rows=70 width=372) (actual time=1.333..1.335 rows=18 loops=1)",
+        "  Sort Key: (count(*)) DESC, c.name, c.school_year",
+        "  Sort Method: quicksort  Memory: 26kB",
+        "  Buffers: shared hit=269",
+        "  ->  HashAggregate  (cost=470.65..471.35 rows=70 width=372) (actual time=1.310..1.313 rows=18 loops=1)",
+        "        Group Key: c.committee_id",
+        "        Batches: 1  Memory Usage: 24kB",
+        "        Buffers: shared hit=263",
+        "        ->  Hash Join  (cost=11.57..467.34 rows=662 width=364) (actual time=0.029..1.233 rows=662 loops=1)",
+        "              Hash Cond: ((t.committee_id)::text = (c.committee_id)::text)",
+        "              Buffers: shared hit=263",
+        "              ->  Seq Scan on tasks t  (cost=0.00..453.93 rows=662 width=7) (actual time=0.009..1.104 rows=662 loops=1)",
+        "                    Filter: ((review)::text = 'Awaiting review'::text)",
+        "                    Rows Removed by Filter: 14692",
+        "                    Buffers: shared hit=262",
+        "              ->  Hash  (cost=10.70..10.70 rows=70 width=364) (actual time=0.013..0.014 rows=19 loops=1)",
+        "                    Buckets: 1024  Batches: 1  Memory Usage: 10kB",
+        "                    Buffers: shared hit=1",
+        "                    ->  Seq Scan on committees c  (cost=0.00..10.70 rows=70 width=364) (actual time=0.006..0.008 rows=19 loops=1)",
+        "                          Buffers: shared hit=1",
+        "Planning:",
+        "  Buffers: shared hit=126",
+        "Planning Time: 2.308 ms",
+        "Execution Time: 1.364 ms"
+      ],
+      "optimizedPlan": [
+        "Sort  (cost=482.18..482.35 rows=70 width=372) (actual time=0.735..0.737 rows=18 loops=1)",
+        "  Sort Key: (count(*)) DESC, c.name, c.school_year",
+        "  Sort Method: quicksort  Memory: 26kB",
+        "  Buffers: shared hit=239 read=2",
+        "  ->  HashAggregate  (cost=479.33..480.03 rows=70 width=372) (actual time=0.717..0.721 rows=18 loops=1)",
+        "        Group Key: c.committee_id",
+        "        Batches: 1  Memory Usage: 24kB",
+        "        Buffers: shared hit=239 read=2",
+        "        ->  Hash Join  (cost=20.99..476.02 rows=662 width=364) (actual time=0.223..0.597 rows=662 loops=1)",
+        "              Hash Cond: ((t.committee_id)::text = (c.committee_id)::text)",
+        "              Buffers: shared hit=239 read=2",
+        "              ->  Bitmap Heap Scan on tasks t  (cost=9.42..462.61 rows=662 width=7) (actual time=0.114..0.330 rows=662 loops=1)",
+        "                    Recheck Cond: ((review)::text = 'Awaiting review'::text)",
+        "                    Heap Blocks: exact=238",
+        "                    Buffers: shared hit=238 read=2",
+        "                    ->  Bitmap Index Scan on ix_tasks_review_committee  (cost=0.00..9.25 rows=662 width=0) (actual time=0.083..0.083 rows=662 loops=1)",
+        "                          Index Cond: ((review)::text = 'Awaiting review'::text)",
+        "                          Buffers: shared read=2",
+        "              ->  Hash  (cost=10.70..10.70 rows=70 width=364) (actual time=0.020..0.020 rows=19 loops=1)",
+        "                    Buckets: 1024  Batches: 1  Memory Usage: 10kB",
+        "                    Buffers: shared hit=1",
+        "                    ->  Seq Scan on committees c  (cost=0.00..10.70 rows=70 width=364) (actual time=0.008..0.011 rows=19 loops=1)",
+        "                          Buffers: shared hit=1",
+        "Planning:",
+        "  Buffers: shared hit=6",
+        "Planning Time: 0.261 ms",
+        "Execution Time: 0.779 ms"
+      ]
+    }
+  ],
+  "writeCost": {
+    "insert2000RowsMedianMs": {
+      "before": 78.81,
+      "after": 92.23
+    },
+    "tasksTableSizeAfter": {
+      "data_mb": 3.58,
+      "index_mb": 2.8
+    }
+  },
+  "sql": {
+    "Q-01": {
+      "sql": "SELECT SQL_NO_CACHE task_id, title, committee_id, assigned_to, due_date FROM tasks WHERE due_date < ? AND status IN ('Pending','Ongoing') ORDER BY due_date, task_id LIMIT 50",
+      "params": [
+        "2026-06-01 00:00:00"
+      ]
+    },
+    "Q-02": {
+      "sql": "SELECT SQL_NO_CACHE task_id, title, assigned_to, due_date FROM tasks WHERE committee_id = ? AND status = ? AND due_date < ? ORDER BY due_date, task_id",
+      "params": [
+        "c2025-8",
+        "Pending",
+        "2026-03-01 00:00:00"
+      ]
+    },
+    "Q-03": {
+      "sql": "SELECT SQL_NO_CACHE c.name, c.school_year, COUNT(*) AS awaiting FROM tasks t JOIN committees c ON c.committee_id = t.committee_id WHERE t.review = ? GROUP BY c.committee_id, c.name, c.school_year ORDER BY awaiting DESC, c.name, c.school_year",
+      "params": [
+        "Awaiting review"
+      ]
+    }
+  },
+  "raw": {
+    "baseline": {
+      "Q-01": {
+        "plan": {
+          "explain": [
+            {
+              "table": "",
+              "type": "Limit  (cost=623.53..623.65 rows=50 width=56) (actual time=2.263..2.267 rows=50 loops=1)"
+            },
+            {
+              "table": "",
+              "type": "  Buffers: shared hit=262"
+            },
+            {
+              "table": "",
+              "type": "  ->  Sort  (cost=623.53..633.40 rows=3950 width=56) (actual time=2.261..2.263 rows=50 loops=1)"
+            },
+            {
+              "table": "",
+              "type": "        Sort Key: due_date, task_id"
+            },
+            {
+              "table": "",
+              "type": "        Sort Method: top-N heapsort  Memory: 35kB"
+            },
+            {
+              "table": "",
+              "type": "        Buffers: shared hit=262"
+            },
+            {
+              "table": "",
+              "type": "        ->  Seq Scan on tasks  (cost=0.00..492.31 rows=3950 width=56) (actual time=0.009..1.761 rows=3979 loops=1)"
+            },
+            {
+              "table": "",
+              "type": "              Filter: ((due_date < '2026-06-01 00:00:00+00'::timestamp with time zone) AND ((status)::text = ANY ('{Pending,Ongoing}'::text[])))"
+            },
+            {
+              "table": "",
+              "type": "              Rows Removed by Filter: 11375"
+            },
+            {
+              "table": "",
+              "type": "              Buffers: shared hit=262"
+            },
+            {
+              "table": "",
+              "type": "Planning:"
+            },
+            {
+              "table": "",
+              "type": "  Buffers: shared hit=76"
+            },
+            {
+              "table": "",
+              "type": "Planning Time: 0.888 ms"
+            },
+            {
+              "table": "",
+              "type": "Execution Time: 2.283 ms"
+            }
+          ],
+          "text": [
+            "Limit  (cost=623.53..623.65 rows=50 width=56) (actual time=2.263..2.267 rows=50 loops=1)",
+            "  Buffers: shared hit=262",
+            "  ->  Sort  (cost=623.53..633.40 rows=3950 width=56) (actual time=2.261..2.263 rows=50 loops=1)",
+            "        Sort Key: due_date, task_id",
+            "        Sort Method: top-N heapsort  Memory: 35kB",
+            "        Buffers: shared hit=262",
+            "        ->  Seq Scan on tasks  (cost=0.00..492.31 rows=3950 width=56) (actual time=0.009..1.761 rows=3979 loops=1)",
+            "              Filter: ((due_date < '2026-06-01 00:00:00+00'::timestamp with time zone) AND ((status)::text = ANY ('{Pending,Ongoing}'::text[])))",
+            "              Rows Removed by Filter: 11375",
+            "              Buffers: shared hit=262",
+            "Planning:",
+            "  Buffers: shared hit=76",
+            "Planning Time: 0.888 ms",
+            "Execution Time: 2.283 ms"
+          ]
+        },
+        "timing": {
+          "ms": [
+            3.333,
+            2.934,
+            2.858,
+            2.894,
+            3.396,
+            2.95,
+            2.742,
+            3.314,
+            4.034,
+            4.285,
+            3.038,
+            2.865,
+            2.847,
+            3.725,
+            2.816,
+            2.963,
+            2.733,
+            3.122,
+            2.777,
+            2.684,
+            2.625,
+            2.649,
+            2.737,
+            2.653,
+            2.807,
+            2.617,
+            2.606,
+            2.585,
+            2.582,
+            2.642
+          ],
+          "median": 2.832,
+          "hash": "2798c0b40bc2f251"
+        }
+      },
+      "Q-02": {
+        "plan": {
+          "explain": [
+            {
+              "table": "",
+              "type": "Sort  (cost=55.36..55.57 rows=84 width=49) (actual time=0.153..0.156 rows=115 loops=1)"
+            },
+            {
+              "table": "",
+              "type": "  Sort Key: due_date, task_id"
+            },
+            {
+              "table": "",
+              "type": "  Sort Method: quicksort  Memory: 34kB"
+            },
+            {
+              "table": "",
+              "type": "  Buffers: shared hit=21"
+            },
+            {
+              "table": "",
+              "type": "  ->  Index Scan using fk_tasks_committee on tasks  (cost=0.29..52.67 rows=84 width=49) (actual time=0.022..0.122 rows=115 loops=1)"
+            },
+            {
+              "table": "",
+              "type": "        Index Cond: ((committee_id)::text = 'c2025-8'::text)"
+            },
+            {
+              "table": "",
+              "type": "        Filter: ((due_date < '2026-03-01 00:00:00+00'::timestamp with time zone) AND ((status)::text = 'Pending'::text))"
+            },
+            {
+              "table": "",
+              "type": "        Rows Removed by Filter: 862"
+            },
+            {
+              "table": "",
+              "type": "        Buffers: shared hit=21"
+            },
+            {
+              "table": "",
+              "type": "Planning Time: 0.074 ms"
+            },
+            {
+              "table": "",
+              "type": "Execution Time: 0.168 ms"
+            }
+          ],
+          "text": [
+            "Sort  (cost=55.36..55.57 rows=84 width=49) (actual time=0.153..0.156 rows=115 loops=1)",
+            "  Sort Key: due_date, task_id",
+            "  Sort Method: quicksort  Memory: 34kB",
+            "  Buffers: shared hit=21",
+            "  ->  Index Scan using fk_tasks_committee on tasks  (cost=0.29..52.67 rows=84 width=49) (actual time=0.022..0.122 rows=115 loops=1)",
+            "        Index Cond: ((committee_id)::text = 'c2025-8'::text)",
+            "        Filter: ((due_date < '2026-03-01 00:00:00+00'::timestamp with time zone) AND ((status)::text = 'Pending'::text))",
+            "        Rows Removed by Filter: 862",
+            "        Buffers: shared hit=21",
+            "Planning Time: 0.074 ms",
+            "Execution Time: 0.168 ms"
+          ]
+        },
+        "timing": {
+          "ms": [
+            0.693,
+            0.659,
+            0.626,
+            0.889,
+            0.93,
+            0.695,
+            0.65,
+            0.569,
+            0.674,
+            0.709,
+            0.654,
+            0.775,
+            0.834,
+            0.696,
+            0.57,
+            0.585,
+            0.567,
+            0.558,
+            0.584,
+            0.665,
+            0.803,
+            0.627,
+            0.611,
+            0.539,
+            0.612,
+            0.508,
+            0.57,
+            1.074,
+            0.764,
+            1.271
+          ],
+          "median": 0.656,
+          "hash": "6b6a8a1cc9dad919"
+        }
+      },
+      "Q-03": {
+        "plan": {
+          "explain": [
+            {
+              "table": "",
+              "type": "Sort  (cost=473.49..473.67 rows=70 width=372) (actual time=1.333..1.335 rows=18 loops=1)"
+            },
+            {
+              "table": "",
+              "type": "  Sort Key: (count(*)) DESC, c.name, c.school_year"
+            },
+            {
+              "table": "",
+              "type": "  Sort Method: quicksort  Memory: 26kB"
+            },
+            {
+              "table": "",
+              "type": "  Buffers: shared hit=269"
+            },
+            {
+              "table": "",
+              "type": "  ->  HashAggregate  (cost=470.65..471.35 rows=70 width=372) (actual time=1.310..1.313 rows=18 loops=1)"
+            },
+            {
+              "table": "",
+              "type": "        Group Key: c.committee_id"
+            },
+            {
+              "table": "",
+              "type": "        Batches: 1  Memory Usage: 24kB"
+            },
+            {
+              "table": "",
+              "type": "        Buffers: shared hit=263"
+            },
+            {
+              "table": "",
+              "type": "        ->  Hash Join  (cost=11.57..467.34 rows=662 width=364) (actual time=0.029..1.233 rows=662 loops=1)"
+            },
+            {
+              "table": "",
+              "type": "              Hash Cond: ((t.committee_id)::text = (c.committee_id)::text)"
+            },
+            {
+              "table": "",
+              "type": "              Buffers: shared hit=263"
+            },
+            {
+              "table": "",
+              "type": "              ->  Seq Scan on tasks t  (cost=0.00..453.93 rows=662 width=7) (actual time=0.009..1.104 rows=662 loops=1)"
+            },
+            {
+              "table": "",
+              "type": "                    Filter: ((review)::text = 'Awaiting review'::text)"
+            },
+            {
+              "table": "",
+              "type": "                    Rows Removed by Filter: 14692"
+            },
+            {
+              "table": "",
+              "type": "                    Buffers: shared hit=262"
+            },
+            {
+              "table": "",
+              "type": "              ->  Hash  (cost=10.70..10.70 rows=70 width=364) (actual time=0.013..0.014 rows=19 loops=1)"
+            },
+            {
+              "table": "",
+              "type": "                    Buckets: 1024  Batches: 1  Memory Usage: 10kB"
+            },
+            {
+              "table": "",
+              "type": "                    Buffers: shared hit=1"
+            },
+            {
+              "table": "",
+              "type": "                    ->  Seq Scan on committees c  (cost=0.00..10.70 rows=70 width=364) (actual time=0.006..0.008 rows=19 loops=1)"
+            },
+            {
+              "table": "",
+              "type": "                          Buffers: shared hit=1"
+            },
+            {
+              "table": "",
+              "type": "Planning:"
+            },
+            {
+              "table": "",
+              "type": "  Buffers: shared hit=126"
+            },
+            {
+              "table": "",
+              "type": "Planning Time: 2.308 ms"
+            },
+            {
+              "table": "",
+              "type": "Execution Time: 1.364 ms"
+            }
+          ],
+          "text": [
+            "Sort  (cost=473.49..473.67 rows=70 width=372) (actual time=1.333..1.335 rows=18 loops=1)",
+            "  Sort Key: (count(*)) DESC, c.name, c.school_year",
+            "  Sort Method: quicksort  Memory: 26kB",
+            "  Buffers: shared hit=269",
+            "  ->  HashAggregate  (cost=470.65..471.35 rows=70 width=372) (actual time=1.310..1.313 rows=18 loops=1)",
+            "        Group Key: c.committee_id",
+            "        Batches: 1  Memory Usage: 24kB",
+            "        Buffers: shared hit=263",
+            "        ->  Hash Join  (cost=11.57..467.34 rows=662 width=364) (actual time=0.029..1.233 rows=662 loops=1)",
+            "              Hash Cond: ((t.committee_id)::text = (c.committee_id)::text)",
+            "              Buffers: shared hit=263",
+            "              ->  Seq Scan on tasks t  (cost=0.00..453.93 rows=662 width=7) (actual time=0.009..1.104 rows=662 loops=1)",
+            "                    Filter: ((review)::text = 'Awaiting review'::text)",
+            "                    Rows Removed by Filter: 14692",
+            "                    Buffers: shared hit=262",
+            "              ->  Hash  (cost=10.70..10.70 rows=70 width=364) (actual time=0.013..0.014 rows=19 loops=1)",
+            "                    Buckets: 1024  Batches: 1  Memory Usage: 10kB",
+            "                    Buffers: shared hit=1",
+            "                    ->  Seq Scan on committees c  (cost=0.00..10.70 rows=70 width=364) (actual time=0.006..0.008 rows=19 loops=1)",
+            "                          Buffers: shared hit=1",
+            "Planning:",
+            "  Buffers: shared hit=126",
+            "Planning Time: 2.308 ms",
+            "Execution Time: 1.364 ms"
+          ]
+        },
+        "timing": {
+          "ms": [
+            1.755,
+            1.7,
+            1.744,
+            1.565,
+            1.627,
+            1.725,
+            1.709,
+            1.639,
+            1.704,
+            1.817,
+            1.595,
+            1.673,
+            2.135,
+            1.761,
+            1.655,
+            1.569,
+            1.574,
+            1.577,
+            1.643,
+            1.595,
+            1.648,
+            2.019,
+            1.769,
+            1.582,
+            1.628,
+            1.964,
+            1.636,
+            1.632,
+            1.577,
+            2.374
+          ],
+          "median": 1.652,
+          "hash": "e172a3b548fe6204"
+        }
+      }
+    },
+    "optimized": {
+      "Q-01": {
+        "plan": {
+          "explain": [
+            {
+              "table": "",
+              "type": "Limit  (cost=2.58..21.23 rows=50 width=56) (actual time=0.108..0.132 rows=50 loops=1)"
+            },
+            {
+              "table": "",
+              "type": "  Buffers: shared hit=189 read=1"
+            },
+            {
+              "table": "",
+              "type": "  ->  Incremental Sort  (cost=2.58..1475.65 rows=3950 width=56) (actual time=0.107..0.129 rows=50 loops=1)"
+            },
+            {
+              "table": "",
+              "type": "        Sort Key: due_date, task_id"
+            },
+            {
+              "table": "",
+              "type": "        Presorted Key: due_date"
+            },
+            {
+              "table": "",
+              "type": "        Full-sort Groups: 2  Sort Method: quicksort  Average Memory: 30kB  Peak Memory: 30kB"
+            },
+            {
+              "table": "",
+              "type": "        Buffers: shared hit=189 read=1"
+            },
+            {
+              "table": "",
+              "type": "        ->  Index Scan using ix_tasks_due on tasks  (cost=0.29..1360.98 rows=3950 width=56) (actual time=0.020..0.103 rows=57 loops=1)"
+            },
+            {
+              "table": "",
+              "type": "              Index Cond: (due_date < '2026-06-01 00:00:00+00'::timestamp with time zone)"
+            },
+            {
+              "table": "",
+              "type": "              Filter: ((status)::text = ANY ('{Pending,Ongoing}'::text[]))"
+            },
+            {
+              "table": "",
+              "type": "              Rows Removed by Filter: 158"
+            },
+            {
+              "table": "",
+              "type": "              Buffers: shared hit=189 read=1"
+            },
+            {
+              "table": "",
+              "type": "Planning:"
+            },
+            {
+              "table": "",
+              "type": "  Buffers: shared hit=112 read=5"
+            },
+            {
+              "table": "",
+              "type": "Planning Time: 3.637 ms"
+            },
+            {
+              "table": "",
+              "type": "Execution Time: 0.143 ms"
+            }
+          ],
+          "text": [
+            "Limit  (cost=2.58..21.23 rows=50 width=56) (actual time=0.108..0.132 rows=50 loops=1)",
+            "  Buffers: shared hit=189 read=1",
+            "  ->  Incremental Sort  (cost=2.58..1475.65 rows=3950 width=56) (actual time=0.107..0.129 rows=50 loops=1)",
+            "        Sort Key: due_date, task_id",
+            "        Presorted Key: due_date",
+            "        Full-sort Groups: 2  Sort Method: quicksort  Average Memory: 30kB  Peak Memory: 30kB",
+            "        Buffers: shared hit=189 read=1",
+            "        ->  Index Scan using ix_tasks_due on tasks  (cost=0.29..1360.98 rows=3950 width=56) (actual time=0.020..0.103 rows=57 loops=1)",
+            "              Index Cond: (due_date < '2026-06-01 00:00:00+00'::timestamp with time zone)",
+            "              Filter: ((status)::text = ANY ('{Pending,Ongoing}'::text[]))",
+            "              Rows Removed by Filter: 158",
+            "              Buffers: shared hit=189 read=1",
+            "Planning:",
+            "  Buffers: shared hit=112 read=5",
+            "Planning Time: 3.637 ms",
+            "Execution Time: 0.143 ms"
+          ]
+        },
+        "timing": {
+          "ms": [
+            0.695,
+            0.77,
+            0.507,
+            0.491,
+            0.453,
+            0.483,
+            0.432,
+            0.367,
+            0.347,
+            0.853,
+            0.549,
+            0.587,
+            0.501,
+            0.466,
+            0.456,
+            0.399,
+            0.352,
+            0.389,
+            0.366,
+            0.446,
+            0.445,
+            0.351,
+            0.465,
+            0.444,
+            0.656,
+            0.434,
+            0.39,
+            0.441,
+            0.418,
+            0.452
+          ],
+          "median": 0.449,
+          "hash": "2798c0b40bc2f251"
+        }
+      },
+      "Q-02": {
+        "plan": {
+          "explain": [
+            {
+              "table": "",
+              "type": "Sort  (cost=67.87..68.08 rows=84 width=49) (actual time=0.163..0.167 rows=115 loops=1)"
+            },
+            {
+              "table": "",
+              "type": "  Sort Key: due_date, task_id"
+            },
+            {
+              "table": "",
+              "type": "  Sort Method: quicksort  Memory: 34kB"
+            },
+            {
+              "table": "",
+              "type": "  Buffers: shared hit=21"
+            },
+            {
+              "table": "",
+              "type": "  ->  Index Scan using fk_tasks_committee on tasks  (cost=0.29..65.18 rows=84 width=49) (actual time=0.023..0.136 rows=115 loops=1)"
+            },
+            {
+              "table": "",
+              "type": "        Index Cond: ((committee_id)::text = 'c2025-8'::text)"
+            },
+            {
+              "table": "",
+              "type": "        Filter: ((due_date < '2026-03-01 00:00:00+00'::timestamp with time zone) AND ((status)::text = 'Pending'::text))"
+            },
+            {
+              "table": "",
+              "type": "        Rows Removed by Filter: 862"
+            },
+            {
+              "table": "",
+              "type": "        Buffers: shared hit=21"
+            },
+            {
+              "table": "",
+              "type": "Planning:"
+            },
+            {
+              "table": "",
+              "type": "  Buffers: shared hit=5"
+            },
+            {
+              "table": "",
+              "type": "Planning Time: 0.095 ms"
+            },
+            {
+              "table": "",
+              "type": "Execution Time: 0.178 ms"
+            }
+          ],
+          "text": [
+            "Sort  (cost=67.87..68.08 rows=84 width=49) (actual time=0.163..0.167 rows=115 loops=1)",
+            "  Sort Key: due_date, task_id",
+            "  Sort Method: quicksort  Memory: 34kB",
+            "  Buffers: shared hit=21",
+            "  ->  Index Scan using fk_tasks_committee on tasks  (cost=0.29..65.18 rows=84 width=49) (actual time=0.023..0.136 rows=115 loops=1)",
+            "        Index Cond: ((committee_id)::text = 'c2025-8'::text)",
+            "        Filter: ((due_date < '2026-03-01 00:00:00+00'::timestamp with time zone) AND ((status)::text = 'Pending'::text))",
+            "        Rows Removed by Filter: 862",
+            "        Buffers: shared hit=21",
+            "Planning:",
+            "  Buffers: shared hit=5",
+            "Planning Time: 0.095 ms",
+            "Execution Time: 0.178 ms"
+          ]
+        },
+        "timing": {
+          "ms": [
+            0.527,
+            0.717,
+            0.647,
+            0.575,
+            0.605,
+            0.67,
+            0.614,
+            0.589,
+            0.552,
+            0.632,
+            0.642,
+            0.722,
+            0.596,
+            0.612,
+            0.583,
+            0.639,
+            0.572,
+            0.637,
+            0.604,
+            0.891,
+            0.722,
+            0.752,
+            0.653,
+            0.587,
+            0.581,
+            0.562,
+            0.668,
+            0.688,
+            0.975,
+            2.188
+          ],
+          "median": 0.635,
+          "hash": "6b6a8a1cc9dad919"
+        }
+      },
+      "Q-03": {
+        "plan": {
+          "explain": [
+            {
+              "table": "",
+              "type": "Sort  (cost=482.18..482.35 rows=70 width=372) (actual time=0.735..0.737 rows=18 loops=1)"
+            },
+            {
+              "table": "",
+              "type": "  Sort Key: (count(*)) DESC, c.name, c.school_year"
+            },
+            {
+              "table": "",
+              "type": "  Sort Method: quicksort  Memory: 26kB"
+            },
+            {
+              "table": "",
+              "type": "  Buffers: shared hit=239 read=2"
+            },
+            {
+              "table": "",
+              "type": "  ->  HashAggregate  (cost=479.33..480.03 rows=70 width=372) (actual time=0.717..0.721 rows=18 loops=1)"
+            },
+            {
+              "table": "",
+              "type": "        Group Key: c.committee_id"
+            },
+            {
+              "table": "",
+              "type": "        Batches: 1  Memory Usage: 24kB"
+            },
+            {
+              "table": "",
+              "type": "        Buffers: shared hit=239 read=2"
+            },
+            {
+              "table": "",
+              "type": "        ->  Hash Join  (cost=20.99..476.02 rows=662 width=364) (actual time=0.223..0.597 rows=662 loops=1)"
+            },
+            {
+              "table": "",
+              "type": "              Hash Cond: ((t.committee_id)::text = (c.committee_id)::text)"
+            },
+            {
+              "table": "",
+              "type": "              Buffers: shared hit=239 read=2"
+            },
+            {
+              "table": "",
+              "type": "              ->  Bitmap Heap Scan on tasks t  (cost=9.42..462.61 rows=662 width=7) (actual time=0.114..0.330 rows=662 loops=1)"
+            },
+            {
+              "table": "",
+              "type": "                    Recheck Cond: ((review)::text = 'Awaiting review'::text)"
+            },
+            {
+              "table": "",
+              "type": "                    Heap Blocks: exact=238"
+            },
+            {
+              "table": "",
+              "type": "                    Buffers: shared hit=238 read=2"
+            },
+            {
+              "table": "",
+              "type": "                    ->  Bitmap Index Scan on ix_tasks_review_committee  (cost=0.00..9.25 rows=662 width=0) (actual time=0.083..0.083 rows=662 loops=1)"
+            },
+            {
+              "table": "",
+              "type": "                          Index Cond: ((review)::text = 'Awaiting review'::text)"
+            },
+            {
+              "table": "",
+              "type": "                          Buffers: shared read=2"
+            },
+            {
+              "table": "",
+              "type": "              ->  Hash  (cost=10.70..10.70 rows=70 width=364) (actual time=0.020..0.020 rows=19 loops=1)"
+            },
+            {
+              "table": "",
+              "type": "                    Buckets: 1024  Batches: 1  Memory Usage: 10kB"
+            },
+            {
+              "table": "",
+              "type": "                    Buffers: shared hit=1"
+            },
+            {
+              "table": "",
+              "type": "                    ->  Seq Scan on committees c  (cost=0.00..10.70 rows=70 width=364) (actual time=0.008..0.011 rows=19 loops=1)"
+            },
+            {
+              "table": "",
+              "type": "                          Buffers: shared hit=1"
+            },
+            {
+              "table": "",
+              "type": "Planning:"
+            },
+            {
+              "table": "",
+              "type": "  Buffers: shared hit=6"
+            },
+            {
+              "table": "",
+              "type": "Planning Time: 0.261 ms"
+            },
+            {
+              "table": "",
+              "type": "Execution Time: 0.779 ms"
+            }
+          ],
+          "text": [
+            "Sort  (cost=482.18..482.35 rows=70 width=372) (actual time=0.735..0.737 rows=18 loops=1)",
+            "  Sort Key: (count(*)) DESC, c.name, c.school_year",
+            "  Sort Method: quicksort  Memory: 26kB",
+            "  Buffers: shared hit=239 read=2",
+            "  ->  HashAggregate  (cost=479.33..480.03 rows=70 width=372) (actual time=0.717..0.721 rows=18 loops=1)",
+            "        Group Key: c.committee_id",
+            "        Batches: 1  Memory Usage: 24kB",
+            "        Buffers: shared hit=239 read=2",
+            "        ->  Hash Join  (cost=20.99..476.02 rows=662 width=364) (actual time=0.223..0.597 rows=662 loops=1)",
+            "              Hash Cond: ((t.committee_id)::text = (c.committee_id)::text)",
+            "              Buffers: shared hit=239 read=2",
+            "              ->  Bitmap Heap Scan on tasks t  (cost=9.42..462.61 rows=662 width=7) (actual time=0.114..0.330 rows=662 loops=1)",
+            "                    Recheck Cond: ((review)::text = 'Awaiting review'::text)",
+            "                    Heap Blocks: exact=238",
+            "                    Buffers: shared hit=238 read=2",
+            "                    ->  Bitmap Index Scan on ix_tasks_review_committee  (cost=0.00..9.25 rows=662 width=0) (actual time=0.083..0.083 rows=662 loops=1)",
+            "                          Index Cond: ((review)::text = 'Awaiting review'::text)",
+            "                          Buffers: shared read=2",
+            "              ->  Hash  (cost=10.70..10.70 rows=70 width=364) (actual time=0.020..0.020 rows=19 loops=1)",
+            "                    Buckets: 1024  Batches: 1  Memory Usage: 10kB",
+            "                    Buffers: shared hit=1",
+            "                    ->  Seq Scan on committees c  (cost=0.00..10.70 rows=70 width=364) (actual time=0.008..0.011 rows=19 loops=1)",
+            "                          Buffers: shared hit=1",
+            "Planning:",
+            "  Buffers: shared hit=6",
+            "Planning Time: 0.261 ms",
+            "Execution Time: 0.779 ms"
+          ]
+        },
+        "timing": {
+          "ms": [
+            0.899,
+            0.663,
+            0.64,
+            0.675,
+            0.793,
+            0.776,
+            0.815,
+            0.694,
+            0.638,
+            0.641,
+            0.638,
+            0.655,
+            0.677,
+            0.851,
+            1.009,
+            0.911,
+            0.967,
+            0.956,
+            0.879,
+            0.798,
+            0.665,
+            0.672,
+            0.695,
+            0.899,
+            0.966,
+            0.807,
+            0.679,
+            0.641,
+            0.574,
+            0.578
+          ],
+          "median": 0.695,
+          "hash": "e172a3b548fe6204"
+        }
+      }
+    }
+  }
+}

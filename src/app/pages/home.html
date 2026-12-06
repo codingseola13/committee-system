@@ -1,0 +1,211 @@
+<div class="page-heading dash-heading">
+  <div>
+    <p class="dash-date">{{today}}</p>
+    <h1>{{admin()?'Committee overview':'Hello, '+firstName()}}</h1>
+    <p>
+      {{member()?'Here is your work for this week. Finish a task, send a photo as proof, and your head approves it.':admin()?'Every committee, task, and event in one place.':'Assign work to your members, check their proof, and keep events on schedule.'}}
+    </p>
+  </div>
+  <a
+    class="btn"
+    [routerLink]="member()?'/app/scan':admin()?'/app/analytics':'/app/tasks/new'"
+    ><ion-icon [name]="member()?'scan-outline':admin()?'bar-chart-outline':'add-outline'" />{{member()?'Scan event QR':admin()?'Open analytics':'Assign a task'}}</a
+  >
+</div>
+
+<section class="stat-tiles" aria-label="Task summary">
+  <a class="tile tile-sand" routerLink="/app/tasks" [queryParams]="{status:'Pending'}">
+    <span class="tile-badge"><ion-icon name="time-outline" /></span>
+    <strong>{{pending()}}</strong>
+    <span class="tile-label">Not started</span><small>tasks waiting to begin</small>
+  </a>
+  <a class="tile tile-sky" routerLink="/app/tasks" [queryParams]="{status:'Ongoing'}">
+    <span class="tile-badge"><ion-icon name="pulse-outline" /></span>
+    <strong>{{ongoing()}}</strong>
+    <span class="tile-label">In progress</span><small>being worked on now</small>
+  </a>
+  <a class="tile tile-peach" routerLink="/app/tasks" [queryParams]="{review:'Awaiting review'}">
+    <span class="tile-badge"><ion-icon name="eye-outline" /></span>
+    <strong>{{review()}}</strong>
+    <span class="tile-label">Awaiting review</span><small>{{member()?'sent to your head':'proof photos to check'}}</small>
+  </a>
+  <a class="tile tile-mint" routerLink="/app/tasks" [queryParams]="{review:'Approved'}">
+    <span class="tile-badge"><ion-icon name="checkmark-circle-outline" /></span>
+    <strong>{{approved()}}</strong>
+    <span class="tile-label">Approved</span><small>{{percent()}}% of all tasks</small>
+  </a>
+</section>
+
+<section class="insight-row" [class.single]="member()">
+  <div class="panel status-card">
+    <div class="card-head"><h2>Task status</h2><span class="muted small">{{total()}} tasks</span></div>
+    <div class="status-split">
+      @for(s of distribution();track s.label){
+      <div class="split-col" [style.--c]="s.color">
+        <span class="split-label">{{s.label}}</span>
+        <strong>{{s.pct}}%</strong>
+        <span class="split-bar"><span [style.width.%]="s.pct"></span></span>
+        <small>{{s.count}} {{s.count===1?'task':'tasks'}}</small>
+      </div>
+      }
+    </div>
+  </div>
+  @if(!member()){
+  <div class="panel workload-card">
+    <div class="card-head"><h2>Committee workload</h2><a class="text-link" routerLink="/app/committees">All committees<ion-icon name="arrow-forward-outline" /></a></div>
+    <div class="table-wrap">
+      <table class="workload-table">
+        <thead><tr><th>Committee</th><th class="num">Members</th><th class="num">Active</th><th class="num">Overdue</th><th>Status</th></tr></thead>
+        <tbody>
+          @for(w of workload();track w.id){
+          <tr [style.--accent]="w.color">
+            <td><span class="committee-name">{{w.name}}</span></td>
+            <td class="num">{{w.members}}</td>
+            <td class="num">{{w.active}}</td>
+            <td class="num" [class.alert]="w.overdue>0">{{w.overdue}}</td>
+            <td><span class="pill" [class.pill-red]="w.state==='Behind'" [class.pill-amber]="w.state==='Needs review'" [class.pill-green]="w.state==='On track'">{{w.state}}</span></td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+  }
+</section>
+<section class="panel planner" aria-label="Event planner">
+  <div class="card-head">
+    <div><h2>Planner</h2><span class="muted small">{{plannerMonth()}} · events and tasks due</span></div>
+    <a class="text-link" routerLink="/app/events">All events<ion-icon name="arrow-forward-outline" /></a>
+  </div>
+  <div class="planner-scroll">
+    <div class="planner-grid">
+      <div class="pl-head">
+        <span class="pl-corner">Committee</span>
+        @for(d of plannerDays();track d.key){
+        <span class="pl-day" [class.weekend]="d.weekend" [class.today]="d.today"><small>{{d.dow}}</small><b>{{d.num}}</b></span>
+        }
+      </div>
+      @for(row of planner();track row.id){
+      <div class="pl-row" [style.--accent]="row.color">
+        <span class="pl-name"><i></i>{{row.name}}</span>
+        <div class="pl-cells" aria-hidden="true">
+          @for(d of plannerDays();track d.key;let i=$index){<span class="pl-cell" [class.weekend]="d.weekend" [class.today]="d.today">@if(row.due[i]){<em>{{row.due[i]}}</em>}</span>}
+        </div>
+        <div class="pl-bars">
+          @for(ev of row.events;track ev.id){
+          <a class="pl-bar" [class.live]="ev.status==='Open now'" [routerLink]="member()?'/app/scan':'/app/events/'+ev.id" [style.grid-column]="ev.col+' / span '+ev.span" [attr.title]="ev.title+' · '+ev.time+' · '+ev.status"
+            ><strong>{{ev.title}}</strong><small>{{ev.time}}</small></a>
+          }
+        </div>
+      </div>
+      }
+    </div>
+  </div>
+  <p class="pl-legend small muted"><span class="lg-bar"></span>Event <span class="lg-due">2</span>Tasks due that day <span class="lg-wk"></span>Weekend</p>
+</section>
+<div class="columns">
+  <section>
+    <div class="section-title">
+      <h2>{{member()?'Your focus for today':'Tasks that need attention'}}</h2>
+      <a class="text-link" routerLink="/app/tasks"
+        >View all<ion-icon name="arrow-forward-outline"
+      /></a>
+    </div>
+    <div class="task-list">
+      @for(task of highlight();track task.id){<app-task-card
+        [task]="task"
+      />}@empty{
+      <div class="empty">
+        <h2>All caught up.</h2>
+        <p>New work will appear here after your next sync.</p>
+      </div>
+      }
+    </div>
+    <div class="section-title"><h2>A quicker way</h2></div>
+    <div class="quick-actions">
+      <a
+        class="quick-action"
+        [routerLink]="member()?'/app/scan':admin()?'/app/accounts':'/app/tasks/new'"
+        ><ion-icon
+          [name]="member()?'scan-outline':admin()?'people-outline':'add-outline'"
+        />{{member()?'Scan attendance':admin()?'Manage accounts':'Assign a
+        task'}}</a
+      ><a class="quick-action" routerLink="/app/committees"
+        ><ion-icon name="people-outline" />Your committees</a
+      ><a
+        class="quick-action"
+        [routerLink]="member()?'/app/attendance':'/app/reports'"
+        ><ion-icon name="bar-chart-outline" />{{member()?'View attendance':'Open
+        reports'}}</a
+      >
+    </div>
+  </section>
+  <aside>
+    @if(!member()){
+    <div class="progress-card">
+      <div class="pc-head"><h2>Task progress</h2><span>approved per committee</span></div>
+      <div class="pc-chart" role="img" aria-label="Share of approved tasks per committee">
+        <span class="pc-line"></span>
+        @for(b of progressBars();track b.id){
+        <div class="pc-col" [class.top]="b.top" [attr.title]="b.name+': '+b.pct+'%'">
+          @if(b.top){<em>{{b.pct}}%</em>}
+          <i [style.height.%]="b.scaled"></i>
+          <small>{{b.short}}</small>
+        </div>
+        }
+      </div>
+      <div class="pc-stats">
+        <div><b>{{ongoing()}}</b><span>In progress</span></div>
+        <div><b>{{pending()}}</b><span>Not started</span></div>
+        <div><b>{{approved()}}</b><span>Approved</span></div>
+      </div>
+    </div>
+    }
+    <div class="section-title">
+      <h2>On the calendar</h2>
+      @if(!member()){<a class="text-link" routerLink="/app/events"
+        >All events<ion-icon name="arrow-forward-outline" /></a
+      >}
+    </div>
+    <div class="panel">
+      @for(event of events();track event.id){<a
+        class="event-mini"
+        [style.--accent]="accent(event.committeeId)"
+        [routerLink]="member()?'/app/scan':'/app/events/'+event.id"
+        ><div class="date-tile">
+          <span class="date-month">{{month(event.start)}}</span
+          ><b>{{day(event.start)}}</b><span class="date-weekday">{{weekday(event.start)}}</span>
+        </div>
+        <div class="event-info">
+          <strong>{{event.title}}</strong
+          ><span class="event-committee">{{store.committee(event.committeeId)}}</span
+          ><span class="event-time"
+            ><ion-icon name="time-outline" />{{event.start | manila:'time'}} – {{event.end | manila:'time'}}</span
+          ><span
+            class="event-status"
+            [class.live]="store.eventStatus(event)==='Open now'"
+            >{{store.eventStatus(event)}}</span
+          >
+        </div
+        ><ion-icon class="event-go" name="chevron-forward-outline" /></a
+      >}@empty{
+      <p>No upcoming events to show.</p>
+      }
+    </div>
+    <div class="section-title"><h2>Connected, even offline.</h2></div>
+    <div class="panel">
+      <ion-icon
+        name="cloud-done-outline"
+        style="color: #608754; font-size: 29px"
+      />
+      <p>
+        Your cached tasks and attendance stay with you. Changes wait safely on
+        your device until you reconnect.
+      </p>
+      <a class="text-link" routerLink="/app/sync"
+        >{{store.pending().length?store.pending().length+' actions waiting to
+        sync':'Open sync center'}}<ion-icon name="arrow-forward-outline"
+      /></a>
+    </div>
+  </aside>
+</div>

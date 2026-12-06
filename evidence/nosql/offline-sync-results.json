@@ -1,0 +1,20 @@
+{
+  "test": "TC-NOSQL-01..03 (IndexedDB document store via Ionic Storage)",
+  "testedAt": "2026-12-06T02:45Z",
+  "engine": "IndexedDB (Chromium, built-in browser pane) through @ionic/storage 4 / localForage",
+  "database": "committee_prototype (version 2), object store 'workspace', key 'committee-prototype-v1'",
+  "results": [
+    {"id": "TC-NOSQL-01", "operation": "Insert: head approves task t6 while offline (simulated offline mode)",
+     "expected": "Operation stored in the IndexedDB queue; MariaDB unchanged",
+     "observed": "queue = [{type: task.review, task: t6, decision: Approved, state: pending}]; cached t6.review = Approved; MariaDB t6 still 'Awaiting review', revision 0",
+     "status": "PASS", "evidence": "screens/offline-approval.jpg"},
+    {"id": "TC-NOSQL-02", "operation": "Query: read the cached document by key and filter per account",
+     "expected": "One document per device; each account's cache holds only its scoped records",
+     "observed": "keys = [committee-prototype-v1]; cache h1 = 10 users, 2 committees, 11 tasks; cache a1 = 421 users, 3 committees, 13 tasks; size 131 KB",
+     "status": "PASS", "evidence": "nosql/indexeddb-probe-1.json"},
+    {"id": "TC-NOSQL-03", "operation": "Update + error case: reconnect, then replay the same operation ID",
+     "expected": "Queue empties, MariaDB applies the change once; a replay is ignored",
+     "observed": "After reconnect: t6 = Approved, approved_by h1, revision 1, queue 0. Replay of op-94360249… returned duplicate=true; revision stayed 1",
+     "status": "PASS", "evidence": "nosql/replay-results.json"}
+  ]
+}

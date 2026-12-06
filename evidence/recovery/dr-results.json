@@ -1,0 +1,141 @@
+{
+  "test": "TC-DR-01",
+  "environment": {
+    "testedAt": "2026-12-06T02:37:30.279Z",
+    "os": "Windows_NT 10.0.26300 (x64)",
+    "cpu": "13th Gen Intel(R) Core(TM) i5-13450HX",
+    "cpuCores": 16,
+    "ramGB": 7.7,
+    "node": "v24.19.0",
+    "database": "MariaDB 10.4.32-MariaDB (XAMPP)"
+  },
+  "backup": {
+    "tool": "mysqldump --single-transaction --routines --triggers (account committee_backup)",
+    "file": "evidence/recovery/committee_db_backup.sql",
+    "sizeKB": 5313,
+    "sha256": "eb585c15c5e0e2279339101c994ced5e7991ae4671f3e09cfa3b00484bda7524",
+    "durationMs": 659,
+    "completedAt": "2026-12-06T02:37:31.170Z"
+  },
+  "failure": {
+    "action": "DROP DATABASE committee_db (as root)",
+    "at": "2026-12-06T02:37:31.201Z",
+    "apiHealthDuringOutage": 503
+  },
+  "restore": {
+    "command": "mysql -uroot < committee_db_backup.sql",
+    "durationMs": 3640,
+    "routinesRestored": [
+      "sp_committee_summary",
+      "sp_record_manual_attendance"
+    ],
+    "triggersRestored": [
+      "trg_attendance_after_insert",
+      "trg_tasks_after_update",
+      "trg_tasks_after_delete",
+      "trg_users_after_update"
+    ]
+  },
+  "verification": {
+    "tablesChecked": 10,
+    "checksumMismatches": [],
+    "apiHealthAfter": 200,
+    "headCanSignInAndRead": true,
+    "visibleTasksForHead": 11
+  },
+  "dataLoss": {
+    "writesAfterBackup": 1,
+    "lostRows": 1,
+    "lossWindowMs": 31
+  },
+  "outage": {
+    "from": "2026-12-06T02:37:31.201Z",
+    "to": "2026-12-06T02:37:35.708Z",
+    "measuredMs": 4507
+  },
+  "tablesBefore": {
+    "users": {
+      "rows": 421,
+      "checksum": "3024779302"
+    },
+    "committees": {
+      "rows": 19,
+      "checksum": "583844406"
+    },
+    "memberships": {
+      "rows": 493,
+      "checksum": "461011399"
+    },
+    "tasks": {
+      "rows": 15355,
+      "checksum": "1143566525"
+    },
+    "task_proofs": {
+      "rows": 6,
+      "checksum": "221877270"
+    },
+    "events": {
+      "rows": 324,
+      "checksum": "2449995444"
+    },
+    "attendance": {
+      "rows": 6987,
+      "checksum": "440282135"
+    },
+    "audit_log": {
+      "rows": 26050,
+      "checksum": "686910352"
+    },
+    "flags": {
+      "rows": 0,
+      "checksum": "0"
+    },
+    "processed_operations": {
+      "rows": 4,
+      "checksum": "2107688722"
+    }
+  },
+  "tablesAfter": {
+    "users": {
+      "rows": 421,
+      "checksum": "3024779302"
+    },
+    "committees": {
+      "rows": 19,
+      "checksum": "583844406"
+    },
+    "memberships": {
+      "rows": 493,
+      "checksum": "461011399"
+    },
+    "tasks": {
+      "rows": 15355,
+      "checksum": "1143566525"
+    },
+    "task_proofs": {
+      "rows": 6,
+      "checksum": "221877270"
+    },
+    "events": {
+      "rows": 324,
+      "checksum": "2449995444"
+    },
+    "attendance": {
+      "rows": 6987,
+      "checksum": "440282135"
+    },
+    "audit_log": {
+      "rows": 26050,
+      "checksum": "686910352"
+    },
+    "flags": {
+      "rows": 0,
+      "checksum": "0"
+    },
+    "processed_operations": {
+      "rows": 4,
+      "checksum": "2107688722"
+    }
+  },
+  "status": "PASS"
+}

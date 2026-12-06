@@ -1,0 +1,92 @@
+/* Layout protections for narrow screens and enlarged text. */
+.workspace,
+.content-pad,
+.panel,
+.committee-card,
+.task-body,
+.person-cell,
+.list-row > div,
+.page-heading > div {
+  min-width: 0;
+}
+
+h1, h2, h3, strong, dd, p, .task-meta, .list-row small,
+.navlink span, .menu-link, .badge, .footnote {
+  overflow-wrap: anywhere;
+}
+
+.sidebar .navlink,
+.back-link,
+.text-link,
+.menu-link,
+.help-details summary,
+summary {
+  min-height: 44px;
+}
+
+.btn,
+.icon-button,
+.bottom-nav a,
+button,
+select,
+input,
+textarea {
+  touch-action: manipulation;
+}
+
+button:disabled { cursor: not-allowed; }
+
+.form-error,
+[aria-invalid="true"] + .form-error {
+  color: #963e31;
+  font-size: 0.8rem;
+  line-height: 1.55;
+}
+
+:focus-visible,
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+ion-segment-button::part(native):focus-visible {
+  outline: 3px solid #2b6a60;
+  outline-offset: 3px;
+}
+
+ion-modal {
+  --max-height: calc(100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+}
+
+ion-modal::part(content) { overscroll-behavior: contain; }
+.modal-body {
+  max-height: calc(100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.topbar { padding-left: max(20px, env(safe-area-inset-left)); padding-right: max(20px, env(safe-area-inset-right)); }
+
+@media (max-width: 600px) {
+  .page-heading { align-items: stretch; }
+  .page-heading > .btn { align-self: flex-start; }
+  .form-actions .btn { min-width: 0; }
+  .card-grid, .stats { min-width: 0; }
+  .screen { min-height: 0; }
+  .bottom-nav { padding-left: max(8px, env(safe-area-inset-left)); padding-right: max(8px, env(safe-area-inset-right)); }
+  .bottom-nav a { flex: 1 1 0; min-width: 0; text-align: center; }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  ion-content { --background: #f4f7f5; }
+  .panel, .stat, .task-list, .committee-card, .quick-action,
+  .sidebar, .topbar, .bottom-nav, .connection, .empty,
+  .modal-body { background: #fff; }
+}
+
+@supports not ((backdrop-filter: blur(2px)) or (-webkit-backdrop-filter: blur(2px))) {
+  .panel, .stat, .task-list, .committee-card, .quick-action,
+  .sidebar, .topbar, .bottom-nav, .connection, .empty {
+    background: #fff;
+  }
+}

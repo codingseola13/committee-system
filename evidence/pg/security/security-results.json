@@ -1,0 +1,249 @@
+{
+  "test": "TC-SEC",
+  "environment": {
+    "testedAt": "2026-12-06T12:53:32.127Z",
+    "os": "Windows_NT 10.0.26300 (x64)",
+    "cpu": "13th Gen Intel(R) Core(TM) i5-13450HX",
+    "cpuCores": 16,
+    "ramGB": 7.7,
+    "node": "v24.19.0",
+    "database": "PostgreSQL 16.16 (local)"
+  },
+  "passed": 19,
+  "total": 19,
+  "results": [
+    {
+      "id": "TC-SEC-01a",
+      "attempt": "Member deletes a task",
+      "expected": "Denied",
+      "actual": "Denied: You do not have access to this action.",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "TC-SEC-01b",
+      "attempt": "Member starts own task",
+      "expected": "Allowed; status Ongoing in DB",
+      "actual": "applied; DB status Ongoing",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "TC-SEC-01c",
+      "attempt": "Head creates an admin account",
+      "expected": "Denied; no row created",
+      "actual": "failed; rows=0",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "TC-SEC-01d",
+      "attempt": "Head FAC-001 reads committee c3 (led by FAC-002)",
+      "expected": "Not returned",
+      "actual": "Not returned",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "TC-SEC-01e",
+      "attempt": "Admin assigns a task (head-only action)",
+      "expected": "Denied",
+      "actual": "Denied",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "TC-SEC-01f",
+      "attempt": "Member opens /api/analytics",
+      "expected": "HTTP 403",
+      "actual": "HTTP 403",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "TC-SEC-01g",
+      "attempt": "Read data with an invalid token",
+      "expected": "HTTP 401",
+      "actual": "HTTP 401",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "TC-SEC-02",
+      "attempt": "SQL injection strings in the login form",
+      "expected": "HTTP 401; users table unchanged",
+      "actual": "HTTP 401/401; users 421 -> 421",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "TC-SEC-03",
+      "attempt": "Each database account runs allowed and denied statements",
+      "expected": "Only granted statements succeed",
+      "actual": "8/8 matched",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "TC-SEC-04a",
+      "attempt": "Manual time-in for a non-member (stored procedure)",
+      "expected": "Error; no attendance or audit row",
+      "actual": "Member does not belong to this committee; attendance 6987->6987, audit 26051->26051",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "TC-SEC-04b",
+      "attempt": "Set a task to Returned without a reason",
+      "expected": "CHECK constraint rejects it",
+      "actual": "4025: new row for relation \"tasks\" violates check constraint \"ck_tasks_returned_reason\" (ck_tasks_returned_reason)",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "TC-SEC-04c",
+      "attempt": "API command with an invalid title (200 chars)",
+      "expected": "Rejected; no task, no operation row",
+      "actual": "failed; tasks=0; ops 5->5",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "TC-SEC-05a",
+      "attempt": "App writes an audit row for the member's task.start",
+      "expected": "audit_log row exists",
+      "actual": "task.start by m1 on \"Design event announcement\"",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "TC-SEC-05b",
+      "attempt": "Direct UPDATE in the database (outside the app)",
+      "expected": "Trigger logs old/new value and DB account",
+      "actual": "Pending / Not submitted -> Ongoing / Not submitted by postgres",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "TC-SEC-06",
+      "attempt": "Inspect stored passwords",
+      "expected": "All salted scrypt hashes; no plain text",
+      "actual": "421/421 hashed, 0 plain",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "TC-SEC-07a",
+      "attempt": "committee_app reads tasks with no user set",
+      "expected": "0 rows",
+      "actual": "0 rows",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "TC-SEC-07b",
+      "attempt": "Member m1 reads all tasks",
+      "expected": "Only own tasks",
+      "actual": "4 rows, 4 assigned to m1",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "TC-SEC-07c",
+      "attempt": "Head h1 reads and updates committee c3 (not theirs)",
+      "expected": "0 rows read, 0 changed",
+      "actual": "0 read, 0 changed",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "TC-SEC-07d",
+      "attempt": "Admin reads tasks",
+      "expected": "All rows",
+      "actual": "15354 rows",
+      "status": "PASS",
+      "detail": ""
+    }
+  ],
+  "databaseRoleMatrix": [
+    {
+      "user": "committee_report",
+      "sql": "SELECT COUNT(*) FROM fact_task",
+      "expected": "allowed",
+      "actual": "allowed",
+      "pass": true
+    },
+    {
+      "user": "committee_report",
+      "sql": "DELETE FROM fact_task",
+      "expected": "ER_TABLEACCESS_DENIED_ERROR",
+      "actual": "ER_TABLEACCESS_DENIED_ERROR",
+      "pass": true
+    },
+    {
+      "user": "committee_report",
+      "sql": "SELECT * FROM public.users LIMIT 1",
+      "expected": "ER_TABLEACCESS_DENIED_ERROR",
+      "actual": "ER_TABLEACCESS_DENIED_ERROR",
+      "pass": true
+    },
+    {
+      "user": "committee_app",
+      "sql": "SELECT COUNT(*) FROM tasks",
+      "expected": "allowed",
+      "actual": "allowed",
+      "pass": true
+    },
+    {
+      "user": "committee_app",
+      "sql": "DROP TABLE audit_log",
+      "expected": "ER_TABLEACCESS_DENIED_ERROR",
+      "actual": "ER_TABLEACCESS_DENIED_ERROR",
+      "pass": true
+    },
+    {
+      "user": "committee_app",
+      "sql": "DELETE FROM dw.fact_task",
+      "expected": "ER_TABLEACCESS_DENIED_ERROR",
+      "actual": "ER_TABLEACCESS_DENIED_ERROR",
+      "pass": true
+    },
+    {
+      "user": "committee_etl",
+      "sql": "UPDATE tasks SET title='x' WHERE task_id='t1'",
+      "expected": "ER_TABLEACCESS_DENIED_ERROR",
+      "actual": "ER_TABLEACCESS_DENIED_ERROR",
+      "pass": true
+    },
+    {
+      "user": "committee_backup",
+      "sql": "INSERT INTO flags (flag_id,actor_id,message,flagged_at) VALUES ('x','a1','x',NOW())",
+      "expected": "ER_TABLEACCESS_DENIED_ERROR",
+      "actual": "ER_TABLEACCESS_DENIED_ERROR",
+      "pass": true
+    }
+  ],
+  "roleAppGrants": [
+    "dw.dim_committee: SELECT",
+    "dw.dim_date: SELECT",
+    "dw.dim_event: SELECT",
+    "dw.dim_member: SELECT",
+    "dw.etl_rejects: SELECT",
+    "dw.etl_run_log: SELECT",
+    "dw.fact_attendance: SELECT",
+    "dw.fact_task: SELECT",
+    "public.attendance: INSERT, DELETE, UPDATE, SELECT",
+    "public.audit_log: DELETE, INSERT, SELECT, UPDATE",
+    "public.committees: INSERT, SELECT, UPDATE, DELETE",
+    "public.db_change_log: DELETE, INSERT, SELECT, UPDATE",
+    "public.events: INSERT, UPDATE, DELETE, SELECT",
+    "public.flags: DELETE, INSERT, SELECT, UPDATE",
+    "public.memberships: INSERT, UPDATE, DELETE, SELECT",
+    "public.processed_operations: DELETE, INSERT, SELECT, UPDATE",
+    "public.task_proofs: DELETE, UPDATE, SELECT, INSERT",
+    "public.tasks: UPDATE, INSERT, DELETE, SELECT",
+    "public.users: INSERT, SELECT, DELETE, UPDATE",
+    "public.v_committee_tasks: INSERT, DELETE, UPDATE, SELECT",
+    "public.v_event_attendance: INSERT, SELECT, DELETE, UPDATE"
+  ]
+}

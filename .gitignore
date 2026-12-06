@@ -1,0 +1,11 @@
+node_modules/
+.angular/
+www/
+out-tsc/
+android/
+.DS_Store
+*.log
+replica/data/
+evidence/recovery/*.sql
+.env
+evidence/**/*.dump

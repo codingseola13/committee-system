@@ -1,0 +1,108 @@
+<div class="page-heading">
+  <div>
+    <h1>Accounts</h1>
+    <p>Manage accounts, access roles, and account status.</p>
+  </div>
+  <button class="btn" (click)="edit()">
+    <ion-icon name="add-outline" />Create account
+  </button>
+</div>
+<div class="filters">
+  <ion-searchbar
+    placeholder="Search name or institutional ID"
+    [value]="search"
+    (ionInput)="search=$event.detail.value||''"
+    aria-label="Search accounts"
+  /><select [(ngModel)]="filter" aria-label="Filter account role">
+    <option value="">All roles</option>
+    <option value="member">Members</option>
+    <option value="head">Heads</option>
+    <option value="admin">Administrators</option>
+  </select>
+</div>
+<div class="panel">
+  <div class="table-wrap">
+    <table class="data-table stack-table">
+      <thead>
+        <tr>
+          <th>Person</th>
+          <th>Role</th>
+          <th>Account state</th>
+          <th>Memberships</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for(u of rows;track u.id){
+        <tr>
+          <td>
+            <div class="person-cell">
+              <span class="avatar" [attr.data-tone]="tone(u.id)">{{u.name.split(" ").map(n => n[0]).slice(0,2).join("")}}</span>
+              <div>
+                <strong>{{u.name}}</strong><small>{{u.studentId}}</small>
+              </div>
+            </div>
+          </td>
+          <td data-label="Role">{{u.role==='head'?'Committee head':u.role==='admin'?'Administrator':'Member'}}</td>
+          <td data-label="Status">
+            <span
+              class="badge"
+              [class.success]="u.active"
+              [class.danger]="!u.active"
+              >{{u.active?'Active':'Inactive'}}</span
+            >
+          </td>
+          <td data-label="Committees">{{u.committeeIds.length}}</td>
+          <td class="act"><button class="btn secondary" (click)="edit(u)">Edit</button></td>
+        </tr>
+        }@empty{
+        <tr>
+          <td colspan="5">No accounts match your search.</td>
+        </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>
+<p class="footnote">
+  Accounts with previous activity should be deactivated rather than deleted.
+  Permanent deletion is limited to unused accounts. Clear committee memberships
+  before changing a role.
+</p>
+<ion-modal [isOpen]="open" (didDismiss)="open=false"
+  ><ng-template
+    ><div class="modal-body">
+      <h2>{{editing?'Edit account':'Create account'}}</h2>
+      <p>Choose an institutional ID, role, and account status.</p>
+      <label class="field"
+        ><span>Full name</span
+        ><input [(ngModel)]="name" maxlength="100" /></label
+      ><label class="field"
+        ><span>Institutional ID</span
+        ><input [(ngModel)]="studentId" maxlength="40" /></label
+      ><label class="field"
+        ><span>Access role</span
+        ><select [(ngModel)]="role">
+          <option value="member">Role 1 · Student / Alumni / OJT</option>
+          <option value="head">Role 2 · Faculty / Head / OIC</option>
+          <option value="admin">Role 3 · Administrator web</option>
+        </select></label
+      ><label class="check-label"
+        ><input type="checkbox" [(ngModel)]="active" />Account is active</label
+      >
+      <div class="form-actions actions-split">
+        @if(editing && editing !== store.sessionId()) {
+          <button class="btn danger" type="button" (click)="remove()" [disabled]="store.saving()||store.syncing()"><ion-icon name="trash-outline" />Delete</button>
+        }
+        <button class="btn secondary" type="button" (click)="open=false">Cancel</button
+        ><button
+          class="btn"
+          (click)="save()"
+          [disabled]="!name.trim()||!studentId.trim()||store.saving()||store.syncing()"
+        >
+          Save account
+        </button>
+      </div>
+    </div></ng-template
+  ></ion-modal
+>

@@ -1,0 +1,27 @@
+# Render Blueprint: one free web service in Singapore that serves the Ionic app and the API.
+# The database is Supabase (also Singapore). Secrets are entered in the Render dashboard,
+# never committed: values marked "sync: false" are asked for when the Blueprint is created.
+services:
+  - type: web
+    name: committee-system
+    runtime: node
+    region: singapore
+    plan: free
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: node backend/server.mjs
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: DB_TARGET
+        value: supabase
+      - key: ETL_EVERY_MINUTES
+        value: "30"
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: SUPABASE_APP_DB_URL
+        sync: false
+      - key: SUPABASE_ETL_DB_URL
+        sync: false
+      - key: SUPABASE_REPORT_DB_URL
+        sync: false

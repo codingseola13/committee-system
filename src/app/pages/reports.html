@@ -1,0 +1,121 @@
+<div class="page-heading">
+  <div>
+    <h1>Reports</h1>
+    <p>
+      {{store.user()?.role==='admin'?'System-wide reporting.':'Reports for the
+      committees you lead.'}} All times in Manila.
+    </p>
+  </div>
+</div>
+<div class="panel">
+  <div class="form-grid">
+    <label class="field"
+      ><span>Committee</span
+      ><select [(ngModel)]="committee">
+        <option value="">All accessible committees</option>
+        @for(c of store.committees();track c.id){
+        <option [value]="c.id">{{c.name}}</option>
+        }
+      </select></label
+    >
+    <div class="form-grid">
+      <label class="field"
+        ><span>From · Manila date</span
+        ><input type="date" [(ngModel)]="from" /></label
+      ><label class="field"
+        ><span>To · Manila date</span><input type="date" [(ngModel)]="to"
+      /></label>
+    </div>
+  </div>
+  @if(!validRange){
+  <p class="danger-text" role="alert">
+    The start date must be on or before the end date.
+  </p>
+  }
+  <div class="form-actions" style="margin-top: 0">
+    <button class="btn secondary" (click)="committee='';from='';to=''">
+      Reset filters</button
+    ><button
+      class="btn secondary"
+      (click)="export('csv')"
+      [disabled]="exporting()||!validRange"
+    >
+      <ion-icon name="download-outline" />CSV</button
+    ><button
+      class="btn"
+      (click)="export('pdf')"
+      [disabled]="exporting()||!validRange"
+    >
+      <ion-icon
+        name="document-text-outline"
+      />{{exporting()?'Preparing…':'Export PDF'}}
+    </button>
+  </div>
+</div>
+<div class="info-note">
+  <ion-icon name="time-outline" /><span
+    >Cached report · Last sync {{store.lastSync() | manila}}.
+    {{store.pending().length}} local actions pending. Uncached records are not
+    included.</span
+  >
+</div>
+<div class="section-title">
+  <h2>Tasks by due date</h2>
+  <span class="small muted">{{tasks.length}} tasks</span>
+</div>
+<div class="stat-tiles report-tiles">
+  <div class="tile tile-sand"><span class="tile-badge"><ion-icon name="time-outline" /></span><strong>{{count('Pending')}}</strong><span class="tile-label">Pending</span><small>Not started yet</small></div>
+  <div class="tile tile-sky"><span class="tile-badge"><ion-icon name="pulse-outline" /></span><strong>{{count('Ongoing')}}</strong><span class="tile-label">Ongoing</span><small>Being worked on</small></div>
+  <div class="tile tile-peach"><span class="tile-badge"><ion-icon name="eye-outline" /></span><strong>{{count('Done')}}</strong><span class="tile-label">Done</span><small>Some may still need approval</small></div>
+  <div class="tile tile-mint"><span class="tile-badge"><ion-icon name="checkmark-circle-outline" /></span><strong>{{reviewed('Approved')}}</strong><span class="tile-label">Approved</span><small>Checked by the head</small></div>
+</div>
+<p class="small muted">
+  Awaiting review: {{reviewed('Awaiting review')}} · Returned:
+  {{reviewed('Returned')}}. Task totals may include locally queued changes.
+</p>
+<div class="section-title">
+  <h2>Event attendance</h2>
+  <span class="small muted">By event start date</span>
+</div>
+<div class="panel">
+  <div class="table-wrap">
+    <table class="data-table stack-table stack-4">
+      <thead>
+        <tr>
+          <th>Event</th>
+          <th>Expected</th>
+          <th>Confirmed</th>
+          <th>QR / Manual</th>
+          <th>Rate</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for(e of events;track e.id){
+        <tr>
+          <td>
+            <a [routerLink]="['/app/events',e.id]"
+              ><strong>{{e.title}}</strong></a
+            ><br /><small class="muted"
+              >{{store.committee(e.committeeId)}}</small
+            >
+          </td>
+          <td data-label="Expected">{{expected(e.committeeId).length}}</td>
+          <td data-label="Confirmed">{{records(e.id).length}}</td>
+          <td data-label="QR / Manual">{{methodCount(e.id,'QR')}} / {{methodCount(e.id,'manual')}}</td>
+          <td data-label="Rate">{{rate(e.id,e.committeeId)}}</td>
+        </tr>
+        }@empty{
+        <tr>
+          <td colspan="5">No cached events match these filters.</td>
+        </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>
+<p class="footnote">
+  Attendance rate = confirmed valid time-ins divided by current committee
+  members. Pending and review-flagged records are excluded. Historical rates can
+  change when membership changes; roster snapshots are not implemented. A zero
+  denominator displays N/A.
+</p>

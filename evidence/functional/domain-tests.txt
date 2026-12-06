@@ -1,0 +1,45 @@
+
+> committee-system@1.0.0 test
+> node --experimental-strip-types --test tests/domain.test.ts tests/datetime.test.ts
+
+✔ Manila datetime-local value round trips across UTC (13.777ms)
+✔ midnight and boundary dates are preserved in Manila (0.2177ms)
+✔ datetime-local conversion rejects invalid or nonexistent values (0.3974ms)
+✔ member and head access stays scoped to owned records and committees (1.71ms)
+✔ task cycle keeps progress and review separate (3.2744ms)
+✔ members cannot approve and administrators cannot assume head mutations (0.3536ms)
+✔ empty proof and return reason are rejected (0.3431ms)
+✔ first server-accepted review survives a later conflicting revision (0.4988ms)
+✔ operation IDs are idempotent (0.3092ms)
+✔ attendance uses logged-in identity and blocks duplicates (0.3815ms)
+✔ members cannot record manual attendance (0.2394ms)
+✔ manual attendance records the head and enforces eligibility (0.3848ms)
+✔ offline cached validation rejects closed events; server retains a review flag (0.4448ms)
+✔ attendance rate excludes duplicates, unrelated members, and flagged entries (0.2522ms)
+✔ membership updates both sides without deleting history (0.2465ms)
+✔ last administrator cannot be disabled (0.2885ms)
+✔ CSV cells escape quotes and formula prefixes (0.1708ms)
+✔ event window includes endpoints and rejects values outside the range (0.1342ms)
+✔ head can edit an unsubmitted assignment with a new revision (0.43ms)
+✔ task mutations enforce assignment, role, and proof/history limits (0.9962ms)
+✔ head deletes only not-yet-started tasks and creates audit entry (0.2342ms)
+✔ event editing retains a stable QR and rejects stale revisions (0.3962ms)
+✔ event deletion retains attended or started history (0.3067ms)
+✔ event creation rejects invalid, duplicate, and past dates (0.3877ms)
+✔ administrator updates committee names but cannot erase active history (0.4508ms)
+✔ fresh empty committee is deletable and cleans up head reference (0.846ms)
+✔ account deletion only works when no references exist (0.7465ms)
+✔ cannot deactivate an assigned committee head (0.453ms)
+✔ unfinished committee assignments block removing members (0.1976ms)
+✔ institutional ID uniqueness ignores case and surrounding spaces (0.1925ms)
+✔ event creation requires a usable QR token (0.1801ms)
+✔ attendance method is checked at the domain boundary (0.1708ms)
+✔ role changes retain the meaning of historical task assignments (0.366ms)
+ℹ tests 33
+ℹ suites 0
+ℹ pass 33
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 169.312

@@ -1,0 +1,119 @@
+{
+  "test": "Scale test: 3,031 accounts, 30 committees, 90,000 tasks, 40,940 time-ins (current school year)",
+  "environment": {
+    "testedAt": "2026-12-06T07:14:43.954Z",
+    "os": "Windows_NT 10.0.26300 (x64)",
+    "cpu": "13th Gen Intel(R) Core(TM) i5-13450HX",
+    "cpuCores": 16,
+    "ramGB": 7.7,
+    "node": "v24.19.0",
+    "database": "MariaDB 10.4.32-MariaDB-log (XAMPP)"
+  },
+  "perRole": {
+    "member": {
+      "account": "S-0001",
+      "payloadKB": 28,
+      "medianMs": 1093,
+      "tasksReturned": 30
+    },
+    "head": {
+      "account": "FAC-001",
+      "payloadKB": 866,
+      "medianMs": 1082,
+      "tasksReturned": 3000
+    },
+    "admin": {
+      "account": "ADM-001",
+      "payloadKB": 26780,
+      "medianMs": 1320,
+      "tasksReturned": 90000
+    }
+  },
+  "membersReadCrash": {
+    "levels": [
+      {
+        "users": 10,
+        "p50ms": 8727,
+        "p95ms": 15299,
+        "errors": 0
+      },
+      {
+        "users": 25,
+        "p50ms": 25794,
+        "p95ms": 29706,
+        "errors": 0
+      },
+      {
+        "users": 50,
+        "result": "API process crashed: JavaScript heap out of memory"
+      }
+    ]
+  },
+  "membersRead": [
+    {
+      "users": 1,
+      "reqPerSec": 1,
+      "p50ms": 1126,
+      "p95ms": 1311,
+      "p99ms": 1311,
+      "errors": 0
+    },
+    {
+      "users": 5,
+      "reqPerSec": 1,
+      "p50ms": 5865,
+      "p95ms": 7713,
+      "p99ms": 7713,
+      "errors": 0
+    }
+  ],
+  "headsRead": [
+    {
+      "users": 1,
+      "reqPerSec": 1,
+      "p50ms": 2285,
+      "p95ms": 2442,
+      "p99ms": 2442,
+      "errors": 0
+    },
+    {
+      "users": 5,
+      "reqPerSec": 1,
+      "p50ms": 8029,
+      "p95ms": 9778,
+      "p99ms": 9778,
+      "errors": 0
+    }
+  ],
+  "writes": [
+    {
+      "writers": 10,
+      "totalSeconds": 28.14,
+      "writesPerSec": 0.4,
+      "p50ms": 19831,
+      "p95ms": 28140,
+      "maxMs": 28140,
+      "failed": 0,
+      "rowsChangedInDb": 10
+    },
+    {
+      "writers": 25,
+      "totalSeconds": 64.71,
+      "writesPerSec": 0.4,
+      "p50ms": 40431,
+      "p95ms": 63280,
+      "maxMs": 64699,
+      "failed": 0,
+      "rowsChangedInDb": 25
+    }
+  ],
+  "analytics": {
+    "allCommitteesMedianMs": 317,
+    "oneCommitteeMedianMs": 16,
+    "runs": 20
+  },
+  "storageMB": {
+    "operational": 49,
+    "warehouse": 25.7
+  }
+}

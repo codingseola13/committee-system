@@ -1,0 +1,218 @@
+{
+  "test": "TC-ETL",
+  "environment": {
+    "testedAt": "2026-12-06T16:14:27.247Z",
+    "os": "Windows_NT 10.0.26300 (x64)",
+    "cpu": "13th Gen Intel(R) Core(TM) i5-13450HX",
+    "cpuCores": 16,
+    "ramGB": 7.7,
+    "node": "v24.19.0",
+    "database": "PostgreSQL 17.12 on aarch64-unknown-linux-gnu (supabase)"
+  },
+  "run1": {
+    "runId": 2,
+    "startedAt": "2026-12-06T16:14:28.015Z",
+    "extracted": {
+      "users": 421,
+      "committees": 19,
+      "tasks": 15354,
+      "events": 324,
+      "attendance": 6987,
+      "memberships": 493
+    },
+    "status": "success",
+    "finishedAt": "2026-12-06T16:14:31.892Z",
+    "durationMs": 3877,
+    "factsTask": 15354,
+    "factsAttendance": 9610,
+    "dimensions": {
+      "dim_date": 615,
+      "dim_member": 421,
+      "dim_committee": 19,
+      "dim_event": 324
+    },
+    "rejected": 0
+  },
+  "run2": {
+    "runId": 3,
+    "startedAt": "2026-12-06T16:14:32.833Z",
+    "extracted": {
+      "users": 421,
+      "committees": 19,
+      "tasks": 15354,
+      "events": 324,
+      "attendance": 6987,
+      "memberships": 493
+    },
+    "status": "success",
+    "finishedAt": "2026-12-06T16:14:37.079Z",
+    "durationMs": 4246,
+    "factsTask": 15354,
+    "factsAttendance": 9610,
+    "dimensions": {
+      "dim_date": 615,
+      "dim_member": 421,
+      "dim_committee": 19,
+      "dim_event": 324
+    },
+    "rejected": 0
+  },
+  "failedRun": {
+    "runId": 4,
+    "startedAt": "2026-12-06T16:14:38.727Z",
+    "extracted": {
+      "users": 421,
+      "committees": 19,
+      "tasks": 15354,
+      "events": 324,
+      "attendance": 6987,
+      "memberships": 493
+    },
+    "status": "failed",
+    "error": "Simulated failure during load (test)"
+  },
+  "finalRun": {
+    "runId": 5,
+    "startedAt": "2026-12-06T16:14:41.572Z",
+    "extracted": {
+      "users": 421,
+      "committees": 19,
+      "tasks": 15354,
+      "events": 324,
+      "attendance": 6987,
+      "memberships": 493
+    },
+    "status": "success",
+    "finishedAt": "2026-12-06T16:14:45.818Z",
+    "durationMs": 4246,
+    "factsTask": 15354,
+    "factsAttendance": 9610,
+    "dimensions": {
+      "dim_date": 615,
+      "dim_member": 421,
+      "dim_committee": 19,
+      "dim_event": 324
+    },
+    "rejected": 0
+  },
+  "checks": [
+    {
+      "id": "ETL-01a",
+      "rule": "Every source task has exactly one task fact",
+      "source": 15354,
+      "warehouse": 15354,
+      "outcome": "PASS"
+    },
+    {
+      "id": "ETL-01b",
+      "rule": "One attendance fact per expected member per started event",
+      "source": 9610,
+      "warehouse": 9610,
+      "outcome": "PASS"
+    },
+    {
+      "id": "ETL-02a",
+      "rule": "Completed tasks (Done) total",
+      "source": 11368,
+      "warehouse": 11368,
+      "outcome": "PASS"
+    },
+    {
+      "id": "ETL-02b",
+      "rule": "Approved tasks total",
+      "source": 10706,
+      "warehouse": 10706,
+      "outcome": "PASS"
+    },
+    {
+      "id": "ETL-02c",
+      "rule": "Awaiting-review total",
+      "source": 662,
+      "warehouse": 662,
+      "outcome": "PASS"
+    },
+    {
+      "id": "ETL-02d",
+      "rule": "Accepted time-ins total (members only)",
+      "source": 6987,
+      "warehouse": 6987,
+      "outcome": "PASS"
+    },
+    {
+      "id": "ETL-02e",
+      "rule": "Manual time-ins total",
+      "source": 809,
+      "warehouse": 809,
+      "outcome": "PASS"
+    },
+    {
+      "id": "ETL-03a",
+      "rule": "Duplicate task facts",
+      "source": 0,
+      "warehouse": 0,
+      "outcome": "PASS"
+    },
+    {
+      "id": "ETL-03b",
+      "rule": "Task facts with a missing dimension key",
+      "source": 0,
+      "warehouse": 0,
+      "outcome": "PASS"
+    },
+    {
+      "id": "ETL-03c",
+      "rule": "Task facts pointing to a missing committee",
+      "source": 0,
+      "warehouse": 0,
+      "outcome": "PASS"
+    },
+    {
+      "id": "ETL-03d",
+      "rule": "Repeat run produces the same fact counts",
+      "source": "15354/9610",
+      "warehouse": "15354/9610",
+      "outcome": "PASS"
+    },
+    {
+      "id": "ETL-04",
+      "rule": "Failed load keeps the previous warehouse",
+      "source": "15354/9610",
+      "warehouse": "15354/9610",
+      "outcome": "PASS"
+    }
+  ],
+  "passed": 12,
+  "total": 12,
+  "runLog": [
+    {
+      "run_id": 4,
+      "started_at": "2026-12-06T16:14:38.727Z",
+      "finished_at": "2026-12-06T16:14:40.613Z",
+      "status": "failed",
+      "facts_task": null,
+      "facts_attendance": null,
+      "rejected_rows": null,
+      "message": "Simulated failure during load (test)"
+    },
+    {
+      "run_id": 3,
+      "started_at": "2026-12-06T16:14:32.833Z",
+      "finished_at": "2026-12-06T16:14:37.079Z",
+      "status": "success",
+      "facts_task": 15354,
+      "facts_attendance": 9610,
+      "rejected_rows": 0,
+      "message": "Full refresh completed"
+    },
+    {
+      "run_id": 2,
+      "started_at": "2026-12-06T16:14:28.015Z",
+      "finished_at": "2026-12-06T16:14:31.892Z",
+      "status": "success",
+      "facts_task": 15354,
+      "facts_attendance": 9610,
+      "rejected_rows": 0,
+      "message": "Full refresh completed"
+    }
+  ]
+}

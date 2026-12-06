@@ -1,0 +1,25 @@
+{
+  "test": "TC-NOSQL-03 (replayed queue item)",
+  "operation": {
+    "operation_id": "op-94360249-0cef-4985-8a3a-d02fa7955221",
+    "actor_id": "h1"
+  },
+  "before": {
+    "task_id": "t6",
+    "review": "Approved",
+    "revision": 1
+  },
+  "response": [
+    {
+      "id": "op-94360249-0cef-4985-8a3a-d02fa7955221",
+      "state": "applied",
+      "duplicate": true
+    }
+  ],
+  "after": {
+    "task_id": "t6",
+    "review": "Approved",
+    "revision": 1
+  },
+  "status": "PASS"
+}

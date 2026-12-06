@@ -1,0 +1,5 @@
+{
+  "name": "Committee System",
+  "type": "angular-standalone",
+  "integrations": { "capacitor": {} }
+}

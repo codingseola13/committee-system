@@ -1,0 +1,24 @@
+{
+  "runId": 5,
+  "startedAt": "2026-12-06T16:14:41.572Z",
+  "extracted": {
+    "users": 421,
+    "committees": 19,
+    "tasks": 15354,
+    "events": 324,
+    "attendance": 6987,
+    "memberships": 493
+  },
+  "status": "success",
+  "finishedAt": "2026-12-06T16:14:45.818Z",
+  "durationMs": 4246,
+  "factsTask": 15354,
+  "factsAttendance": 9610,
+  "dimensions": {
+    "dim_date": 615,
+    "dim_member": 421,
+    "dim_committee": 19,
+    "dim_event": 324
+  },
+  "rejected": 0
+}

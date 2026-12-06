@@ -1,0 +1,116 @@
+:root {
+  --ion-font-family:
+    -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif;
+  --ion-color-primary: #17665d;
+  --ion-color-primary-rgb: 23, 102, 93;
+  --ion-color-primary-contrast: #fff;
+  --ion-color-primary-shade: #145a52;
+  --ion-color-primary-tint: #2e756d;
+  --ion-background-color: #eef3f0;
+  --ion-text-color: #1d3533;
+  --ink: #1d3533;
+  --muted: #576d68;
+  --line: rgba(83, 117, 111, 0.22);
+  --surface: rgba(255, 255, 255, 0.76);
+  --green: #16665e;
+  --cream: #eef3f0;
+  --glass: rgba(255, 255, 255, 0.76);
+  --glass-edge: rgba(255, 255, 255, 0.87);
+  --glass-shadow: 0 14px 45px rgba(29, 61, 57, 0.075),
+    0 2px 8px rgba(29, 61, 57, 0.045);
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+button,
+a,
+input,
+textarea,
+select {
+  -webkit-tap-highlight-color: transparent;
+}
+button {
+  cursor: pointer;
+}
+button:disabled {
+  cursor: wait;
+  opacity: 0.55;
+}
+:focus-visible {
+  outline: 3px solid #739e8a;
+  outline-offset: 3px;
+}
+ion-icon {
+  font-size: 21px;
+  flex-shrink: 0;
+  pointer-events: none;
+}
+ion-button {
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 600;
+  --border-radius: 10px;
+  min-height: 42px;
+}
+ion-content {
+  --background: var(--cream);
+}
+ion-searchbar {
+  --box-shadow: none;
+  --border-radius: 10px;
+  --background: #fff;
+  --color: var(--ink);
+  padding: 0;
+}
+ion-segment {
+  background: #e9ede6;
+  padding: 4px;
+  border-radius: 10px;
+  max-width: 550px;
+  min-height: 44px;
+}
+ion-segment-button {
+  --indicator-color: #fff;
+  --color: #64766e;
+  --color-checked: var(--green);
+  --border-radius: 7px;
+  --indicator-box-shadow: 0 1px 3px #173c3010;
+  text-transform: none;
+  letter-spacing: 0;
+  min-height: 36px;
+  font-size: 13px;
+  min-width: 75px;
+}
+ion-modal {
+  --border-radius: 20px;
+  --width: 540px;
+  --height: auto;
+  --max-height: 90vh;
+}
+ion-modal::part(content) {
+  overflow-y: auto;
+}
+.modal-body {
+  padding: 28px;
+  background: #fff;
+}
+.modal-body h2 {
+  margin: 0 0 8px;
+}
+.modal-body p {
+  color: var(--muted);
+  line-height: 1.6;
+}

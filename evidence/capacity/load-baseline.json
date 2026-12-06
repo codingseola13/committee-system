@@ -1,0 +1,65 @@
+{
+  "test": "Read-only load test (GET /api/data + empty POST /api/sync)",
+  "environment": {
+    "testedAt": "2026-12-06T07:25:49.729Z",
+    "os": "Windows_NT 10.0.26300 (x64)",
+    "cpu": "13th Gen Intel(R) Core(TM) i5-13450HX",
+    "cpuCores": 16,
+    "ramGB": 7.7,
+    "node": "v24.19.0",
+    "database": "MariaDB 10.4.32-MariaDB-log (XAMPP)"
+  },
+  "secondsPerLevel": 10,
+  "payloadKB": {
+    "2026-001": 6,
+    "FAC-001": 24,
+    "ADM-001": 95
+  },
+  "results": [
+    {
+      "users": 1,
+      "requests": 688,
+      "reqPerSec": 69,
+      "p50ms": 15,
+      "p95ms": 20,
+      "p99ms": 22,
+      "errors": 0
+    },
+    {
+      "users": 10,
+      "requests": 5937,
+      "reqPerSec": 594,
+      "p50ms": 16,
+      "p95ms": 29,
+      "p99ms": 35,
+      "errors": 0
+    },
+    {
+      "users": 25,
+      "requests": 5283,
+      "reqPerSec": 528,
+      "p50ms": 47,
+      "p95ms": 60,
+      "p99ms": 68,
+      "errors": 0
+    },
+    {
+      "users": 50,
+      "requests": 4991,
+      "reqPerSec": 499,
+      "p50ms": 100,
+      "p95ms": 119,
+      "p99ms": 129,
+      "errors": 0
+    },
+    {
+      "users": 100,
+      "requests": 5216,
+      "reqPerSec": 522,
+      "p50ms": 189,
+      "p95ms": 212,
+      "p99ms": 362,
+      "errors": 0
+    }
+  ]
+}

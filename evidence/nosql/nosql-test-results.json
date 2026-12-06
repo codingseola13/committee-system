@@ -1,0 +1,40 @@
+{
+  "evidence_id": "E-NOSQL-01",
+  "run_date": "2026-12-06",
+  "environment": {
+    "nosql_engine": "IndexedDB via Ionic Storage 4 (browser built-in)",
+    "browser": "Chromium 156.0.8078.129 (Claude desktop built-in browser), Windows 11",
+    "app_url": "http://localhost:8100 (ng serve dev server)",
+    "account": "FAC-001 (committee head, demo account)",
+    "database": "committee_prototype",
+    "object_store": "workspace",
+    "document_key": "committee-prototype-v1",
+    "server_side_source_of_truth": "MariaDB 10.4.32 committee_db (XAMPP, port 3307)"
+  },
+  "tests": [
+    {
+      "id": "TC-NOSQL-01",
+      "operation": "Insert: approve task t5 while 'Simulate offline mode' is on",
+      "expected": "The approval is written to the IndexedDB document as a pending queue item; the cached task shows Approved; the last server copy is unchanged",
+      "actual": "Queue held 1 item (op-830b0aea-e1aa-4e35-b157-74dc694519d5, task.review, Approved, state=pending, 2026-12-06T02:30:50.183Z). Cached t5 = Done/Approved rev 1; last server copy t5 = Done/Awaiting review rev 0",
+      "status": "PASS",
+      "files": ["TC-NOSQL-01_offline-approval-saved.jpg"]
+    },
+    {
+      "id": "TC-NOSQL-02",
+      "operation": "Read/filter: full page reload while still offline, then filter cached tasks by review state",
+      "expected": "The pending item and cached tasks survive the reload and can be filtered",
+      "actual": "After reload (page loaded 2026-12-06T02:31:13Z) the queue still held the same pending item. 11 cached tasks; filter review='Approved' -> t10, t4, t5; review='Awaiting review' -> t6, t8",
+      "status": "PASS",
+      "files": ["TC-NOSQL-02_queue-after-reload.jpg"]
+    },
+    {
+      "id": "TC-NOSQL-03",
+      "operation": "Update: turn offline mode off so the queue syncs to the API",
+      "expected": "The queue empties, the document's server copy updates, and the change lands in MariaDB exactly once",
+      "actual": "Queue = [] after sync (lastSync 2026-12-06T02:32:02Z). Server and cached copies of t5 = Done/Approved rev 1, approvedBy h1. MariaDB committee_db.tasks t5 = Done/Approved rev 1; the operation ID is recorded once in processed_operations",
+      "status": "PASS",
+      "files": ["TC-NOSQL-03_synced-queue-empty.jpg", "TC-NOSQL-03_mariadb-check.txt"]
+    }
+  ]
+}

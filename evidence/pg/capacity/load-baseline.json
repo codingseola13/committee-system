@@ -1,0 +1,65 @@
+{
+  "test": "Read-only load test (GET /api/data + empty POST /api/sync)",
+  "environment": {
+    "testedAt": "2026-12-06T08:08:11.349Z",
+    "os": "Windows_NT 10.0.26300 (x64)",
+    "cpu": "13th Gen Intel(R) Core(TM) i5-13450HX",
+    "cpuCores": 16,
+    "ramGB": 7.7,
+    "node": "v24.19.0",
+    "database": "PostgreSQL 16.16 (local)"
+  },
+  "secondsPerLevel": 10,
+  "payloadKB": {
+    "2026-001": 6,
+    "FAC-001": 24,
+    "ADM-001": 94
+  },
+  "results": [
+    {
+      "users": 1,
+      "requests": 579,
+      "reqPerSec": 58,
+      "p50ms": 16,
+      "p95ms": 29,
+      "p99ms": 36,
+      "errors": 0
+    },
+    {
+      "users": 10,
+      "requests": 3913,
+      "reqPerSec": 391,
+      "p50ms": 25,
+      "p95ms": 35,
+      "p99ms": 42,
+      "errors": 0
+    },
+    {
+      "users": 25,
+      "requests": 3863,
+      "reqPerSec": 386,
+      "p50ms": 65,
+      "p95ms": 81,
+      "p99ms": 90,
+      "errors": 0
+    },
+    {
+      "users": 50,
+      "requests": 3909,
+      "reqPerSec": 391,
+      "p50ms": 129,
+      "p95ms": 150,
+      "p99ms": 160,
+      "errors": 0
+    },
+    {
+      "users": 100,
+      "requests": 3827,
+      "reqPerSec": 383,
+      "p50ms": 263,
+      "p95ms": 319,
+      "p99ms": 338,
+      "errors": 0
+    }
+  ]
+}

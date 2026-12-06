@@ -1,0 +1,108 @@
+<div class="page-heading">
+  <div>
+    <h1>Scan an event QR</h1>
+    <p>Record your attendance using your event's QR.</p>
+  </div>
+</div>
+<div class="detail-grid">
+  <section class="panel">
+    <div class="scan-stage">
+      <video
+        #video
+        playsinline
+        muted
+        [style.visibility]="running()?'visible':'hidden'"
+        aria-label="QR scanner camera preview"
+      ></video>
+      <div class="scan-frame">
+        @if(!running()){<ion-icon name="scan-outline" />}
+      </div>
+      <canvas #canvas hidden></canvas>
+    </div>
+    <p style="text-align: center">
+      {{running()?'Point your camera at the event QR.':'Allow camera access,
+      then hold the event QR inside the frame.'}}
+    </p>
+    @if(running()){<button class="btn secondary block" (click)="stop()">
+      Stop camera</button
+    >}@else{<button
+      class="btn block"
+      (click)="start()"
+      [disabled]="starting()||store.syncing()||store.saving()"
+    >
+      <ion-icon name="camera-outline" />{{starting()?'Opening camera…':'Open QR
+      scanner'}}</button
+    >}@if(error()){
+    <div class="info-note warning" role="alert">
+      <ion-icon name="alert-circle-outline" />{{error()}}
+    </div>
+    }@if(result()){
+    <div class="scan-result" role="status">
+      <ion-icon name="checkmark-circle-outline" />
+      <h2>Time-in saved.</h2>
+      <p>{{result()}}</p>
+      <span class="badge" [class.warning]="store.pending().length>0"
+        >{{store.pending().length?'On this device · waiting to sync':'Saved to attendance history'}}</span
+      >
+      <p class="small muted">
+        {{store.user()?.name}} · {{store.user()?.studentId}}
+      </p>
+      <a class="text-link" routerLink="/app/attendance"
+        >View my attendance<ion-icon name="arrow-forward-outline"
+      /></a>
+    </div>
+    }
+    <p class="footnote">
+      A browser camera needs localhost or HTTPS. Scan processing happens on your
+      device. A saved time-in will appear in your attendance history.
+    </p>
+  </section>
+  <aside>
+    <div class="panel">
+      <h2>Before you scan</h2>
+      <div class="timeline">
+        <div class="timeline-row">
+          Use your own account<small
+            >Every scan belongs to your signed-in ID.</small
+          >
+        </div>
+        <div class="timeline-row">
+          Check the time window<small
+            >The event QR works only while attendance is open.</small
+          >
+        </div>
+        <div class="timeline-row">
+          Look for confirmation<small
+            >Offline time-ins wait for validation after sync.</small
+          >
+        </div>
+      </div>
+    </div>
+    <details class="panel space-top">
+      <summary style="cursor: pointer; font-size: 13px; font-weight: 600">
+        Test a QR token
+      </summary>
+      <p>
+        Try a cached token without a second camera or device. This simulates the
+        scan result; it is not a camera scan.
+      </p>
+      <label class="field"
+        ><span>Event to simulate</span
+        ><select [(ngModel)]="token" aria-label="Event to simulate">
+          @for(e of store.events();track e.id){
+          <option [value]="e.qrToken">
+            {{e.title}} ({{store.eventStatus(e).toLowerCase()}})
+          </option>
+          }
+          <option value="unknown-token">Unknown QR (test a wrong code)</option>
+        </select></label
+      ><button
+        class="btn secondary block"
+        (click)="check()"
+        [disabled]="store.saving()||store.syncing()"
+      >
+        Simulate QR result
+      </button>
+    </details>
+  </aside>
+</div>
