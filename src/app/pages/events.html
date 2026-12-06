@@ -30,7 +30,7 @@
       <div class="date-tile"><span class="date-month">{{month(e.start)}}</span><b>{{day(e.start)}}</b><span class="date-weekday">{{weekday(e.start)}}</span></div>
       <div class="ev-title">
         <h2><a [routerLink]="['/app/events',e.id]">{{e.title}}</a></h2>
-        <span class="event-time"><ion-icon name="time-outline" />{{e.start | manila:'time'}} – {{e.end | manila:'time'}}</span>
+        <span class="event-time"><ion-icon name="time-outline" />{{e.start | manila:'time'}} - {{e.end | manila:'time'}}</span>
       </div>
     </div>
     <div class="cc-progress">

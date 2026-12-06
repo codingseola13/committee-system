@@ -180,7 +180,7 @@
           <strong>{{event.title}}</strong
           ><span class="event-committee">{{store.committee(event.committeeId)}}</span
           ><span class="event-time"
-            ><ion-icon name="time-outline" />{{event.start | manila:'time'}} – {{event.end | manila:'time'}}</span
+            ><ion-icon name="time-outline" />{{event.start | manila:'time'}} - {{event.end | manila:'time'}}</span
           ><span
             class="event-status"
             [class.live]="store.eventStatus(event)==='Open now'"

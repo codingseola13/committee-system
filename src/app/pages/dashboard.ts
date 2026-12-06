@@ -354,8 +354,8 @@ export class Dashboard implements OnInit {
     return total ? Math.round((open / total) * 1000) / 10 : 0;
   });
   private sortedMonths = computed(() => [...(this.data()?.attendance ?? [])].sort((a, b) => a.rate - b.rate));
-  lowestMonth = computed(() => this.sortedMonths()[0]?.month ?? "—");
-  highestMonth = computed(() => this.sortedMonths().at(-1)?.month ?? "—");
+  lowestMonth = computed(() => this.sortedMonths()[0]?.month ?? "-");
+  highestMonth = computed(() => this.sortedMonths().at(-1)?.month ?? "-");
 
   // "2025-03" -> "Mar 25"
   monthLabel(ym: string): string {

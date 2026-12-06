@@ -91,7 +91,7 @@ export class Home {
   plannerMonth = computed(() => {
     const d = this.plannerDays();
     const f = (k: string) => new Intl.DateTimeFormat("en", { month: "long", year: "numeric", timeZone: "Asia/Manila" }).format(new Date(k + "T12:00:00+08:00"));
-    return f(d[0].key) === f(d[13].key) ? f(d[0].key) : f(d[0].key) + " – " + f(d[13].key);
+    return f(d[0].key) === f(d[13].key) ? f(d[0].key) : f(d[0].key) + " - " + f(d[13].key);
   });
   planner = computed(() => {
     const days = this.plannerDays();

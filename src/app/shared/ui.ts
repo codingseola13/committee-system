@@ -23,7 +23,7 @@ export class ManilaPipe implements PipeTransform {
   transform(value: string | undefined, format = "short"): string {
     if (!value) return "Not yet synced";
     const date = new Date(value);
-    if (isNaN(date.getTime())) return "—";
+    if (isNaN(date.getTime())) return "-";
     const options: Intl.DateTimeFormatOptions =
       format === "time"
         ? { hour: "numeric", minute: "2-digit" }

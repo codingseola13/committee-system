@@ -6,7 +6,7 @@
     <span class="eyebrow">{{store.committee(e.committeeId)}}</span>
     <h1 style="margin-top: 10px">{{e.title}}</h1>
     <p>
-      {{e.start | manila:'date'}} · {{e.start | manila:'time'}} — {{e.end | manila:'date'}} · {{e.end | manila:'time'}} · Manila
+      {{e.start | manila:'date'}} · {{e.start | manila:'time'}} to {{e.end | manila:'date'}} · {{e.end | manila:'time'}} · Manila
     </p>
   </div>
   <span class="badge" [class.success]="store.eventStatus(e)==='Open now'"
