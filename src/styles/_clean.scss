@@ -3076,6 +3076,56 @@ button.text-link:hover {
   border-top-color: rgba(255, 255, 255, 0.08);
 }
 
+// Theme-aligned, centered file upload input (proof photo picker)
+input[type="file"] {
+  display: block;
+  width: 100%;
+  padding: 14px 16px !important;
+  border-radius: 14px !important;
+  border: 1.5px dashed rgba(23, 102, 93, 0.38) !important;
+  background: rgba(255, 255, 255, 0.6) !important;
+  color: var(--ink-2, #4b5c58) !important;
+  font-size: 0.875rem !important;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+input[type="file"]:hover {
+  border-color: #17665d !important;
+  background: rgba(23, 102, 93, 0.06) !important;
+}
+input[type="file"]::file-selector-button {
+  margin-right: 12px;
+  padding: 8px 18px;
+  border: 0;
+  border-radius: 999px;
+  background: #17665d;
+  color: #ffffff;
+  font-weight: 600;
+  font-size: 0.84rem;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+input[type="file"]::file-selector-button:hover {
+  background: #114d46;
+}
+[data-theme="dark"] input[type="file"] {
+  border-color: rgba(142, 224, 197, 0.28) !important;
+  background: rgba(255, 255, 255, 0.04) !important;
+  color: #b7ccc5 !important;
+}
+[data-theme="dark"] input[type="file"]:hover {
+  border-color: rgba(142, 224, 197, 0.55) !important;
+  background: rgba(142, 224, 197, 0.08) !important;
+}
+[data-theme="dark"] input[type="file"]::file-selector-button {
+  background: #23867a;
+  color: #ffffff;
+}
+[data-theme="dark"] input[type="file"]::file-selector-button:hover {
+  background: #2ba193;
+}
+
 .board-card:hover,
 .committee-card:hover,
 .event-card:hover {
