@@ -28,7 +28,7 @@
         </div>
       </dl>
     </div>
-    <div class="panel space-top">
+    <div class="panel space-top mobile-only-menu">
       <a class="menu-link" routerLink="/app/committees"
         ><ion-icon name="people-outline" />Committees<ion-icon
           name="chevron-forward-outline" /></a
@@ -36,11 +36,11 @@
         ><ion-icon name="calendar-outline" />Attendance history<ion-icon
           name="chevron-forward-outline" /></a
       ><a class="menu-link" routerLink="/app/sync"
-        ><ion-icon name="sync-outline" />{{store.user()?.role==='admin'?'Review
-        & activity':'Sync center'}}<ion-icon
+        ><ion-icon name="sync-outline" />{{store.user()?.role==='admin'?'Audit
+        log':'Sync center'}}<ion-icon
           name="chevron-forward-outline" /></a
       >@if(store.user()?.role==='admin'){<a class="menu-link" routerLink="/app/tasks"
-        ><ion-icon name="checkbox-outline" />Task monitoring<ion-icon
+        ><ion-icon name="checkbox-outline" />All tasks<ion-icon
           name="chevron-forward-outline" /></a
       ><a class="menu-link" routerLink="/app/events"
         ><ion-icon name="calendar-outline" />Events<ion-icon
@@ -51,7 +51,7 @@
       ><a
         class="menu-link"
         routerLink="/app/accounts"
-        ><ion-icon name="people-circle-outline" />Account management<ion-icon
+        ><ion-icon name="people-circle-outline" />Accounts<ion-icon
           name="chevron-forward-outline" /></a
       >}
     </div>
@@ -104,7 +104,7 @@
       </summary>
       <p>
         Clear the copy of your records saved on this device. Data already saved
-        in the MariaDB database stays. Unsynced pending work will be lost.
+        in the server database stays. Unsynced pending work will be lost.
       </p>
       <button class="btn danger" (click)="reset()">Clear device data</button>
     </details>

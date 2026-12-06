@@ -59,37 +59,6 @@
   </div>
 </section>
 }
-<section class="panel planner" aria-label="Event planner">
-  <div class="card-head">
-    <div><h2>Planner</h2><span class="muted small">{{plannerMonth()}} · events and tasks due</span></div>
-    <a class="text-link" routerLink="/app/events">All events<ion-icon name="arrow-forward-outline" /></a>
-  </div>
-  <div class="planner-scroll">
-    <div class="planner-grid">
-      <div class="pl-head">
-        <span class="pl-corner">Committee</span>
-        @for(d of plannerDays();track d.key){
-        <span class="pl-day" [class.weekend]="d.weekend" [class.today]="d.today"><small>{{d.dow}}</small><b>{{d.num}}</b></span>
-        }
-      </div>
-      @for(row of planner();track row.id){
-      <div class="pl-row" [style.--accent]="row.color">
-        <span class="pl-name"><i></i>{{row.name}}</span>
-        <div class="pl-cells" aria-hidden="true">
-          @for(d of plannerDays();track d.key;let i=$index){<span class="pl-cell" [class.weekend]="d.weekend" [class.today]="d.today">@if(row.due[i]){<em>{{row.due[i]}}</em>}</span>}
-        </div>
-        <div class="pl-bars">
-          @for(ev of row.events;track ev.id){
-          <a class="pl-bar" [class.live]="ev.status==='Open now'" [routerLink]="member()?'/app/scan':'/app/events/'+ev.id" [style.grid-column]="ev.col+' / span '+ev.span" [attr.title]="ev.title+' · '+ev.time+' · '+ev.status"
-            ><strong>{{ev.title}}</strong><small>{{ev.time}}</small></a>
-          }
-        </div>
-      </div>
-      }
-    </div>
-  </div>
-  <p class="pl-legend small muted"><span class="lg-bar"></span>Event <span class="lg-due">2</span>Tasks due that day <span class="lg-wk"></span>Weekend</p>
-</section>
 <div class="columns">
   <section>
     <div class="section-title">
@@ -155,21 +124,6 @@
       >}@empty{
       <p>No upcoming events to show.</p>
       }
-    </div>
-    <div class="section-title"><h2>Connected, even offline.</h2></div>
-    <div class="panel">
-      <ion-icon
-        name="cloud-done-outline"
-        style="color: #608754; font-size: 29px"
-      />
-      <p>
-        Your cached tasks and attendance stay with you. Changes wait safely on
-        your device until you reconnect.
-      </p>
-      <a class="text-link" routerLink="/app/sync"
-        >{{store.pending().length?store.pending().length+' actions waiting to
-        sync':'Open sync center'}}<ion-icon name="arrow-forward-outline"
-      /></a>
     </div>
   </aside>
 </div>

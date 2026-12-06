@@ -10,7 +10,7 @@ import { Store, type AdminTasksPage } from "../core/store";
   template: ` <div class="page-heading">
       <div>
         <h1>
-          {{ store.user()?.role === "member" ? "My tasks" : "Committee tasks" }}
+          {{ store.user()?.role === "member" ? "My tasks" : store.user()?.role === "admin" ? "All tasks" : "Tasks" }}
         </h1>
         <p>Track assignments, proof submissions, and approvals.</p>
       </div>

@@ -12,7 +12,7 @@ import { fromManilaInput, toManilaInput } from "../core/datetime";
     >
     <div class="page-heading">
       <div>
-        <h1>{{ editing ? "Edit assignment" : "A clear assignment." }}</h1>
+        <h1>{{ editing ? "Edit assignment" : "Assign task" }}</h1>
         <p>{{ editing ? "Update an unsubmitted task safely." : "Give a committee member their next step." }}</p>
       </div>
     </div>

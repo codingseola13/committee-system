@@ -2853,6 +2853,11 @@ button.text-link:hover {
   background: rgba(142, 224, 197, 0.12) !important;
 }
 
+// Hide duplicate Profile overflow menu on desktop where the sidebar is already visible
+@media (min-width: 960px) {
+  .mobile-only-menu { display: none !important; }
+}
+
 .board-card:hover,
 .committee-card:hover,
 .event-card:hover {

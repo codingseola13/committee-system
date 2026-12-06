@@ -9,7 +9,7 @@ import { Store } from "../core/store";
         <h1>
           {{
             store.user()?.role === "member"
-              ? "Every time you showed up."
+              ? "My attendance"
               : "Attendance records"
           }}
         </h1>
