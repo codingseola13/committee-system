@@ -3,7 +3,7 @@ import { ActivatedRoute, Router } from "@angular/router";
 import type { Task } from "../core/models";
 import { UI } from "../shared/ui";
 import { TaskCard } from "../shared/task-card";
-import { Store } from "../core/store";
+import { Store, type AdminTasksPage } from "../core/store";
 @Component({
   standalone: true,
   imports: [...UI, TaskCard],
@@ -65,11 +65,76 @@ import { Store } from "../core/store";
           </button>
         }
         <div class="view-toggle" role="group" aria-label="Choose view">
-          <button type="button" [class.on]="view === 'list'" [attr.aria-pressed]="view === 'list'" (click)="view = 'list'"><ion-icon name="list-outline" />List</button>
-          <button type="button" [class.on]="view === 'board'" [attr.aria-pressed]="view === 'board'" (click)="view = 'board'"><ion-icon name="grid-outline" />Board</button>
+          <button type="button" [class.on]="view === 'list'" [attr.aria-pressed]="view === 'list'" (click)="setView('list')"><ion-icon name="list-outline" />List</button>
+          <button type="button" [class.on]="view === 'board'" [attr.aria-pressed]="view === 'board'" (click)="setView('board')"><ion-icon name="grid-outline" />Board</button>
+          @if (store.user()?.role === "admin") {
+            <button type="button" [class.on]="view === 'all'" [attr.aria-pressed]="view === 'all'" (click)="setView('all')"><ion-icon name="server-outline" />All records</button>
+          }
         </div>
       </div>
     </div>
+    @if (view === "all" && store.user()?.role === "admin") {
+      <div class="panel" style="padding:16px;margin-bottom:14px">
+        <div class="filters" style="margin-bottom:10px">
+          <ion-searchbar
+            [value]="allQ"
+            (ionInput)="allQ = $event.detail.value || ''; allPage = 1; fetchAll()"
+            placeholder="Search all 15,000+ tasks by title or ID"
+            aria-label="Search all tasks"
+          />
+          <select [(ngModel)]="allStatus" (ngModelChange)="allPage = 1; fetchAll()" aria-label="Filter status">
+            <option value="All">All statuses</option>
+            <option value="Pending">Pending</option>
+            <option value="Ongoing">Ongoing</option>
+            <option value="Done">Done</option>
+          </select>
+          <select [(ngModel)]="allCommittee" (ngModelChange)="allPage = 1; fetchAll()" aria-label="Filter committee">
+            <option value="">All committees</option>
+            @for (c of allData?.committees || []; track c) {
+              <option [value]="c">{{ c }}</option>
+            }
+          </select>
+        </div>
+        @if (allError) {
+          <div class="info-note"><ion-icon name="cloud-offline-outline" />{{ allError }}</div>
+        } @else if (allLoading && !allData) {
+          <p class="small muted">Loading task records…</p>
+        } @else if (allData) {
+          <div class="section-title" style="margin:6px 0 10px">
+            <span class="small muted">
+              {{ allData.total | number }} total · Pending {{ allData.summary.pending | number }} · Ongoing {{ allData.summary.ongoing | number }} · Done {{ allData.summary.done | number }}
+            </span>
+            <span class="small muted">Page {{ allData.page | number }} of {{ allData.totalPages | number }}</span>
+          </div>
+          <div class="table-wrap">
+            <table class="task-table">
+              <thead><tr><th>ID</th><th>Task</th><th>Committee</th><th>Year</th><th>Assigned to</th><th>Status</th><th>Review</th><th>Due</th></tr></thead>
+              <tbody>
+                @for (row of allData.items; track row.id) {
+                  <tr>
+                    <td><span class="task-key">{{ row.id }}</span></td>
+                    <td>{{ row.title }}</td>
+                    <td>{{ row.committee }}</td>
+                    <td>{{ row.schoolYear }}</td>
+                    <td>{{ row.assignee || "Unassigned" }}</td>
+                    <td>{{ row.status }}</td>
+                    <td>{{ row.review }}</td>
+                    <td class="due">{{ row.due | manila: "date" }}</td>
+                  </tr>
+                } @empty {
+                  <tr><td colspan="8" class="small muted">No matching records.</td></tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          <div class="section-title" style="margin-top:12px">
+            <button type="button" class="btn secondary" [disabled]="allData.page <= 1 || allLoading" (click)="goPage(allData.page - 1)">Previous</button>
+            <span class="small muted">Showing {{ allData.items.length }} of {{ allData.total | number }}</span>
+            <button type="button" class="btn secondary" [disabled]="allData.page >= allData.totalPages || allLoading" (click)="goPage(allData.page + 1)">Next</button>
+          </div>
+        }
+      </div>
+    } @else {
     @if (store.data().meta?.tasksTruncated) {
       <div class="info-note">
         <ion-icon name="information-circle-outline" />Showing the {{ store.tasks().length | number }} most relevant tasks (open work first) out of {{ store.data().meta?.taskTotals?.total | number }}. Use the filters, or open Analytics for full totals.
@@ -158,6 +223,7 @@ import { Store } from "../core/store";
           <app-task-card [task]="task" />
         }
       </div>
+    }
     }`,
 })
 export class Tasks {
@@ -174,7 +240,39 @@ export class Tasks {
   review = this.route.snapshot.queryParamMap.get("review") || "";
   committee = "";
   router = inject(Router);
-  view: "list" | "board" = (localStorage.getItem("committee-task-view") as "list" | "board") || "list";
+  view: "list" | "board" | "all" = (localStorage.getItem("committee-task-view") as "list" | "board" | "all") || "list";
+  allData: AdminTasksPage | null = null;
+  allLoading = false;
+  allError = "";
+  allQ = "";
+  allStatus = "All";
+  allCommittee = "";
+  allPage = 1;
+  setView(v: "list" | "board" | "all") {
+    this.view = v;
+    if (v === "all" && !this.allData) void this.fetchAll();
+  }
+  async fetchAll() {
+    this.allLoading = true;
+    this.allError = "";
+    try {
+      this.allData = await this.store.adminTasks({
+        q: this.allQ,
+        status: this.allStatus,
+        committee: this.allCommittee,
+        page: this.allPage,
+        pageSize: 25,
+      });
+    } catch (e) {
+      this.allError = e instanceof Error ? e.message : "Could not load records.";
+    } finally {
+      this.allLoading = false;
+    }
+  }
+  goPage(p: number) {
+    this.allPage = p;
+    void this.fetchAll();
+  }
   ngDoCheck() {
     localStorage.setItem("committee-task-view", this.view);
   }

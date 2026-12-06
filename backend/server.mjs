@@ -217,6 +217,77 @@ app.get("/api/analytics", auth, h(async (req, res) => {
   }
 }));
 
+// Administrator-only paginated view of all historical + current tasks (15,000+ rows).
+app.get("/api/admin/tasks", auth, h(async (req, res) => {
+  const [[me]] = await pool.query("SELECT role FROM users WHERE user_id = ?", [req.userId]);
+  if (me?.role !== "admin") return res.status(403).json({ error: "Administrators only." });
+  const q = String(req.query.q || "").trim();
+  const status = String(req.query.status || "").trim();
+  const committee = String(req.query.committee || "").trim();
+  const page = Math.max(1, parseInt(String(req.query.page || "1"), 10) || 1);
+  const pageSize = Math.min(100, Math.max(10, parseInt(String(req.query.pageSize || "25"), 10) || 25));
+  const offset = (page - 1) * pageSize;
+
+  const conds = [];
+  const args = [];
+  if (q) {
+    conds.push("(LOWER(t.title) LIKE LOWER(?) OR LOWER(t.task_id) LIKE LOWER(?))");
+    args.push(`%${q}%`, `%${q}%`);
+  }
+  if (status && ["Pending", "Ongoing", "Done"].includes(status)) {
+    conds.push("t.status = ?");
+    args.push(status);
+  }
+  if (committee) {
+    conds.push("c.name = ?");
+    args.push(committee);
+  }
+  const where = conds.length ? "WHERE " + conds.join(" AND ") : "";
+
+  const result = await asUser(pool, req.userId, async (conn) => {
+    const [[countRow]] = await conn.query(
+      `SELECT COUNT(*) AS total FROM tasks t JOIN committees c ON c.committee_id = t.committee_id ${where}`,
+      args,
+    );
+    const total = Number(countRow?.total || 0);
+    const [items] = await conn.query(
+      `SELECT t.task_id AS id, t.title, t.status, t.review, t.due_date AS due,
+              c.name AS committee, c.school_year AS schoolYear,
+              u.full_name AS assignee
+         FROM tasks t
+         JOIN committees c ON c.committee_id = t.committee_id
+         LEFT JOIN users u ON u.user_id = t.assigned_to
+        ${where}
+        ORDER BY t.due_date DESC, t.task_id DESC
+        LIMIT ? OFFSET ?`,
+      [...args, pageSize, offset],
+    );
+    const [committees] = await conn.query(
+      "SELECT DISTINCT name FROM committees ORDER BY name",
+    );
+    const [summaryRows] = await conn.query(
+      `SELECT t.status, COUNT(*) AS n FROM tasks t JOIN committees c ON c.committee_id = t.committee_id ${where} GROUP BY t.status`,
+      args,
+    );
+    const summary = { pending: 0, ongoing: 0, done: 0 };
+    for (const r of summaryRows) {
+      if (r.status === "Pending") summary.pending = Number(r.n);
+      else if (r.status === "Ongoing") summary.ongoing = Number(r.n);
+      else if (r.status === "Done") summary.done = Number(r.n);
+    }
+    return {
+      total,
+      page,
+      pageSize,
+      totalPages: Math.max(1, Math.ceil(total / pageSize)),
+      committees: committees.map((c) => c.name),
+      summary,
+      items,
+    };
+  });
+  res.json(result);
+}));
+
 app.get("/api/health", h(async (_req, res) => {
   // Reads a real table, so a missing or broken database reports as down.
   try {

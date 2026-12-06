@@ -87,21 +87,21 @@
         scan result; it is not a camera scan.
       </p>
       <label class="field"
-        ><span>Event to simulate</span
-        ><select [(ngModel)]="token" aria-label="Event to simulate">
+        ><span>Event QR code</span
+        ><select [(ngModel)]="token" aria-label="Event QR code">
           @for(e of store.events();track e.id){
           <option [value]="e.qrToken">
             {{e.title}} ({{store.eventStatus(e).toLowerCase()}})
           </option>
           }
-          <option value="unknown-token">Unknown QR (test a wrong code)</option>
+          <option value="unknown-token">Unknown QR (test invalid code)</option>
         </select></label
       ><button
         class="btn secondary block"
         (click)="check()"
         [disabled]="store.saving()||store.syncing()"
       >
-        Simulate QR result
+        Submit QR token
       </button>
     </details>
   </aside>

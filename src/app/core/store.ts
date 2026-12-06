@@ -87,6 +87,25 @@ export interface Analytics {
   backlog: { committee: string; overdue: number; awaiting_review: number }[];
   run: { run_id: number; finished_at: string; facts_task: number; facts_attendance: number } | null;
 }
+export interface AdminTaskRow {
+  id: string;
+  title: string;
+  status: string;
+  review: string;
+  due: string;
+  committee: string;
+  schoolYear: string;
+  assignee: string | null;
+}
+export interface AdminTasksPage {
+  total: number;
+  page: number;
+  pageSize: number;
+  totalPages: number;
+  committees: string[];
+  summary: { pending: number; ongoing: number; done: number };
+  items: AdminTaskRow[];
+}
 interface SyncResult {
   id: string;
   state: "applied" | "review" | "failed";
@@ -572,6 +591,24 @@ export class Store {
     if (!this.reachable()) throw new Error("The analytics dashboard needs a connection.");
     const query = committee ? `?committee=${encodeURIComponent(committee)}` : "";
     return api<Analytics>(`/api/analytics${query}`, this.token);
+  }
+  // Administrator paginated browser for all historical + current tasks (15,000+ rows).
+  async adminTasks(params: {
+    q?: string;
+    status?: string;
+    committee?: string;
+    page?: number;
+    pageSize?: number;
+  } = {}): Promise<AdminTasksPage> {
+    if (!this.reachable()) throw new Error("Browsing all task records needs a connection.");
+    const qs = new URLSearchParams();
+    if (params.q) qs.set("q", params.q);
+    if (params.status && params.status !== "All") qs.set("status", params.status);
+    if (params.committee) qs.set("committee", params.committee);
+    if (params.page) qs.set("page", String(params.page));
+    if (params.pageSize) qs.set("pageSize", String(params.pageSize));
+    const q = qs.toString();
+    return api<AdminTasksPage>(`/api/admin/tasks${q ? "?" + q : ""}`, this.token);
   }
   task(id: string): Task | undefined {
     return this.tasks().find((t) => t.id === id);
