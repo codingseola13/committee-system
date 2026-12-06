@@ -2,6 +2,13 @@
   <div>
     <p class="dash-date">{{today}}</p>
     <h1>{{admin()?'Committee overview':'Hello, '+firstName()}}</h1>
+    @if(!admin() && store.committees().length){
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 8px">
+        @for(c of store.committees();track c.id){
+          <span class="pill" [style.--accent]="c.color">{{c.name}}</span>
+        }
+      </div>
+    }
     <p>
       {{member()?'Here is your work for this week. Finish a task, send a photo as proof, and your head approves it.':admin()?'Every committee, task, and event in one place.':'Assign work to your members, check their proof, and keep events on schedule.'}}
     </p>

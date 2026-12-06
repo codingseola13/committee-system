@@ -23,8 +23,20 @@
       </div>
       <dl class="metadata">
         <div>
-          <dt>MEMBERSHIPS</dt>
-          <dd>{{store.committees().length}} accessible committees</dd>
+          <dt>{{store.user()?.role==='admin'?'ACCESS':'COMMITTEES'}}</dt>
+          <dd>
+            @if(store.user()?.role==='admin'){
+              All committees ({{store.committees().length}})
+            }@else{
+              <span style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px">
+                @for(c of store.committees();track c.id){
+                  <span class="pill" [style.--accent]="c.color">{{c.name}}</span>
+                }@empty{
+                  None assigned
+                }
+              </span>
+            }
+          </dd>
         </div>
       </dl>
     </div>
