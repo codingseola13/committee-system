@@ -12,7 +12,7 @@ import { Store, type AdminTasksPage } from "../core/store";
         <h1>
           {{ store.user()?.role === "member" ? "My tasks" : "Committee tasks" }}
         </h1>
-        <p>A clear next step for every piece of work.</p>
+        <p>Track assignments, proof submissions, and approvals.</p>
       </div>
       @if (store.user()?.role === "head") {
         <a class="btn" routerLink="/app/tasks/new"

@@ -2168,16 +2168,16 @@ html[data-theme="dark"] .board-col header {
 //   root 17px  ->  page title > section > card title > body > label > meta
 // =====================================================================
 html {
-  font-size: 100%; // phones keep the compact size
+  font-size: 93.75%; // 15px base for clean, compact hierarchy
 }
 @media (min-width: 768px) {
   html {
-    font-size: 106.25%; // tablets
+    font-size: 96.875%; // 15.5px on tablets
   }
 }
 @media (min-width: 1100px) {
   html {
-    font-size: 112.5%; // desktop gets the larger type
+    font-size: 93.75%; // 15px on desktop (crisp SaaS density)
   }
 }
 body,

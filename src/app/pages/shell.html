@@ -76,24 +76,13 @@
     <div class="offline-banner">
       You're offline. Cached work stays available; changes save on this device.
     </div>
+    }@else if(store.user()?.role==='admin' && !store.reachable()){
+    <div class="offline-banner">
+      You're offline. Viewing cached records — admin changes and live Analytics require a connection.
+    </div>
     }<ion-content class="screen"
-      >@if(store.user()?.role==='admin' && !store.reachable()){
-      <div class="online-required">
-        <ion-icon name="cloud-offline-outline" />
-        <h1>Connection required</h1>
-        <p class="muted">
-          The administrator dashboard is online only. Changes are disabled.
-        </p>
-        <button
-          class="btn"
-          (click)="store.setOffline(false);store.serverUnavailable.set(false)"
-        >
-          Restore connection
-        </button>
-      </div>
-      }@else{
-      <div class="content-pad"><router-outlet /></div>
-      }</ion-content
+      ><div class="content-pad"><router-outlet /></div>
+    </ion-content
     >
     <nav class="bottom-nav" aria-label="Mobile navigation">
       @for(item of mobileNav();track item.path){<a
