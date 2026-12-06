@@ -2883,18 +2883,45 @@ button.text-link:hover {
   }
 }
 
-// Sleek unified frosted-glass KPI tiles (clean neutral glass surface + subtle semantic icon accent, no clashing pastel blocks)
+// Sleek unified frosted-glass KPI tiles: centered 4-col on desktop/tablet, compact horizontal rows on phone (no bulky 2x2 grid)
 .stat-tiles .tile {
   background: var(--glass-bg-strong) !important;
   backdrop-filter: blur(20px) saturate(155%) !important;
   -webkit-backdrop-filter: blur(20px) saturate(155%) !important;
   border: 1px solid var(--glass-border) !important;
   box-shadow: var(--glass-shadow), 0 0 0 1px var(--glass-ring) !important;
-  align-items: flex-start !important;
-  text-align: left !important;
-  padding: 16px 18px !important;
-  gap: 4px !important;
+  align-items: center !important;
+  text-align: center !important;
+  padding: 18px 16px !important;
+  gap: 5px !important;
   transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+@media (min-width: 768px) {
+  .stat-tiles {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  }
+}
+@media (max-width: 767px) {
+  .stat-tiles {
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+    gap: 10px !important;
+  }
+  .stat-tiles .tile {
+    display: grid !important;
+    grid-template-columns: auto 1fr auto !important;
+    grid-template-areas:
+      "badge label num"
+      "badge sub   num" !important;
+    align-items: center !important;
+    text-align: left !important;
+    padding: 12px 16px !important;
+    gap: 2px 12px !important;
+  }
+  .stat-tiles .tile .tile-badge { grid-area: badge; margin: 0 !important; }
+  .stat-tiles .tile .tile-label { grid-area: label; }
+  .stat-tiles .tile small { grid-area: sub; }
+  .stat-tiles .tile strong { grid-area: num; font-size: 1.5rem !important; margin-left: 8px; }
 }
 .stat-tiles a.tile:hover {
   transform: translateY(-2px);
