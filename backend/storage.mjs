@@ -3,18 +3,18 @@
 // short-lived signed links, so a photo can only be opened by someone the API already
 // allowed to see that task. Without SUPABASE_URL + SUPABASE_SERVICE_KEY (local copy,
 // MariaDB) photos stay in task_proofs.image_data as before.
-const BASE = (process.env.SUPABASE_URL || "").replace(/\/$/, "");
-const KEY = process.env.SUPABASE_SERVICE_KEY || "";
+const base = () => (process.env.SUPABASE_URL || "").replace(/\/$/, "");
+const key = () => process.env.SUPABASE_SERVICE_KEY || "";
 export const BUCKET = "proofs";
-export const storageEnabled = () => Boolean(BASE && KEY);
+export const storageEnabled = () => Boolean(base() && key());
 // Proofs read from the database are marked with this prefix until they are signed.
 export const STORED = "storage:";
 const LINK_SECONDS = 12 * 3600; // same as a session
 
-const headers = (extra = {}) => ({ Authorization: `Bearer ${KEY}`, apikey: KEY, ...extra });
+const headers = (extra = {}) => ({ Authorization: `Bearer ${key()}`, apikey: key(), ...extra });
 
 async function call(path, init) {
-  const res = await fetch(`${BASE}/storage/v1${path}`, { ...init, signal: AbortSignal.timeout(15000) });
+  const res = await fetch(`${base()}/storage/v1${path}`, { ...init, signal: AbortSignal.timeout(15000) });
   const body = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(`Photo storage error (${res.status}): ${body.message || body.error || "request failed"}`);
   return body;
@@ -61,7 +61,7 @@ export async function signProofs(data) {
     headers: headers({ "Content-Type": "application/json" }),
     body: JSON.stringify({ expiresIn: LINK_SECONDS, paths }),
   });
-  const url = new Map(signed.filter((s) => s.signedURL).map((s) => [s.path, `${BASE}/storage/v1${s.signedURL}`]));
+  const url = new Map(signed.filter((s) => s.signedURL).map((s) => [s.path, `${base()}/storage/v1${s.signedURL}`]));
   for (const t of tasks) {
     const link = url.get(t.proof.slice(STORED.length));
     if (link) t.proof = link;

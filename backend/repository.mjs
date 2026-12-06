@@ -2,6 +2,8 @@
 // Only the current school year is loaded into the app; older years stay in the
 // database for history, performance testing and the data warehouse.
 
+import { storageEnabled, uploadProof, STORED } from "./storage.mjs";
+
 const PG = () => (process.env.DB_ENGINE || "mariadb") === "postgres";
 const iso = (d) => (d instanceof Date ? d.toISOString() : d);
 const date = (s) => (s ? new Date(s) : null);
@@ -23,8 +25,9 @@ async function queryDataset(conn, spec) {
   );
   let tasks = [];
   if (spec.tasks) {
+    const proofCols = PG() ? "p.image_data, p.image_path" : "p.image_data";
     [tasks] = await conn.query(
-      `SELECT t.*, p.image_data FROM tasks t LEFT JOIN task_proofs p ON p.task_id = t.task_id
+      `SELECT t.*, ${proofCols} FROM tasks t LEFT JOIN task_proofs p ON p.task_id = t.task_id
         WHERE ${spec.tasks.where} ORDER BY t.due_date${spec.tasks.limit ? ` LIMIT ${Number(spec.tasks.limit)}` : ""}${lock(spec.tasks.lock, "t")}`,
       spec.tasks.args,
     );
@@ -166,8 +169,9 @@ export async function loadDataset(conn, schoolYear) {
     "SELECT committee_id, user_id FROM memberships WHERE committee_id IN (?) ORDER BY joined_at, user_id",
     [inList],
   );
+  const proofCols = PG() ? "p.image_data, p.image_path" : "p.image_data";
   const [tasks] = await conn.query(
-    `SELECT t.*, p.image_data FROM tasks t LEFT JOIN task_proofs p ON p.task_id = t.task_id
+    `SELECT t.*, ${proofCols} FROM tasks t LEFT JOIN task_proofs p ON p.task_id = t.task_id
       WHERE t.committee_id IN (?) ORDER BY t.due_date`,
     [inList],
   );
@@ -230,7 +234,7 @@ function toDataset({ users, committees, members, tasks, events, attendance, audi
       status: t.status,
       review: t.review,
       ...(t.return_reason ? { reason: t.return_reason } : {}),
-      ...(t.image_data ? { proof: t.image_data } : {}),
+      ...(t.image_path ? { proof: STORED + t.image_path } : t.image_data ? { proof: t.image_data } : {}),
       ...(t.approved_by ? { approvedBy: t.approved_by } : {}),
       updatedAt: iso(t.updated_at),
       revision: t.revision,
@@ -362,12 +366,21 @@ export async function saveChanges(conn, before, after, ctx) {
       }
     }
     if (t.proof && t.proof !== old?.proof) {
-      await conn.query(
-        PG()
-          ? "INSERT INTO task_proofs (task_id, image_data, uploaded_at) VALUES (?,?,?) ON CONFLICT (task_id) DO UPDATE SET image_data = EXCLUDED.image_data, uploaded_at = EXCLUDED.uploaded_at"
-          : "REPLACE INTO task_proofs (task_id, image_data, uploaded_at) VALUES (?,?,?)",
-        [t.id, t.proof, new Date()],
-      );
+      if (PG() && storageEnabled() && t.proof.startsWith("data:")) {
+        const path = await uploadProof(t.id, t.proof);
+        await conn.query(
+          `INSERT INTO task_proofs (task_id, image_data, image_path, uploaded_at) VALUES (?,NULL,?,?)
+           ON CONFLICT (task_id) DO UPDATE SET image_data = NULL, image_path = EXCLUDED.image_path, uploaded_at = EXCLUDED.uploaded_at`,
+          [t.id, path, new Date()],
+        );
+      } else {
+        await conn.query(
+          PG()
+            ? "INSERT INTO task_proofs (task_id, image_data, image_path, uploaded_at) VALUES (?,?,NULL,?) ON CONFLICT (task_id) DO UPDATE SET image_data = EXCLUDED.image_data, image_path = NULL, uploaded_at = EXCLUDED.uploaded_at"
+            : "REPLACE INTO task_proofs (task_id, image_data, uploaded_at) VALUES (?,?,?)",
+          [t.id, t.proof, new Date()],
+        );
+      }
     }
   }
 

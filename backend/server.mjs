@@ -9,6 +9,7 @@ import { config } from "./config.mjs";
 import { createPool, asUser } from "./db.mjs";
 import { hashPassword, verifyPassword, createSession, readSession, endSession } from "./auth.mjs";
 import { loadForUser, loadForCommand, saveChanges } from "./repository.mjs";
+import { ensureBucket, signProofs, storageEnabled } from "./storage.mjs";
 import { applyCommand, canCommittee, canTask, ConflictError } from "../src/app/core/domain.ts";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -48,7 +49,8 @@ async function scopedFor(userId) {
   const { user, data } = await asUser(pool, userId, (conn) => loadForUser(conn, userId, config.schoolYear));
   if (!user) return { user, data };
   const meta = data.meta;
-  return { user, data: { ...scope(data, user), meta } };
+  const scoped = await signProofs(scope(data, user));
+  return { user, data: { ...scoped, meta } };
 }
 
 const app = express();
@@ -223,7 +225,7 @@ app.get("/api/health", h(async (_req, res) => {
         ? "SELECT version() AS version, current_database() AS db, current_user AS account, (SELECT COUNT(*) FROM users) AS users"
         : "SELECT VERSION() AS version, DATABASE() AS db, CURRENT_USER() AS account, (SELECT COUNT(*) FROM users) AS users",
     );
-    res.json({ status: "up", ...row });
+    res.json({ status: "up", storage: pg && storageEnabled() ? "supabase" : "inline", ...row });
   } catch (e) {
     res.status(503).json({ status: "down", error: friendly(e) });
   }
@@ -243,7 +245,10 @@ app.use((err, _req, res, _next) => {
 });
 
 app.listen(config.port, () => {
-  console.log(`Committee API listening on http://localhost:${config.port} (${config.engine}${config.engine === "postgres" ? ", " + config.target : ""})`);
+  console.log(`Committee API listening on http://localhost:${config.port} (${config.engine}${config.engine === "postgres" ? ", " + config.target : ""}, storage: ${pg && storageEnabled() ? "supabase" : "inline"})`);
+  if (pg && storageEnabled()) {
+    ensureBucket().catch((e) => console.error("Photo storage bucket check failed:", e.message));
+  }
 });
 
 // Scheduled warehouse refresh for hosts without a cron service (Render free plan).

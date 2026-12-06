@@ -53,8 +53,10 @@ CREATE TABLE tasks (
 
 CREATE TABLE task_proofs (
   task_id     varchar(64) PRIMARY KEY REFERENCES tasks(task_id) ON DELETE CASCADE,
-  image_data  text        NOT NULL,           -- will move to Supabase Storage (URL only)
-  uploaded_at timestamptz(3) NOT NULL DEFAULT now()
+  image_data  text,                           -- inline data URL (local / fallback)
+  image_path  varchar(255),                   -- Supabase Storage object path (bucket "proofs")
+  uploaded_at timestamptz(3) NOT NULL DEFAULT now(),
+  CONSTRAINT ck_task_proofs_source CHECK (image_data IS NOT NULL OR image_path IS NOT NULL)
 );
 
 CREATE TABLE events (
