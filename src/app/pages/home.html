@@ -93,7 +93,7 @@
         <span class="pc-line"></span>
         @for(b of progressBars();track b.id){
         <div class="pc-col" [class.top]="b.top" [attr.title]="b.name+': '+b.pct+'%'">
-          @if(b.top){<em>{{b.pct}}%</em>}
+          <em>{{b.pct}}%</em>
           <i [style.height.%]="b.scaled"></i>
           <small>{{b.short}}</small>
         </div>
