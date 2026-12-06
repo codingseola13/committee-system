@@ -2667,13 +2667,15 @@ html[data-theme="dark"] .bottom-nav a.active ion-icon {
 // Balanced Frosted Glassmorphism Layer (Light & Dark, Forest-Teal + Mint)
 // =====================================================================
 :root {
-  --glass-bg: rgba(255, 255, 255, 0.56);
-  --glass-bg-strong: rgba(255, 255, 255, 0.68);
-  --glass-border: rgba(255, 255, 255, 0.82);
-  --glass-ring: rgba(16, 42, 39, 0.08);
-  --glass-shadow: 0 10px 32px rgba(16, 54, 48, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9);
-  --glass-shadow-hover: 0 16px 40px rgba(16, 54, 48, 0.13), inset 0 1px 0 rgba(255, 255, 255, 0.95);
-  --glass-blur: blur(22px) saturate(165%);
+  --glass-bg: rgba(242, 247, 244, 0.74);
+  --glass-bg-strong: rgba(238, 244, 241, 0.86);
+  --glass-border: rgba(16, 42, 39, 0.12);
+  --glass-ring: rgba(16, 42, 39, 0.06);
+  --glass-shadow: 0 8px 26px rgba(14, 40, 36, 0.09), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  --glass-shadow-hover: 0 14px 34px rgba(14, 40, 36, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.75);
+  --glass-blur: blur(20px) saturate(140%);
+  --ink: #0d2320;
+  --ink-2: #394f4a;
 }
 
 [data-theme="dark"] {
@@ -2690,12 +2692,12 @@ body,
 ion-app,
 .app-layout,
 .workspace {
-  background-color: #dceee6 !important;
+  background-color: #c8d8d0 !important;
   background-image:
-    radial-gradient(circle at 12% 10%, rgba(72, 187, 152, 0.36) 0%, transparent 45%),
-    radial-gradient(circle at 86% 14%, rgba(163, 224, 152, 0.40) 0%, transparent 44%),
-    radial-gradient(circle at 76% 86%, rgba(45, 156, 138, 0.30) 0%, transparent 48%),
-    radial-gradient(circle at 18% 82%, rgba(129, 212, 186, 0.34) 0%, transparent 46%) !important;
+    radial-gradient(circle at 12% 10%, rgba(45, 138, 114, 0.28) 0%, transparent 46%),
+    radial-gradient(circle at 86% 14%, rgba(112, 168, 128, 0.28) 0%, transparent 45%),
+    radial-gradient(circle at 76% 86%, rgba(32, 118, 104, 0.24) 0%, transparent 48%),
+    radial-gradient(circle at 18% 82%, rgba(86, 152, 134, 0.24) 0%, transparent 46%) !important;
   background-attachment: fixed !important;
 }
 
