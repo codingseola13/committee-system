@@ -121,24 +121,6 @@
       </div>
       }
     </div>
-    <div class="section-title"><h2>A quicker way</h2></div>
-    <div class="quick-actions">
-      <a
-        class="quick-action"
-        [routerLink]="member()?'/app/scan':admin()?'/app/accounts':'/app/tasks/new'"
-        ><ion-icon
-          [name]="member()?'scan-outline':admin()?'people-outline':'add-outline'"
-        />{{member()?'Scan attendance':admin()?'Manage accounts':'Assign a
-        task'}}</a
-      ><a class="quick-action" routerLink="/app/committees"
-        ><ion-icon name="people-outline" />Your committees</a
-      ><a
-        class="quick-action"
-        [routerLink]="member()?'/app/attendance':'/app/reports'"
-        ><ion-icon name="bar-chart-outline" />{{member()?'View attendance':'Open
-        reports'}}</a
-      >
-    </div>
   </section>
   <aside>
     @if(!member()){
