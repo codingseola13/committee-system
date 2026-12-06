@@ -190,11 +190,11 @@ import { Store, type AdminTasksPage } from "../core/store";
       <div class="panel task-table-wrap">
         <div class="table-wrap">
           <table class="task-table">
-            <thead><tr><th class="col-check"><input type="checkbox" aria-label="Select all tasks" [checked]="allSelected" (change)="toggleAll($any($event.target).checked)" /></th><th class="col-key">Key</th><th>Task</th><th class="col-committee">Committee</th><th>Assigned to</th><th>Status</th><th class="col-progress">Progress</th><th>Due</th><th>Urgency</th><th><span class="sr-only">Open</span></th></tr></thead>
+            <thead><tr>@if (isHead) {<th class="col-check"><input type="checkbox" aria-label="Select all tasks" [checked]="allSelected" (change)="toggleAll($any($event.target).checked)" /></th>}<th class="col-key">Key</th><th>Task</th><th class="col-committee">Committee</th><th>Assigned to</th><th>Status</th><th class="col-progress">Progress</th><th>Due</th><th>Urgency</th><th><span class="sr-only">Open</span></th></tr></thead>
             <tbody>
               @for (task of filtered; track task.id) {
                 <tr [style.--accent]="color(task.committeeId)" [class.selected]="selected.has(task.id)" (click)="open(task.id)">
-                  <td class="col-check" (click)="$event.stopPropagation()"><input type="checkbox" [attr.aria-label]="'Select '+task.title" [checked]="selected.has(task.id)" (change)="toggle(task.id)" /></td>
+                  @if (isHead) {<td class="col-check" (click)="$event.stopPropagation()"><input type="checkbox" [attr.aria-label]="'Select '+task.title" [checked]="selected.has(task.id)" (change)="toggle(task.id)" /></td>}
                   <td class="col-key"><span class="task-key">{{ key(task) }}</span></td>
                   <td><a class="task-link" [routerLink]="['/app/tasks', task.id]">{{ task.title }}</a><span class="task-sub committee-name">{{ store.committee(task.committeeId) }}</span></td>
                   <td class="col-committee"><span class="committee-name">{{ store.committee(task.committeeId) }}</span></td>
