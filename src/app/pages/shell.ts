@@ -10,11 +10,17 @@ import { Store } from "../core/store";
 export class Shell {
   store = inject(Store);
   dark = signal(document.documentElement.dataset["theme"] === "dark");
+  sidebarCollapsed = signal(localStorage.getItem("committee-sidebar") === "collapsed");
   toggleTheme() {
     const next = !this.dark();
     this.dark.set(next);
     document.documentElement.dataset["theme"] = next ? "dark" : "light";
     localStorage.setItem("theme", next ? "dark" : "light");
+  }
+  toggleSidebar() {
+    const next = !this.sidebarCollapsed();
+    this.sidebarCollapsed.set(next);
+    localStorage.setItem("committee-sidebar", next ? "collapsed" : "expanded");
   }
   router = inject(Router);
   today = new Date().toLocaleDateString("en-PH", {
@@ -58,7 +64,6 @@ export class Shell {
         { path: "tasks", label: "My tasks", icon: "checkbox-outline" },
         { path: "scan", label: "Scan QR", icon: "scan-outline" },
         { path: "attendance", label: "Attendance", icon: "calendar-outline" },
-        { path: "more", label: "More", icon: "ellipsis-horizontal-outline" },
       ];
     }
     if (role === "head") {
@@ -67,7 +72,6 @@ export class Shell {
         { path: "tasks", label: "Tasks", icon: "checkbox-outline" },
         { path: "events", label: "Events", icon: "calendar-outline" },
         { path: "reports", label: "Reports", icon: "bar-chart-outline" },
-        { path: "more", label: "More", icon: "ellipsis-horizontal-outline" },
       ];
     }
     return [
@@ -82,7 +86,12 @@ export class Shell {
     ];
   });
   mobileNav = computed(() => {
-    if (this.store.user()?.role !== "admin") return this.nav().slice(0, 5);
+    if (this.store.user()?.role !== "admin") {
+      return [
+        ...this.nav().slice(0, 4),
+        { path: "more", label: "More", icon: "ellipsis-horizontal-outline" },
+      ];
+    }
     const visible = new Set(["home", "accounts", "analytics", "reports"]);
     return [
       ...this.nav().filter((item) => visible.has(item.path)),

@@ -1,4 +1,4 @@
-<div class="app-layout">
+<div class="app-layout" [class.sidebar-collapsed]="sidebarCollapsed()">
   <aside class="sidebar">
     <a class="brand" routerLink="/app/home"
       ><img src="assets/mark.svg" alt="Committee" /><span
@@ -40,6 +40,8 @@
   </aside>
   <main class="workspace">
     <header class="topbar">
+      <button type="button" class="theme-toggle sidebar-toggle" (click)="toggleSidebar()" [attr.aria-label]="sidebarCollapsed()?'Show sidebar':'Hide sidebar'" [attr.title]="sidebarCollapsed()?'Show sidebar':'Hide sidebar'"
+        ><ion-icon name="menu-outline" /></button>
       <a class="brand mobile-brand" routerLink="/app/home"
         ><img src="assets/mark.svg" alt="" /><span>committee</span></a
       >
@@ -67,7 +69,7 @@
           >{{store.syncing()?'Syncing…':!store.online()?'Offline':!store.reachable()?'Sync
           unavailable':store.pending().length ? store.pending().length+'
           pending':'Up to date'}}</a
-        ><a routerLink="/app/more" class="avatar" aria-label="Open profile" title="Profile"
+        ><a routerLink="/app/more" class="avatar mobile-avatar" aria-label="Open profile" title="Profile"
           >{{initials()}}</a
         >
       </div>

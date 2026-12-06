@@ -2611,3 +2611,21 @@ html[data-theme="dark"] .bottom-nav a.active ion-icon {
 @media (max-width: 767px) {
   .stack-2 tbody tr { grid-template-columns: 1.4fr 1fr; }
 }
+
+// Collapsible desktop sidebar + hide duplicate top-right avatar on desktop
+.sidebar-toggle { display: none; }
+@media (min-width: 960px) {
+  .sidebar-toggle { display: inline-grid; }
+  .mobile-avatar { display: none !important; }
+  .app-layout.sidebar-collapsed { grid-template-columns: 0 1fr !important; }
+  .app-layout.sidebar-collapsed .sidebar {
+    width: 0 !important;
+    min-width: 0 !important;
+    padding: 0 !important;
+    border-right: 0 !important;
+    overflow: hidden !important;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .app-layout.sidebar-collapsed .mobile-avatar { display: inline-grid !important; }
+}
