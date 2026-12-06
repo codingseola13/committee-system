@@ -3,8 +3,9 @@
 // short-lived signed links, so a photo can only be opened by someone the API already
 // allowed to see that task. Without SUPABASE_URL + SUPABASE_SERVICE_KEY (local copy,
 // MariaDB) photos stay in task_proofs.image_data as before.
-const base = () => (process.env.SUPABASE_URL || "").replace(/\/$/, "");
-const key = () => process.env.SUPABASE_SERVICE_KEY || "";
+const clean = (v) => String(v || "").trim().replace(/^[A-Z0-9_]+=/, "").replace(/^['"]|['"]$/g, "");
+const base = () => clean(process.env.SUPABASE_URL).replace(/\/$/, "");
+const key = () => clean(process.env.SUPABASE_SERVICE_KEY);
 export const BUCKET = "proofs";
 export const storageEnabled = () => Boolean(base() && key());
 // Proofs read from the database are marked with this prefix until they are signed.

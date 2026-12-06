@@ -8,8 +8,9 @@ import { fileURLToPath } from "node:url";
 const envFile = join(dirname(fileURLToPath(import.meta.url)), "..", ".env");
 if (existsSync(envFile)) process.loadEnvFile(envFile);
 const env = process.env;
+const clean = (v) => (v ? String(v).trim().replace(/^[A-Z0-9_]+=/, "").replace(/^['"]|['"]$/g, "") : v);
 const target = (env.DB_TARGET || "local").toUpperCase();
-const url = (k) => env[`${target}_${k}_DB_URL`];
+const url = (k) => clean(env[`${target}_${k}_DB_URL`]);
 if (!env.DB_ENGINE) env.DB_ENGINE = url("APP") ? "postgres" : "mariadb";
 if (env.DB_ENGINE === "postgres") env.DB_URL = url("APP");
 
