@@ -22,7 +22,7 @@ export class Login {
     this.busy.set(true);
     try {
       if (await this.store.login(this.id, this.password)) {
-        await this.router.navigateByUrl("/app/home");
+        await this.router.navigateByUrl("/app/home", { replaceUrl: true });
       }
     } catch {
       this.store.toast("Sign-in could not finish. Please try again.");

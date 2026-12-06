@@ -10,7 +10,7 @@ export class More {
     // hide the shell while the session resets so the sidebar does not flash another role's menu
     document.body.classList.add("signing-out");
     try {
-      if (await this.store.logout()) await this.router.navigateByUrl("/login");
+      if (await this.store.logout()) await this.router.navigateByUrl("/login", { replaceUrl: true });
     } finally {
       document.body.classList.remove("signing-out");
     }
@@ -23,7 +23,7 @@ export class More {
     ) {
       try {
         await this.store.reset();
-        await this.router.navigateByUrl("/login");
+        await this.router.navigateByUrl("/login", { replaceUrl: true });
       } catch (error) {
         this.store.toast(error instanceof Error
           ? error.message

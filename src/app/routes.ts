@@ -3,6 +3,8 @@ import { CanActivateFn, Router, Routes } from "@angular/router";
 import { Store } from "./core/store";
 const signedIn: CanActivateFn = () =>
   inject(Store).user() ? true : inject(Router).createUrlTree(["/login"]);
+const guestOnly: CanActivateFn = () =>
+  inject(Store).user() ? inject(Router).createUrlTree(["/app/home"]) : true;
 const roles =
   (...allowed: string[]): CanActivateFn =>
   () =>
@@ -12,6 +14,7 @@ const roles =
 export const routes: Routes = [
   {
     path: "login",
+    canActivate: [guestOnly],
     loadComponent: () => import("./pages/login").then((m) => m.Login),
   },
   {
