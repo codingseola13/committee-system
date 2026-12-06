@@ -1,6 +1,20 @@
-# Committee Task Monitoring and Attendance System
+# CommitTask: Committee Task Monitoring and Attendance System
 
-Ionic 9 / Angular 21 app for the PLV BSIT 3-11 committee project, backed by a Node.js 24 / Express API. Supports **PostgreSQL 16/17 (local or Supabase)** with Row Level Security (RLS) and optional Supabase Storage for proof photos, as well as the original **MariaDB 10.4 (XAMPP)** + async replica setup.
+Ionic 9 / Angular 21 web and Android WebView application for the PLV **BSIT 3-11** IM103 final project, backed by a Node.js 24 / Express API. Supports **PostgreSQL 16/17 (Supabase or local)** with Row Level Security (RLS) and Supabase Storage for proof photos, as well as the original **MariaDB 10.4 (XAMPP)** + asynchronous binary-log replica setup.
+
+## Live Demo & Android APK
+
+- **Live Web App (HTTPS):** [https://committee-system-cl0w.onrender.com](https://committee-system-cl0w.onrender.com)
+- **Android APK (`CommitTask`):** Built automatically via GitHub Actions ([Build Committee Android APK](../../actions/workflows/build-apk.yml) -> latest green run -> **Artifacts** -> `Committee-APK`). Includes offline WebView cache support and the teal `C` launcher icon.
+- **Demo Accounts** (password for all: `demo123`):
+  - **Administrator:** `ADM-001` (Taylor Cruz)
+  - **Committee Head:** `FAC-001` (Jamie Santos) / `FAC-002` (Morgan Reyes)
+  - **Member:** `2026-001` (Alex Rivera)
+
+### Hosting & Free-Tier Transparency
+- **Web & API Hosting:** Deployed on **Render Free Tier** (Singapore region, 0.1 CPU / 512 MB RAM). Free instances spin down after 15 minutes of inactivity, so the first request after idle may take ~30 to 50 seconds to wake up.
+- **Database & Storage:** Deployed on **Supabase Free Tier** (managed PostgreSQL via Session Pooler + private `proofs` Storage bucket, 500 MB DB / 1 GB Storage quota, pauses after 7 days of inactivity).
+- **Scale & Data Scope:** Verified at 0 errors up to 50 concurrent users (`328/328` requests OK, `evidence/supabase/live-cloud-load-test.json`). Sized for academic demonstration and evaluation, not campus-wide production traffic. All ~49,650 seeded rows are **synthetic demo data**; do not enter real student records.
 
 It covers task assignments, photo proof, event QR/manual attendance, committee and account management, CSV/PDF reports, offline queueing in IndexedDB with auto-sync retry, and an administrator analytics dashboard backed by a star-schema data warehouse.
 
@@ -23,6 +37,8 @@ Ionic app (browser / WebView)  --HTTPS/HTTP JSON-->  Express API (:8101 / Render
 | `replica/` | `my-replica.ini` and `setup-replica.mjs` for the MariaDB port-3308 replica |
 | `im-tests/` | Automated evidence scripts: security (incl. RLS), performance, DR, ETL, replica, emerging tech, replay, load/scale |
 | `evidence/` | Test outputs (JSON), screenshots, defects log (`evidence/` MariaDB, `evidence/pg/` local PG, `evidence/supabase/` Supabase) |
+| `android-client/` | Minimal offline-capable Android WebView wrapper (`CommitTask`) with adaptive `C` launcher icon and `build.sh` |
+| `.github/workflows/` | `build-apk.yml` — automated GitHub Actions build that compiles and signs `Committee.apk` |
 | `render.yaml` | Render Blueprint for one-service Singapore deployment |
 
 ## Quick Start (PostgreSQL / Supabase — default when `.env` is configured)
@@ -77,5 +93,6 @@ All seeded accounts use password `demo123` (stored as salted `scrypt` hashes).
 
 ## Notes & Limits
 - All seeded names, student IDs, tasks, and attendance records are synthetic. Do not enter real student records.
+- Live demo runs on **Render Free Tier** (sleeps after 15 min idle; 0.1 CPU / 512 MB RAM) and **Supabase Free Tier** (500 MB DB / 1 GB Storage). Upgrade to paid tiers before campus-wide production use.
 - Browser IndexedDB cache is not encrypted on disk; sign out on shared devices.
-- Native Android `.apk` packaging is not included (runs in mobile/desktop browser).
+- Android APK (`android-client/Committee.apk`) is built as an offline-capable WebView wrapper pointing to the live HTTPS Render deployment via GitHub Actions.
