@@ -2782,27 +2782,33 @@ ion-content.screen::part(background) {
   box-shadow: var(--glass-shadow), 0 0 0 1px var(--glass-ring) !important;
 }
 
-// Show full 10-column task table (including Key TSK-xx, Progress, Urgency) on laptops >= 1025px
+// Show full 10-column task table using semantic column classes (works identically with or without Head checkboxes)
 @media (min-width: 1025px) {
   .task-table {
     table-layout: auto !important;
     width: 100%;
   }
+  .task-table th,
+  .task-table td {
+    width: auto !important;
+  }
   .task-table .col-progress,
   .task-table .col-key,
+  .task-table .col-urgency,
   .task-table th:nth-child(9),
   .task-table td:nth-child(9) {
     display: table-cell !important;
   }
-  .task-table th:nth-child(1) { width: 38px !important; }
-  .task-table th:nth-child(2) { width: 74px !important; white-space: nowrap; }
-  .task-table th:nth-child(4) { width: 158px !important; }
-  .task-table th:nth-child(5) { width: 152px !important; }
-  .task-table th:nth-child(6) { width: 136px !important; }
-  .task-table th:nth-child(7) { width: 118px !important; }
-  .task-table th:nth-child(8) { width: 106px !important; white-space: nowrap; }
-  .task-table th:nth-child(9) { width: 112px !important; white-space: nowrap; }
-  .task-table th:nth-child(10) { width: 30px !important; }
+  .task-table .col-check { width: 38px !important; }
+  .task-table .col-key { width: 78px !important; white-space: nowrap; }
+  .task-table .col-task { min-width: 220px !important; width: 28% !important; }
+  .task-table .col-committee { width: 165px !important; white-space: nowrap; }
+  .task-table .col-assignee { width: 155px !important; white-space: nowrap; }
+  .task-table .col-status { width: 138px !important; white-space: nowrap; }
+  .task-table .col-progress { width: 120px !important; white-space: nowrap; }
+  .task-table .col-due { width: 108px !important; white-space: nowrap; }
+  .task-table .col-urgency { width: 112px !important; white-space: nowrap; }
+  .task-table .col-open { width: 28px !important; }
   .task-table td { overflow: visible !important; }
 }
 

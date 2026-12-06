@@ -190,13 +190,13 @@ import { Store, type AdminTasksPage } from "../core/store";
       <div class="panel task-table-wrap">
         <div class="table-wrap">
           <table class="task-table">
-            <thead><tr>@if (isHead) {<th class="col-check"><input type="checkbox" aria-label="Select all tasks" [checked]="allSelected" (change)="toggleAll($any($event.target).checked)" /></th>}<th class="col-key">Key</th><th>Task</th><th class="col-committee">Committee</th><th>Assigned to</th><th>Status</th><th class="col-progress">Progress</th><th>Due</th><th>Urgency</th><th><span class="sr-only">Open</span></th></tr></thead>
+            <thead><tr>@if (isHead) {<th class="col-check"><input type="checkbox" aria-label="Select all tasks" [checked]="allSelected" (change)="toggleAll($any($event.target).checked)" /></th>}<th class="col-key">Key</th><th class="col-task">Task</th><th class="col-committee">Committee</th><th class="col-assignee">Assigned to</th><th class="col-status">Status</th><th class="col-progress">Progress</th><th class="col-due">Due</th><th class="col-urgency">Urgency</th><th class="col-open"><span class="sr-only">Open</span></th></tr></thead>
             <tbody>
               @for (task of filtered; track task.id) {
                 <tr [style.--accent]="color(task.committeeId)" [class.selected]="selected.has(task.id)" (click)="open(task.id)">
                   @if (isHead) {<td class="col-check" (click)="$event.stopPropagation()"><input type="checkbox" [attr.aria-label]="'Select '+task.title" [checked]="selected.has(task.id)" (change)="toggle(task.id)" /></td>}
                   <td class="col-key"><span class="task-key">{{ key(task) }}</span></td>
-                  <td><a class="task-link" [routerLink]="['/app/tasks', task.id]">{{ task.title }}</a><span class="task-sub committee-name">{{ store.committee(task.committeeId) }}</span></td>
+                  <td class="col-task"><a class="task-link" [routerLink]="['/app/tasks', task.id]">{{ task.title }}</a><span class="task-sub committee-name">{{ store.committee(task.committeeId) }}</span></td>
                   <td class="col-committee"><span class="committee-name">{{ store.committee(task.committeeId) }}</span></td>
                   <td><span class="person"><span class="mini-avatar" [attr.data-tone]="tone(task.assignedTo)">{{ initials(task.assignedTo) }}</span>{{ store.person(task.assignedTo) }}</span></td>
                   <td><span class="pill" [class.pill-green]="task.review === 'Approved'" [class.pill-amber]="task.review === 'Awaiting review'" [class.pill-red]="task.review === 'Returned'" [class.pill-blue]="task.review === 'Not submitted' && task.status === 'Ongoing'">{{ label(task) }}</span></td>
