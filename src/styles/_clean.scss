@@ -3163,7 +3163,6 @@ input[type="file"]::file-selector-button:hover {
 }
 
 // Crisp frosted inputs, search bar, and segmented controls
-.top-search,
 .connection,
 .view-toggle,
 ion-segment {
@@ -3171,6 +3170,13 @@ ion-segment {
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border: 1px solid var(--glass-border) !important;
+}
+.top-search {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
 }
 
 // Keep table rows and form inputs highly readable
