@@ -1,0 +1,35 @@
+name: Build Committee Android APK
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "android-client/**"
+      - ".github/workflows/build-apk.yml"
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Build and sign Committee.apk
+        run: |
+          sed -i 's/\r$//' android-client/build.sh
+          chmod +x android-client/build.sh
+          ANDROID_HOME="${ANDROID_SDK_ROOT:-$ANDROID_HOME}" bash android-client/build.sh
+          ls -lh android-client/Committee.apk
+
+      - name: Upload Committee.apk artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Committee-APK
+          path: android-client/Committee.apk
+          retention-days: 30
