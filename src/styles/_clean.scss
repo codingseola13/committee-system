@@ -2780,6 +2780,30 @@ ion-content.screen::part(background) {
   box-shadow: var(--glass-shadow), 0 0 0 1px var(--glass-ring) !important;
 }
 
+// Show full 10-column task table (including Key TSK-xx, Progress, Urgency) on laptops >= 1025px
+@media (min-width: 1025px) {
+  .task-table {
+    table-layout: auto !important;
+    width: 100%;
+  }
+  .task-table .col-progress,
+  .task-table .col-key,
+  .task-table th:nth-child(9),
+  .task-table td:nth-child(9) {
+    display: table-cell !important;
+  }
+  .task-table th:nth-child(1) { width: 38px !important; }
+  .task-table th:nth-child(2) { width: 74px !important; white-space: nowrap; }
+  .task-table th:nth-child(4) { width: 158px !important; }
+  .task-table th:nth-child(5) { width: 152px !important; }
+  .task-table th:nth-child(6) { width: 136px !important; }
+  .task-table th:nth-child(7) { width: 118px !important; }
+  .task-table th:nth-child(8) { width: 106px !important; white-space: nowrap; }
+  .task-table th:nth-child(9) { width: 112px !important; white-space: nowrap; }
+  .task-table th:nth-child(10) { width: 30px !important; }
+  .task-table td { overflow: visible !important; }
+}
+
 // Prevent Progress % and Urgency text clipping in the task table
 .task-table .col-progress {
   min-width: 118px;
@@ -2804,6 +2828,29 @@ ion-content.screen::part(background) {
 }
 .task-table .urgency {
   white-space: nowrap;
+}
+
+// Fix Reset filters button black box in dark mode
+button.text-link,
+button.text-link.icon-button {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding: 5px 10px !important;
+  border-radius: 8px !important;
+  color: var(--accent, #17665d) !important;
+  font-weight: 600;
+  cursor: pointer;
+}
+button.text-link:hover {
+  background: rgba(23, 102, 93, 0.10) !important;
+}
+[data-theme="dark"] button.text-link,
+[data-theme="dark"] button.text-link.icon-button {
+  color: #8ee0c5 !important;
+}
+[data-theme="dark"] button.text-link:hover {
+  background: rgba(142, 224, 197, 0.12) !important;
 }
 
 .board-card:hover,
