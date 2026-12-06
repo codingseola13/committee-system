@@ -3161,6 +3161,14 @@ input[type="file"]::file-selector-button:hover {
   background: #2ba193;
 }
 
+// Make timeline vertical connector line clearly visible in Light and Dark glass modes
+.timeline-row:not(:last-child) {
+  border-left: 2px solid rgba(23, 102, 93, 0.36) !important;
+}
+[data-theme="dark"] .timeline-row:not(:last-child) {
+  border-left-color: rgba(142, 224, 197, 0.32) !important;
+}
+
 .board-card:hover,
 .committee-card:hover,
 .event-card:hover {
