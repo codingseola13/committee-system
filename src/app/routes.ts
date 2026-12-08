@@ -5,12 +5,24 @@ const signedIn: CanActivateFn = () =>
   inject(Store).user() ? true : inject(Router).createUrlTree(["/login"]);
 const guestOnly: CanActivateFn = () =>
   inject(Store).user() ? inject(Router).createUrlTree(["/app/home"]) : true;
-const roles =
-  (...allowed: string[]): CanActivateFn =>
-  () =>
-    allowed.includes(inject(Store).user()?.role || "")
-      ? true
-      : inject(Router).createUrlTree(["/app/home"]);
+const adminOnly: CanActivateFn = () =>
+  inject(Store).user()?.role === "admin"
+    ? true
+    : inject(Router).createUrlTree(["/app/home"]);
+const headOnly: CanActivateFn = () =>
+  inject(Store).isAnyHead()
+    ? true
+    : inject(Router).createUrlTree(["/app/home"]);
+const headOrAdmin: CanActivateFn = () => {
+  const store = inject(Store);
+  return store.user()?.role === "admin" || store.isAnyHead()
+    ? true
+    : inject(Router).createUrlTree(["/app/home"]);
+};
+const memberOnly: CanActivateFn = () =>
+  inject(Store).isAnyMember()
+    ? true
+    : inject(Router).createUrlTree(["/app/home"]);
 export const routes: Routes = [
   {
     path: "login",
@@ -32,13 +44,13 @@ export const routes: Routes = [
       },
       {
         path: "tasks/new",
-        canActivate: [roles("head")],
+        canActivate: [headOnly],
         loadComponent: () =>
           import("./pages/task-form").then((m) => m.TaskForm),
       },
       {
         path: "tasks/:id/edit",
-        canActivate: [roles("head")],
+        canActivate: [headOnly],
         loadComponent: () => import("./pages/task-form").then((m) => m.TaskForm),
       },
       {
@@ -48,18 +60,18 @@ export const routes: Routes = [
       },
       {
         path: "events",
-        canActivate: [roles("head", "admin")],
+        canActivate: [headOrAdmin],
         loadComponent: () => import("./pages/events").then((m) => m.Events),
       },
       {
         path: "events/:id",
-        canActivate: [roles("head", "admin")],
+        canActivate: [headOrAdmin],
         loadComponent: () =>
           import("./pages/event-detail").then((m) => m.EventDetail),
       },
       {
         path: "scan",
-        canActivate: [roles("member")],
+        canActivate: [memberOnly],
         loadComponent: () => import("./pages/scan").then((m) => m.Scan),
       },
       {
@@ -74,7 +86,7 @@ export const routes: Routes = [
       },
       {
         path: "reports",
-        canActivate: [roles("head", "admin")],
+        canActivate: [headOrAdmin],
         loadComponent: () => import("./pages/reports").then((m) => m.Reports),
       },
       {
@@ -83,12 +95,12 @@ export const routes: Routes = [
       },
       {
         path: "analytics",
-        canActivate: [roles("admin")],
+        canActivate: [adminOnly],
         loadComponent: () => import("./pages/dashboard").then((m) => m.Dashboard),
       },
       {
         path: "accounts",
-        canActivate: [roles("admin")],
+        canActivate: [adminOnly],
         loadComponent: () => import("./pages/accounts").then((m) => m.Accounts),
       },
       {

@@ -1,4 +1,7 @@
 export type Role = "member" | "head" | "admin";
+export type CommitteeRole = "member" | "head";
+export type CollaborationResourceType = "task" | "event";
+export type CollaborationStatus = "pending" | "approved" | "rejected" | "revoked";
 export type Progress = "Pending" | "Ongoing" | "Done";
 export type Review =
   | "Not submitted"
@@ -18,9 +21,32 @@ export interface Committee {
   name: string;
   description: string;
   headId: string;
+  headIds?: string[];
   memberIds: string[];
   color: string;
   revision?: number;
+}
+export interface CommitteeSummary {
+  id: string;
+  name: string;
+  color: string;
+}
+export interface Collaboration {
+  id: string;
+  resourceType: CollaborationResourceType;
+  resourceId: string;
+  ownerCommitteeId: string;
+  partnerCommitteeId: string;
+  status: CollaborationStatus;
+  requestedBy: string;
+  ownerApprovedBy?: string;
+  partnerApprovedBy?: string;
+  adminApprovedBy?: string;
+  revokedBy?: string;
+  note?: string;
+  revision: number;
+  createdAt: string;
+  updatedAt: string;
 }
 export interface Task {
   id: string;
@@ -57,6 +83,17 @@ export interface Attendance {
   enteredBy: string;
   validation: "accepted" | "review";
 }
+export interface PendingOfflineAttendance {
+  id: string;
+  operationId?: string;
+  eventId: string;
+  committeeId: string;
+  userId: string;
+  qrToken?: string;
+  timeIn: string;
+  enteredBy: string;
+  eventTitle: string;
+}
 export interface Audit {
   id: string;
   actorId: string;
@@ -78,6 +115,9 @@ export interface Dataset {
   tasks: Task[];
   events: Event[];
   attendance: Attendance[];
+  pendingAttendance?: PendingOfflineAttendance[];
+  collaborations?: Collaboration[];
+  committeeDirectory?: CommitteeSummary[];
   audit: Audit[];
   flags: Flag[];
   seen: string[];
@@ -107,7 +147,17 @@ export type Command =
       decision: "Approved" | "Returned";
       reason: string;
     }
-  | { type: "attendance.create"; record: Attendance; token?: string }
+  | {
+      type: "attendance.create";
+      record: Attendance;
+      token?: string;
+      offlineEvent?: {
+        committeeId: string;
+        title: string;
+        start: string;
+        end: string;
+      };
+    }
   | { type: "event.create"; event: Event }
   | {
       type: "event.update";
@@ -118,7 +168,24 @@ export type Command =
       end: string;
     }
   | { type: "event.delete"; id: string; revision: number }
-  | { type: "membership"; committeeId: string; userId: string; add: boolean }
+  | { type: "membership"; committeeId: string; userId: string; add: boolean; role?: CommitteeRole }
+  | {
+      type: "collaboration.request";
+      collaboration: {
+        id: string;
+        resourceType: CollaborationResourceType;
+        resourceId: string;
+        ownerCommitteeId: string;
+        partnerCommitteeId: string;
+        note?: string;
+      };
+    }
+  | {
+      type: "collaboration.respond";
+      id: string;
+      revision: number;
+      decision: "approved" | "rejected" | "revoked";
+    }
   | { type: "committee.create"; committee: Committee }
   | {
       type: "committee.update";
@@ -139,6 +206,10 @@ export interface Operation {
   state: "pending" | "failed" | "review";
   error?: string;
 }
+export interface OfflineSession {
+  userId: string;
+  expiresAt: string;
+}
 export interface AppState {
   version: 1;
   server: Dataset;
@@ -147,6 +218,7 @@ export interface AppState {
   lastSync: Record<string, string>;
   logins: Record<string, string>;
   verifiers?: Record<string, string>;
+  offlineSession?: OfflineSession;
 }
 export function uid(prefix = "record"): string {
   return `${prefix}-${crypto.randomUUID()}`;

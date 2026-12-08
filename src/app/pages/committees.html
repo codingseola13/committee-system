@@ -1,10 +1,6 @@
 <div class="page-heading">
   <div>
     <h1>Committees</h1>
-    <p>
-      {{store.user()?.role==='admin'?'Create committees and appoint an eligible
-      head.':'The teams you work with, and the people who keep them moving.'}}
-    </p>
   </div>
   @if(store.user()?.role==='admin'){<button class="btn" (click)="edit()">
     <ion-icon name="add-outline" />Create committee</button
@@ -14,8 +10,11 @@
   @for(c of store.committees();track c.id){
   <section class="committee-card cc" [style.--accent]="c.color">
     <header class="cc-top">
-      <span class="cc-icon"><ion-icon name="people-outline" /></span>
-      <div class="cc-title"><h2>{{c.name}}</h2><span class="cc-sub">{{c.memberIds.length}} members</span></div>
+      <span class="cc-icon"><ion-icon [name]="iconFor(c.name)" /></span>
+      <div class="cc-title">
+        <h2>{{c.name}}</h2>
+        <span class="cc-sub">{{c.memberIds.length}} members@if(store.user()?.role!=='admin' && store.committeeRole(c.id); as r){ · {{r==='head'?'Committee head':'Member'}}}</span>
+      </div>
       @if(store.user()?.role==='admin'){
         <div class="inline-actions">
           <button class="icon-button" [attr.aria-label]="'Edit '+c.name" (click)="edit(c.id)"><ion-icon name="create-outline" /></button>
@@ -35,7 +34,7 @@
         @if(c.memberIds.length>4){<span class="mini-avatar more">+{{c.memberIds.length-4}}</span>}
       </span>
       <span class="cc-head">Head: <strong>{{store.person(c.headId)}}</strong></span>
-      @if(store.user()?.role==='head'){<button class="text-link icon-button" (click)="selected=c.id">Manage members<ion-icon name="arrow-forward-outline" /></button>}
+      @if(store.user()?.role==='admin' || store.isHeadOf(c.id)){<button type="button" class="text-link icon-button" (click)="selected=c.id">Manage roles<ion-icon name="arrow-forward-outline" /></button>}
     </footer>
   </section>
   }@empty{
@@ -45,7 +44,38 @@
   </div>
   }
 </div>
-@if(store.user()?.role==='member'){
+@if(store.user()?.role==='admin' || store.isAnyHead() || collaborations.length){
+<div class="section-title space-top">
+  <h2>Inter-committee collaborations</h2>
+  <span class="small muted">Scoped to individual tasks and events · server-approved only</span>
+</div>
+<div class="panel">
+  @for(col of collaborations; track col.id){
+  <div class="list-row">
+    <div>
+      <strong>{{collabResourceTitle(col)}}</strong>
+      <small>{{col.resourceType === 'task' ? 'Task' : 'Event'}} · {{store.committee(col.ownerCommitteeId)}} → {{store.committee(col.partnerCommitteeId)}}</small>
+      @if(col.note){<small>{{col.note}}</small>}
+    </div>
+    <div class="inline-actions">
+      <span class="badge" [class.success]="col.status==='approved'" [class.warning]="col.status==='pending'" [class.danger]="col.status==='rejected'||col.status==='revoked'">{{collabStatusLabel(col.status)}}</span>
+      @if(canApproveCollab(col)){
+      <button type="button" class="btn secondary" (click)="respondCollab(col, 'approved')" [disabled]="store.saving()||store.syncing()||!store.reachable()">Approve</button>
+      }
+      @if(col.status==='pending' && canManageCollab(col)){
+      <button type="button" class="btn secondary" (click)="respondCollab(col, 'rejected')" [disabled]="store.saving()||store.syncing()||!store.reachable()">Reject</button>
+      }
+      @if(col.status==='approved' && canManageCollab(col)){
+      <button type="button" class="btn danger" (click)="respondCollab(col, 'revoked')" [disabled]="store.saving()||store.syncing()||!store.reachable()">Revoke</button>
+      }
+    </div>
+  </div>
+  }@empty{
+  <p class="small muted">No active or pending inter-committee collaborations.</p>
+  }
+</div>
+}
+@if(store.user()?.role==='member' && !store.isAnyHead()){
 <div class="info-note">
   <ion-icon name="information-circle-outline" />Your committee head manages
   membership. Contact them if your committee information needs to change.
@@ -59,13 +89,30 @@
         preserved.
       </p>
       <div>
+        @for(h of heads;track h.id){
+        <div class="list-row">
+          <div><strong>{{h.name}}</strong><small>{{h.studentId}} · Committee head</small></div>
+          @if(canAssignHeadRole && h.id !== committee?.headId){
+          <button
+            type="button"
+            class="icon-button danger-text"
+            [attr.aria-label]="'Remove head role for '+h.name"
+            (click)="remove(h.id, 'head')"
+            [disabled]="store.saving()||store.syncing()"
+          >
+            <ion-icon name="remove-circle-outline" />
+          </button>
+          }
+        </div>
+        }
         @for(u of members;track u.id){
         <div class="list-row">
-          <div><strong>{{u.name}}</strong><small>{{u.studentId}}</small></div>
+          <div><strong>{{u.name}}</strong><small>{{u.studentId}} · Member</small></div>
           <button
+            type="button"
             class="icon-button danger-text"
             [attr.aria-label]="'Remove '+u.name"
-            (click)="remove(u.id)"
+            (click)="remove(u.id, 'member')"
             [disabled]="store.saving()||store.syncing()"
           >
             <ion-icon name="remove-circle-outline" />
@@ -74,13 +121,21 @@
         }
       </div>
       <label class="field"
-        ><span>Add an existing member account</span
+        ><span>Add an existing account</span
         ><select [(ngModel)]="addId">
-          <option value="">Choose an eligible member</option>
+          <option value="">Choose an eligible account</option>
           @for(u of eligible;track u.id){
           <option [value]="u.id">{{u.name}} · {{u.studentId}}</option>
           }
         </select></label>
+      @if(canAssignHeadRole){
+      <label class="field"
+        ><span>Committee role</span
+        ><select [(ngModel)]="addRole" aria-label="Committee role">
+          <option value="member">Member</option>
+          <option value="head">Committee head</option>
+        </select></label>
+      }
       <div class="form-actions">
         <button class="btn secondary" (click)="selected=''">Close</button
         ><button

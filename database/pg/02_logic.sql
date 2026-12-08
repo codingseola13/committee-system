@@ -60,8 +60,10 @@ BEGIN
    WHERE e.event_id = p_event_id
    FOR UPDATE OF e;
   IF v_committee IS NULL THEN RAISE EXCEPTION 'Event not found'; END IF;
-  IF v_head <> p_entered_by THEN RAISE EXCEPTION 'Only the committee head can enter manual attendance'; END IF;
-  IF NOT EXISTS (SELECT 1 FROM memberships WHERE committee_id = v_committee AND user_id = p_user_id) THEN
+  IF v_head <> p_entered_by AND NOT EXISTS (
+    SELECT 1 FROM memberships WHERE committee_id = v_committee AND user_id = p_entered_by AND role = 'head'
+  ) THEN RAISE EXCEPTION 'Only the committee head can enter manual attendance'; END IF;
+  IF NOT EXISTS (SELECT 1 FROM memberships WHERE committee_id = v_committee AND user_id = p_user_id AND role = 'member') THEN
     RAISE EXCEPTION 'Member does not belong to this committee';
   END IF;
   INSERT INTO attendance (attendance_id, event_id, user_id, time_in, method, entered_by, validation)
@@ -88,10 +90,10 @@ $$;
 
 CREATE OR REPLACE VIEW v_event_attendance AS
 SELECT e.event_id, e.title, e.committee_id, e.starts_at,
-       (SELECT COUNT(*) FROM memberships m WHERE m.committee_id = e.committee_id) AS expected,
+       (SELECT COUNT(*) FROM memberships m WHERE m.committee_id = e.committee_id AND m.role = 'member') AS expected,
        COUNT(a.attendance_id) AS attended,
        ROUND(100.0 * COUNT(a.attendance_id) /
-             NULLIF((SELECT COUNT(*) FROM memberships m WHERE m.committee_id = e.committee_id), 0), 1) AS rate_pct
+             NULLIF((SELECT COUNT(*) FROM memberships m WHERE m.committee_id = e.committee_id AND m.role = 'member'), 0), 1) AS rate_pct
   FROM events e LEFT JOIN attendance a ON a.event_id = e.event_id
  GROUP BY e.event_id, e.title, e.committee_id, e.starts_at;
 

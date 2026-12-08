@@ -1,12 +1,12 @@
 <div class="page-heading">
   <div>
     <h1>Scan an event QR</h1>
-    <p>Record your attendance using your event's QR.</p>
+    <p>Camera opens automatically to record your attendance.</p>
   </div>
 </div>
 <div class="detail-grid">
-  <section class="panel">
-    <div class="scan-stage">
+  <section class="panel scan-panel">
+    <div class="scan-stage" [class.live]="running()">
       <video
         #video
         playsinline
@@ -15,23 +15,29 @@
         aria-label="QR scanner camera preview"
       ></video>
       <div class="scan-frame">
+        <span class="scan-corner tl"></span>
+        <span class="scan-corner tr"></span>
+        <span class="scan-corner bl"></span>
+        <span class="scan-corner br"></span>
         @if(!running()){<ion-icon name="scan-outline" />}
+      </div>
+      <div class="scan-stage-caption">
+        {{running()?'Align the event QR inside the frame':starting()?'Opening rear camera…':'Camera paused'}}
       </div>
       <canvas #canvas hidden></canvas>
     </div>
     <p style="text-align: center">
-      {{running()?'Point your camera at the event QR.':'Allow camera access,
-      then hold the event QR inside the frame.'}}
+      {{running()?'Hold steady. Time-in saves automatically on scan.':'Allow camera access, then hold the event QR inside the frame.'}}
     </p>
-    @if(running()){<button class="btn secondary block" (click)="stop()">
+    @if(running()){<button class="btn secondary block" type="button" (click)="stop()">
       Stop camera</button
     >}@else{<button
       class="btn block"
+      type="button"
       (click)="start()"
       [disabled]="starting()||store.syncing()||store.saving()"
     >
-      <ion-icon name="camera-outline" />{{starting()?'Opening camera…':'Open QR
-      scanner'}}</button
+      <ion-icon name="camera-outline" />{{starting()?'Opening camera…':'Restart QR scanner'}}</button
     >}@if(error()){
     <div class="info-note warning" role="alert">
       <ion-icon name="alert-circle-outline" />{{error()}}
@@ -39,10 +45,13 @@
     }@if(result()){
     <div class="scan-result" role="status">
       <ion-icon name="checkmark-circle-outline" />
-      <h2>Time-in saved.</h2>
+      <h2>{{provisional() ? 'Time-in saved provisionally.' : 'Time-in saved.'}}</h2>
       <p>{{result()}}</p>
-      <span class="badge" [class.warning]="store.pending().length>0"
-        >{{store.pending().length?'On this device · waiting to sync':'Saved to attendance history'}}</span
+      <span
+        class="badge"
+        [class.warning]="provisional()||store.pending().length>0"
+        [class.success]="!provisional()&&store.pending().length===0"
+        >{{provisional() ? 'Awaiting event sync · provisional' : store.pending().length ? 'On this device · waiting to sync' : 'Saved to attendance history'}}</span
       >
       <p class="small muted">
         {{store.user()?.name}} · {{store.user()?.studentId}}
@@ -54,7 +63,7 @@
     }
     <p class="footnote">
       A browser camera needs localhost or HTTPS. Scan processing happens on your
-      device. A saved time-in will appear in your attendance history.
+      device and works offline. A saved time-in appears in your attendance history.
     </p>
   </section>
   <aside>
@@ -72,22 +81,22 @@
           >
         </div>
         <div class="timeline-row">
-          Look for confirmation<small
-            >Offline time-ins wait for validation after sync.</small
+          Offline confirmation<small
+            >Offline scans are saved provisionally and verified against the committee head's synced event.</small
           >
         </div>
       </div>
     </div>
     <details class="panel space-top">
       <summary style="cursor: pointer; font-size: 13px; font-weight: 600">
-        Test a QR token
+        Test a QR code
       </summary>
       <p>
-        Try a cached token without a second camera or device. This simulates the
-        scan result; it is not a camera scan.
+        Try a cached event token or paste an offline event QR payload without a
+        second camera. This simulates a scan result.
       </p>
       <label class="field"
-        ><span>Event QR code</span
+        ><span>Cached event QR</span
         ><select [(ngModel)]="token" aria-label="Event QR code">
           @for(e of store.events();track e.id){
           <option [value]="e.qrToken">
@@ -96,12 +105,22 @@
           }
           <option value="unknown-token">Unknown QR (test invalid code)</option>
         </select></label
-      ><button
+      >
+      <label class="field"
+        ><span>Or paste event QR payload</span
+        ><input
+          name="manualCode"
+          [(ngModel)]="manualCode"
+          placeholder="committask:v1:..."
+          aria-label="Paste event QR payload"
+      /></label>
+      <button
         class="btn secondary block"
+        type="button"
         (click)="check()"
         [disabled]="store.saving()||store.syncing()"
       >
-        Submit QR token
+        Submit QR code
       </button>
     </details>
   </aside>

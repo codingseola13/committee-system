@@ -38,7 +38,7 @@ async function bulk(table, columns, rows) {
 }
 
 console.log("Clearing tables...");
-const ALL = ["processed_operations", "flags", "db_change_log", "audit_log", "attendance", "events",
+const ALL = ["collaborations", "pending_offline_attendance", "processed_operations", "flags", "db_change_log", "audit_log", "attendance", "events",
   "task_proofs", "tasks", "memberships", "committees", "users"];
 if (PG) {
   await conn.query(`TRUNCATE TABLE ${ALL.join(", ")} RESTART IDENTITY CASCADE`);
@@ -164,7 +164,9 @@ for (const [y, startYear, memberOffset] of [["2024-2025", 2024, 1], ["2025-2026"
 }
 
 await bulk("committees", ["committee_id", "name", "description", "head_id", "color", "school_year", "revision"], committeeRows);
-await bulk("memberships", ["committee_id", "user_id"], membershipRows);
+const headMemberships = committeeRows.map((c) => [c[0], c[3], "head"]);
+const memberMemberships = membershipRows.map((m) => [m[0], m[1], "member"]);
+await bulk("memberships", ["committee_id", "user_id", "role"], [...headMemberships, ...memberMemberships]);
 
 // demo tasks / proofs / events / attendance
 const demoTasks = demo.tasks.map((t) => [t.id, t.title, t.committeeId, t.assignedTo, t.assignedBy, new Date(t.dueDate), t.status, t.review,

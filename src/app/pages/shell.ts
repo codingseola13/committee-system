@@ -1,4 +1,4 @@
-import { Component, inject, computed, signal } from "@angular/core";
+import { Component, inject, computed, effect, signal } from "@angular/core";
 import { RouterOutlet, Router } from "@angular/router";
 import { UI } from "../shared/ui";
 import { Store } from "../core/store";
@@ -12,8 +12,28 @@ export class Shell {
   dark = signal(document.documentElement.dataset["theme"] === "dark");
   sidebarCollapsed = signal(localStorage.getItem("committee-sidebar") === "collapsed");
   notifOpen = signal(false);
+  constructor() {
+    effect(() => {
+      if (this.store.adminOfflineLocked()) this.notifOpen.set(false);
+    });
+  }
   toggleNotif() {
+    if (this.store.adminOfflineLocked()) return;
     this.notifOpen.set(!this.notifOpen());
+  }
+  resumeFromSimulatedOffline() {
+    this.store.setOffline(false);
+    void this.store.sync();
+  }
+  async logoutAdmin() {
+    document.body.classList.add("signing-out");
+    try {
+      if (await this.store.logout()) {
+        await this.router.navigateByUrl("/login", { replaceUrl: true });
+      }
+    } finally {
+      document.body.classList.remove("signing-out");
+    }
   }
   closeNotif() {
     this.notifOpen.set(false);
@@ -23,21 +43,41 @@ export class Shell {
     void this.router.navigate(route);
   }
   notifications = computed(() => {
-    const role = this.store.user()?.role;
+    const isAdmin = this.store.user()?.role === "admin";
+    const isHead = this.store.isAnyHead();
     const tasks = this.store.tasks();
-    const taskItems = (role === "member"
-      ? tasks.filter((t) => t.review === "Returned")
-      : tasks.filter((t) => t.review === "Awaiting review")
-    ).map((t) => ({
-      id: "t-" + t.id,
-      title: t.title,
-      sub: role === "member"
-        ? (t.reason ? `Returned: ${t.reason}` : this.store.committee(t.committeeId))
-        : `${this.store.person(t.assignedTo)} · ${this.store.committee(t.committeeId)}`,
-      tag: role === "member" ? "Returned" : "Awaiting review",
-      tone: role === "member" ? "red" : "amber",
-      route: ["/app/tasks", t.id],
-    }));
+    const taskItems = tasks
+      .filter((t) =>
+        (isAdmin || this.store.isHeadOf(t.committeeId))
+          ? t.review === "Awaiting review"
+          : t.assignedTo === this.store.sessionId() && t.review === "Returned",
+      )
+      .map((t) => {
+        const isReview = isAdmin || this.store.isHeadOf(t.committeeId);
+        return {
+          id: "t-" + t.id,
+          title: t.title,
+          sub: isReview
+            ? `${this.store.person(t.assignedTo)} · ${this.store.committee(t.committeeId)}`
+            : (t.reason ? `Returned: ${t.reason}` : this.store.committee(t.committeeId)),
+          tag: isReview ? "Awaiting review" : "Returned",
+          tone: isReview ? "amber" : "red",
+          route: ["/app/tasks", t.id],
+        };
+      });
+    const collabItems = (isAdmin || isHead)
+      ? this.store
+          .collaborations()
+          .filter((c) => c.status === "pending" && (isAdmin || this.store.isHeadOf(c.partnerCommitteeId)))
+          .map((c) => ({
+            id: "c-" + c.id,
+            title: `Collaboration request (${c.resourceType})`,
+            sub: `${this.store.committee(c.ownerCommitteeId)} → ${this.store.committee(c.partnerCommitteeId)}`,
+            tag: "Pending approval",
+            tone: "amber",
+            route: ["/app/committees"],
+          }))
+      : [];
     const flagItems = this.store.data().flags
       .filter((f) => !f.acknowledged)
       .map((f) => ({
@@ -48,7 +88,7 @@ export class Shell {
         tone: "amber",
         route: ["/app/sync"],
       }));
-    return [...taskItems, ...flagItems].slice(0, 8);
+    return [...taskItems, ...collabItems, ...flagItems].slice(0, 8);
   });
   toggleTheme() {
     const next = !this.dark();
@@ -79,14 +119,23 @@ export class Shell {
   );
   // Bell count: reviews waiting (heads/admin) or returned tasks (members), plus unread flags.
   alerts = computed(() => {
-    const role = this.store.user()?.role;
+    const isAdmin = this.store.user()?.role === "admin";
+    const isHead = this.store.isAnyHead();
     const tasks = this.store.tasks();
-    const work = role === "member"
-      ? tasks.filter((t) => t.review === "Returned").length
-      : tasks.filter((t) => t.review === "Awaiting review").length;
-    return work + this.store.data().flags.filter((f) => !f.acknowledged).length;
+    const work = tasks.filter((t) =>
+      (isAdmin || this.store.isHeadOf(t.committeeId))
+        ? t.review === "Awaiting review"
+        : t.assignedTo === this.store.sessionId() && t.review === "Returned",
+    ).length;
+    const pendingCollabs = (isAdmin || isHead)
+      ? this.store.collaborations().filter(
+          (c) => c.status === "pending" && (isAdmin || this.store.isHeadOf(c.partnerCommitteeId)),
+        ).length
+      : 0;
+    return work + pendingCollabs + this.store.data().flags.filter((f) => !f.acknowledged).length;
   });
   find(text: string) {
+    if (this.store.adminOfflineLocked()) return;
     void this.router.navigate(["/app/tasks"], { queryParams: text.trim() ? { q: text.trim() } : {} });
   }
   roleLabel = computed(() => {
@@ -95,17 +144,41 @@ export class Shell {
     if (role === "head") return "Committee head";
     return "Administrator";
   });
+  taskBadgeCount = computed(() => {
+    if (this.store.adminOfflineLocked()) return 0;
+    const role = this.store.user()?.role;
+    if (role === "admin") {
+      return this.store.data().meta?.taskTotals?.total ?? this.store.tasks().length;
+    }
+    return this.store.tasks().length;
+  });
   nav = computed(() => {
     const role = this.store.user()?.role;
-    if (role === "member") {
+    if (role === "admin") {
       return [
-        { path: "home", label: "Home", icon: "grid-outline" },
-        { path: "tasks", label: "My tasks", icon: "checkbox-outline" },
-        { path: "scan", label: "Scan QR", icon: "scan-outline" },
-        { path: "attendance", label: "Attendance", icon: "calendar-outline" },
+        { path: "home", label: "Dashboard", icon: "grid-outline" },
+        { path: "accounts", label: "Accounts", icon: "people-outline" },
+        { path: "committees", label: "Committees", icon: "albums-outline" },
+        { path: "tasks", label: "All tasks", icon: "checkbox-outline" },
+        { path: "events", label: "Events", icon: "calendar-outline" },
+        { path: "reports", label: "Reports", icon: "document-text-outline" },
+        { path: "analytics", label: "Analytics", icon: "bar-chart-outline" },
+        { path: "sync", label: "Audit log", icon: "shield-checkmark-outline" },
       ];
     }
-    if (role === "head") {
+    const isHead = this.store.isAnyHead();
+    const isMember = this.store.isAnyMember();
+    if (isHead && isMember) {
+      return [
+        { path: "home", label: "Overview", icon: "grid-outline" },
+        { path: "tasks", label: "Tasks", icon: "checkbox-outline" },
+        { path: "events", label: "Events", icon: "calendar-outline" },
+        { path: "scan", label: "Scan QR", icon: "scan-outline" },
+        { path: "attendance", label: "Attendance", icon: "calendar-outline" },
+        { path: "reports", label: "Reports", icon: "bar-chart-outline" },
+      ];
+    }
+    if (isHead) {
       return [
         { path: "home", label: "Overview", icon: "grid-outline" },
         { path: "tasks", label: "Tasks", icon: "checkbox-outline" },
@@ -114,14 +187,10 @@ export class Shell {
       ];
     }
     return [
-      { path: "home", label: "Dashboard", icon: "grid-outline" },
-      { path: "accounts", label: "Accounts", icon: "people-outline" },
-      { path: "committees", label: "Committees", icon: "albums-outline" },
-      { path: "tasks", label: "All tasks", icon: "checkbox-outline" },
-      { path: "events", label: "Events", icon: "calendar-outline" },
-      { path: "reports", label: "Reports", icon: "document-text-outline" },
-      { path: "analytics", label: "Analytics", icon: "bar-chart-outline" },
-      { path: "sync", label: "Audit log", icon: "shield-checkmark-outline" },
+      { path: "home", label: "Home", icon: "grid-outline" },
+      { path: "tasks", label: "My tasks", icon: "checkbox-outline" },
+      { path: "scan", label: "Scan QR", icon: "scan-outline" },
+      { path: "attendance", label: "Attendance", icon: "calendar-outline" },
     ];
   });
   mobileNav = computed(() => {

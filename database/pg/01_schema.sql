@@ -3,7 +3,7 @@
 -- Same tables and rules as the MariaDB version (database/01_schema.sql).
 -- Run: psql "$LOCAL_DB_URL" -f database/pg/01_schema.sql
 
-DROP TABLE IF EXISTS processed_operations, flags, db_change_log, audit_log, attendance,
+DROP TABLE IF EXISTS collaborations, pending_offline_attendance, processed_operations, flags, db_change_log, audit_log, attendance,
   events, task_proofs, tasks, memberships, committees, users CASCADE;
 
 CREATE TABLE users (
@@ -30,6 +30,7 @@ CREATE TABLE committees (
 CREATE TABLE memberships (
   committee_id  varchar(64) NOT NULL REFERENCES committees(committee_id) ON DELETE CASCADE,
   user_id       varchar(64) NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
+  role          varchar(10) NOT NULL DEFAULT 'member' CONSTRAINT ck_memberships_role CHECK (role IN ('member','head')),
   joined_at     timestamptz(3) NOT NULL DEFAULT now(),
   PRIMARY KEY (committee_id, user_id)
 );
@@ -117,17 +118,59 @@ CREATE TABLE processed_operations (
   applied_at    timestamptz(3) NOT NULL DEFAULT now()
 );
 
+CREATE TABLE pending_offline_attendance (
+  attendance_id varchar(64)    PRIMARY KEY,
+  operation_id  varchar(64)    NOT NULL UNIQUE,
+  event_id      varchar(64)    NOT NULL,
+  committee_id  varchar(64)    NOT NULL REFERENCES committees(committee_id) ON DELETE CASCADE,
+  user_id       varchar(64)    NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
+  qr_token      varchar(100)   NOT NULL,
+  time_in       timestamptz(3) NOT NULL,
+  entered_by    varchar(64)    NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
+  event_title   varchar(150),
+  queued_at     timestamptz(3) NOT NULL DEFAULT now(),
+  CONSTRAINT uq_pending_offline_event_user UNIQUE (event_id, user_id)
+);
+
+CREATE TABLE collaborations (
+  collaboration_id     varchar(64) PRIMARY KEY,
+  resource_type        varchar(10) NOT NULL CONSTRAINT ck_collab_type CHECK (resource_type IN ('task','event')),
+  resource_id          varchar(64) NOT NULL,
+  owner_committee_id   varchar(64) NOT NULL REFERENCES committees(committee_id) ON DELETE CASCADE,
+  partner_committee_id varchar(64) NOT NULL REFERENCES committees(committee_id) ON DELETE CASCADE,
+  status               varchar(12) NOT NULL DEFAULT 'pending'
+                       CONSTRAINT ck_collab_status CHECK (status IN ('pending','approved','rejected','revoked')),
+  requested_by         varchar(64) NOT NULL REFERENCES users(user_id),
+  owner_approved_by    varchar(64) REFERENCES users(user_id),
+  partner_approved_by  varchar(64) REFERENCES users(user_id),
+  admin_approved_by    varchar(64) REFERENCES users(user_id),
+  revoked_by           varchar(64) REFERENCES users(user_id),
+  note                 varchar(255),
+  revision             integer NOT NULL DEFAULT 0 CONSTRAINT ck_collab_revision CHECK (revision >= 0),
+  created_at           timestamptz(3) NOT NULL DEFAULT now(),
+  updated_at           timestamptz(3) NOT NULL DEFAULT now(),
+  CONSTRAINT ck_collab_distinct_committees CHECK (owner_committee_id <> partner_committee_id),
+  CONSTRAINT uq_collab_resource_partner UNIQUE (resource_type, resource_id, partner_committee_id)
+);
+
 -- PostgreSQL does not index foreign keys automatically (MariaDB/InnoDB does).
 -- These match the baseline the MariaDB performance test used.
-CREATE INDEX fk_committees_head     ON committees (head_id);
-CREATE INDEX fk_memberships_user    ON memberships (user_id);
-CREATE INDEX fk_tasks_committee     ON tasks (committee_id);
-CREATE INDEX fk_tasks_assigned_to   ON tasks (assigned_to);
-CREATE INDEX fk_tasks_assigned_by   ON tasks (assigned_by);
-CREATE INDEX fk_tasks_approved_by   ON tasks (approved_by);
-CREATE INDEX fk_events_committee    ON events (committee_id);
-CREATE INDEX fk_events_created_by   ON events (created_by);
-CREATE INDEX fk_attendance_user     ON attendance (user_id);
-CREATE INDEX fk_attendance_entered  ON attendance (entered_by);
-CREATE INDEX fk_audit_actor         ON audit_log (actor_id, logged_at);
-CREATE INDEX fk_flags_actor         ON flags (actor_id);
+CREATE INDEX fk_committees_head          ON committees (head_id);
+CREATE INDEX fk_memberships_user         ON memberships (user_id);
+CREATE INDEX idx_memberships_user_role   ON memberships (user_id, role, committee_id);
+CREATE INDEX fk_tasks_committee          ON tasks (committee_id);
+CREATE INDEX fk_tasks_assigned_to        ON tasks (assigned_to);
+CREATE INDEX fk_tasks_assigned_by        ON tasks (assigned_by);
+CREATE INDEX fk_tasks_approved_by        ON tasks (approved_by);
+CREATE INDEX fk_events_committee         ON events (committee_id);
+CREATE INDEX fk_events_created_by        ON events (created_by);
+CREATE INDEX fk_attendance_user          ON attendance (user_id);
+CREATE INDEX fk_attendance_entered       ON attendance (entered_by);
+CREATE INDEX fk_audit_actor              ON audit_log (actor_id, logged_at);
+CREATE INDEX fk_flags_actor              ON flags (actor_id);
+CREATE INDEX fk_pending_offline_event     ON pending_offline_attendance (event_id);
+CREATE INDEX fk_pending_offline_committee ON pending_offline_attendance (committee_id);
+CREATE INDEX fk_pending_offline_user      ON pending_offline_attendance (user_id);
+CREATE INDEX idx_collab_owner             ON collaborations (owner_committee_id, status);
+CREATE INDEX idx_collab_partner           ON collaborations (partner_committee_id, status);
+CREATE INDEX idx_collab_resource          ON collaborations (resource_type, resource_id, status);

@@ -673,14 +673,15 @@ textarea {
   aspect-ratio: 1;
 }
 .scan-stage {
-  background: #173b39;
-  min-height: 260px;
-  border-radius: 16px;
+  background: #0f3b36;
+  min-height: 300px;
+  border-radius: 18px;
   position: relative;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 25px;
+  padding: 28px 24px 44px;
   overflow: hidden;
 }
 .scan-stage video {
@@ -691,19 +692,189 @@ textarea {
   object-fit: cover;
 }
 .scan-frame {
-  width: 190px;
-  height: 190px;
-  border: 2px solid #d3e9b1;
-  border-radius: 20px;
+  width: 210px;
+  height: 210px;
+  border: 2px solid rgba(197, 224, 99, 0.45);
+  border-radius: 22px;
   z-index: 1;
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
+  box-shadow: 0 0 0 9999px rgba(15, 59, 54, 0.46);
+}
+.scan-corner {
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  border-color: #c5e063;
+  border-style: solid;
+  border-width: 0;
+}
+.scan-corner.tl {
+  top: -2px;
+  left: -2px;
+  border-top-width: 4px;
+  border-left-width: 4px;
+  border-top-left-radius: 22px;
+}
+.scan-corner.tr {
+  top: -2px;
+  right: -2px;
+  border-top-width: 4px;
+  border-right-width: 4px;
+  border-top-right-radius: 22px;
+}
+.scan-corner.bl {
+  bottom: -2px;
+  left: -2px;
+  border-bottom-width: 4px;
+  border-left-width: 4px;
+  border-bottom-left-radius: 22px;
+}
+.scan-corner.br {
+  bottom: -2px;
+  right: -2px;
+  border-bottom-width: 4px;
+  border-right-width: 4px;
+  border-bottom-right-radius: 22px;
+}
+.scan-stage-caption {
+  position: absolute;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+  background: rgba(15, 59, 54, 0.85);
+  color: #eef3f0;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 6px 14px;
+  border-radius: 999px;
+  white-space: nowrap;
 }
 .scan-frame ion-icon {
-  color: #c2d5bc;
-  font-size: 76px;
-  opacity: 0.7;
+  color: #c5e063;
+  font-size: 72px;
+  opacity: 0.78;
+}
+.qr-present-modal {
+  --width: 100%;
+  --height: 100%;
+  --max-width: 100%;
+  --max-height: 100%;
+  --border-radius: 0;
+}
+.qr-present-stage {
+  min-height: 100%;
+  background: #153f3d;
+  color: #ffffff;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+.qr-present-bar {
+  width: 100%;
+  max-width: 460px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.qr-present-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #eef3f0;
+}
+.qr-present-brand ion-icon {
+  color: #c5e063;
+  font-size: 20px;
+}
+.qr-present-close {
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+  border-radius: 999px;
+  width: 44px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.qr-present-close ion-icon {
+  font-size: 22px;
+}
+.qr-present-card {
+  width: 100%;
+  max-width: 420px;
+  margin: auto 0;
+  background: #ffffff;
+  color: #153f3d;
+  border-radius: 24px;
+  padding: 28px 24px;
+  text-align: center;
+  box-shadow: 0 24px 48px rgba(8, 28, 25, 0.35);
+}
+.qr-present-pill {
+  display: inline-block;
+  background: #e7f2ec;
+  color: #17665d;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 6px 12px;
+  border-radius: 999px;
+}
+.qr-present-card h2 {
+  font-size: 22px;
+  line-height: 1.25;
+  margin: 14px 0 8px;
+  color: #0f3b36;
+}
+.qr-present-window {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 12px;
+  color: #4b615d;
+  margin: 0 0 18px;
+}
+.qr-present-code {
+  background: #ffffff;
+  border: 2px solid #e3e9e6;
+  border-radius: 18px;
+  padding: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.qr-present-code img {
+  width: 270px;
+  max-width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  display: block;
+}
+.qr-present-badges {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 16px;
+}
+.qr-present-hint {
+  font-size: 12px;
+  line-height: 1.55;
+  color: #566b66;
+  margin: 14px 0 0;
 }
 .scan-result {
   padding: 22px;

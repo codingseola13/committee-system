@@ -1,57 +1,160 @@
 <div class="page-heading">
   <div>
     <h1>Committee events</h1>
-    <p>Your committee events and attendance, in one place.</p>
   </div>
-  @if(store.user()?.role==='head'){<button class="btn" (click)="edit()">
+  @if(store.isAnyHead()){<button class="btn" (click)="edit()">
     <ion-icon name="add-outline" />New event</button
   >}
 </div>
+
 <div class="filters">
   <ion-searchbar
-    placeholder="Search events"
+    placeholder="Search"
+    enterkeyhint="search"
     [value]="search"
     (ionInput)="search=$event.detail.value||''"
-    aria-label="Search events"
-  /><select [(ngModel)]="committee" aria-label="Filter event committee">
+    aria-label="Search committee events"
+  /><select [(ngModel)]="committee" [class.filter-active]="!!committee" aria-label="Filter event committee">
     <option value="">All committees</option>
     @for(c of store.committees();track c.id){
     <option [value]="c.id">{{c.name}}</option>
     }
   </select>
 </div>
-<div class="card-grid">
-  @for(e of filtered;track e.id){<article class="committee-card ev" [style.--accent]="color(e.committeeId)">
-    <div class="ev-meta">
-      <span class="event-committee">{{store.committee(e.committeeId)}}</span>
-      <span class="event-status" [class.live]="store.eventStatus(e)==='Open now'">{{store.eventStatus(e)}}</span>
+
+<div class="events-layout">
+  <section class="events-agenda" aria-label="Events timeline">
+    @if(selectedDate()){
+    <div class="agenda-filter-bar">
+      <span>Showing events on <strong>{{selectedDateLabel}}</strong></span>
+      <button type="button" class="btn secondary" (click)="selectedDate.set('')">
+        Show all dates
+      </button>
     </div>
-    <div class="ev-top">
-      <div class="date-tile"><span class="date-month">{{month(e.start)}}</span><b>{{day(e.start)}}</b><span class="date-weekday">{{weekday(e.start)}}</span></div>
-      <div class="ev-title">
-        <h2><a [routerLink]="['/app/events',e.id]">{{e.title}}</a></h2>
-        <span class="event-time"><ion-icon name="time-outline" />{{e.start | manila:'time'}} - {{e.end | manila:'time'}}</span>
+    }
+
+    @for(group of timelineGroups; track group.key){
+    <div class="agenda-group" [attr.data-group]="group.key">
+      <div class="agenda-group-head">
+        <h2>{{group.label}}</h2>
+        <span class="agenda-count" [attr.data-group]="group.key">{{group.items.length}}</span>
+      </div>
+      <div class="agenda-rail">
+        @for(e of group.items; track e.id){
+        <article class="agenda-item" [style.--accent]="color(e.committeeId)" [attr.data-group]="group.key">
+          <div class="date-tile">
+            <span class="date-month">{{month(e.start)}}</span>
+            <b>{{day(e.start)}}</b>
+            <span class="date-weekday">{{weekday(e.start)}}</span>
+          </div>
+          <div class="agenda-body">
+            <div class="agenda-top">
+              <span class="agenda-committee">{{store.committee(e.committeeId)}}</span>
+              <span class="event-status" [class.live]="store.eventStatus(e)==='Open now'">
+                {{store.eventStatus(e)}}
+              </span>
+              @if(store.pendingEvent(e.id)){
+              <span class="pending-text"><ion-icon name="cloud-upload-outline" />Pending sync</span>
+              }@else if(store.isSharedCollaboration('event', e.id)){
+              <span class="badge success"><ion-icon name="people-outline" />Shared</span>
+              }
+            </div>
+            <h3><a [routerLink]="['/app/events',e.id]">{{e.title}}</a></h3>
+            <span class="event-time">
+              <ion-icon name="time-outline" />{{e.start | manila:'time'}} - {{e.end | manila:'time'}} · Manila
+            </span>
+          </div>
+          <div class="agenda-side">
+            <div class="agenda-progress">
+              <div class="agenda-progress-top">
+                <span>Attendance</span>
+                <strong>{{attended(e)}} / {{expected(e)}}</strong>
+              </div>
+              <span class="split-bar">
+                <span [style.width.%]="expected(e) ? attended(e)*100/expected(e) : 0"></span>
+              </span>
+            </div>
+            <div class="agenda-actions">
+              <a class="text-link" [routerLink]="['/app/events',e.id]">
+                Attendance &amp; QR<ion-icon name="arrow-forward-outline" />
+              </a>
+              @if(canModify(e)){
+              <div class="inline-actions">
+                <button type="button" class="icon-button" [attr.aria-label]="'Edit '+e.title" (click)="edit(e)">
+                  <ion-icon name="create-outline" />
+                </button>
+                <button type="button" class="icon-button danger-text" [attr.aria-label]="'Delete '+e.title" (click)="remove(e)" [disabled]="store.saving()||store.syncing()">
+                  <ion-icon name="trash-outline" />
+                </button>
+              </div>
+              }
+            </div>
+          </div>
+        </article>
+        }
       </div>
     </div>
-    <div class="cc-progress">
-      <div class="cc-progress-top"><span>Attendance</span><strong>{{attended(e)}} / {{expected(e)}}</strong></div>
-      <span class="split-bar"><span [style.width.%]="expected(e) ? attended(e)*100/expected(e) : 0"></span></span>
+    }@empty{
+    <div class="empty">
+      <h2>No events found.</h2>
+      <p>{{selectedDate() ? 'No events are scheduled on this date.' : 'Try another filter or sync for current event information.'}}</p>
+      @if(selectedDate()){
+      <button type="button" class="btn secondary" (click)="selectedDate.set('')">Show all dates</button>
+      }
     </div>
-    <footer>
-      <a class="text-link" [routerLink]="['/app/events',e.id]">Attendance and QR<ion-icon name="arrow-forward-outline" /></a>
-      @if(canModify(e)) {<div class="inline-actions">
-        <button class="icon-button" [attr.aria-label]="'Edit '+e.title" (click)="edit(e)"><ion-icon name="create-outline" /></button>
-        <button class="icon-button danger-text" [attr.aria-label]="'Delete '+e.title" (click)="remove(e)" [disabled]="store.saving()||store.syncing()"><ion-icon name="trash-outline" /></button>
-      </div>}
-    </footer></article
-  >}@empty{
-  <div class="empty">
-    <h2>No events found.</h2>
-    <p>Try another filter or sync for current event information.</p>
-  </div>
-  }
+    }
+  </section>
+
+  <aside class="panel events-cal" aria-label="Events month calendar">
+    <div class="cal-head">
+      <h2>{{monthLabel}}</h2>
+      <div class="cal-nav">
+        <button type="button" class="cal-nav-btn" aria-label="Previous month" (click)="prevMonth()">
+          <ion-icon name="arrow-back-outline" />
+        </button>
+        <button type="button" class="cal-today-btn" (click)="goToday()">Today</button>
+        <button type="button" class="cal-nav-btn" aria-label="Next month" (click)="nextMonth()">
+          <ion-icon name="arrow-forward-outline" />
+        </button>
+      </div>
+    </div>
+    <div class="cal-weekdays" aria-hidden="true">
+      <span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span><span>Su</span>
+    </div>
+    <div class="cal-grid">
+      @for(cell of calendarCells; track cell.key){
+      <button
+        type="button"
+        class="cal-day"
+        [class.outside]="!cell.inMonth"
+        [class.today]="cell.isToday"
+        [class.selected]="cell.isSelected"
+        [class.has-events]="cell.count > 0"
+        [attr.aria-pressed]="cell.isSelected"
+        [attr.aria-label]="cell.key + (cell.count ? ', ' + cell.count + ' events' : '')"
+        (click)="pickDate(cell)"
+      >
+        <span class="cal-num">{{cell.day}}</span>
+        @if(cell.colors.length){
+        <span class="cal-dots" aria-hidden="true">
+          @for(col of cell.colors; track col){
+          <i [style.background]="col"></i>
+          }
+        </span>
+        }
+      </button>
+      }
+    </div>
+    <div class="cal-foot">
+      <span class="small muted">{{monthEventCount}} {{monthEventCount===1?'event':'events'}} this month</span>
+      @if(selectedDate()){
+      <button type="button" class="text-link cal-clear" (click)="selectedDate.set('')">Clear date</button>
+      }
+    </div>
+  </aside>
 </div>
-<ion-modal [isOpen]="open" (didDismiss)="open=false"
+
+<ion-modal [isOpen]="open()" (didDismiss)="open.set(false)"
   ><ng-template
     ><form class="modal-body" (ngSubmit)="save()">
       <h2>{{editing ? "Edit event" : "Create event"}}</h2>
@@ -66,7 +169,7 @@
       ><label class="field"
         ><span>Committee</span
         ><select name="committee" [(ngModel)]="committeeId" [disabled]="!!editing" required>
-          @for(c of store.committees();track c.id){
+          @for(c of store.headedCommittees();track c.id){
           <option [value]="c.id">{{c.name}}</option>
           }
         </select></label
@@ -75,21 +178,22 @@
         ><input
           type="datetime-local"
           name="start"
+          [min]="minStart"
           [(ngModel)]="start"
           required /></label
       ><label class="field"
         ><span>Attendance closes · Manila</span
-        ><input type="datetime-local" name="end" [(ngModel)]="end" required
+        ><input type="datetime-local" name="end" [min]="start || minStart" [(ngModel)]="end" required
       /></label>
       @if(scheduleError){
       <p class="form-error" role="alert">{{scheduleError}}</p>
       }
       <div class="info-note">
         <ion-icon name="information-circle-outline" />One stable QR is generated
-        for the event. Setup requires a connection. Only upcoming events without attendance records can change.
+        on this device so new events work offline and sync once connected. Editing or deleting events still requires a connection, and only upcoming events without attendance records can change.
       </div>
       <div class="form-actions">
-        <button class="btn secondary" type="button" (click)="open=false">
+        <button class="btn secondary" type="button" (click)="open.set(false)">
           Cancel</button
         ><button
           class="btn"

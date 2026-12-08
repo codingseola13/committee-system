@@ -9,44 +9,74 @@
       {{e.start | manila:'date'}} · {{e.start | manila:'time'}} to {{e.end | manila:'date'}} · {{e.end | manila:'time'}} · Manila
     </p>
   </div>
-  <span class="badge" [class.success]="store.eventStatus(e)==='Open now'"
-    >{{store.eventStatus(e)}}</span
-  >
+  <div class="head-actions">
+    @if(store.pendingEvent(e.id)){
+    <span class="badge warning"
+      ><ion-icon name="cloud-upload-outline" />Offline event · pending sync</span
+    >
+    }
+    @if(isSharedView){
+    <span class="badge success"><ion-icon name="people-outline" />Shared collaboration</span>
+    }
+    <span class="badge" [class.success]="store.eventStatus(e)==='Open now'"
+      >{{store.eventStatus(e)}}</span
+    >
+    @if(isOwnerHead){
+    <button
+      class="btn"
+      type="button"
+      data-testid="present-qr-btn"
+      (click)="qrPresentOpen.set(true)"
+    >
+      <ion-icon name="qr-code-outline" />Present QR
+    </button>
+    }
+  </div>
 </div>
 <div class="detail-grid">
   <section>
     <div
-      class="stats"
+      class="stats event-stats"
       style="grid-template-columns: repeat(3, 1fr); margin-top: 0"
     >
-      <div class="stat">
-        <span class="stat-top">Expected</span
-        ><strong>{{expected.length}}</strong><small>Committee members</small>
+      <div class="stat stat-expected">
+        <div class="stat-head">
+          <span class="stat-top">Expected</span>
+          <span class="stat-icon"><ion-icon name="people-outline" /></span>
+        </div>
+        <strong>{{expected.length}}</strong><small>Committee members</small>
       </div>
-      <div class="stat">
-        <span class="stat-top">Confirmed</span
-        ><strong>{{confirmed.length}}</strong><small>Saved records</small>
+      <div class="stat stat-confirmed">
+        <div class="stat-head">
+          <span class="stat-top">Confirmed</span>
+          <span class="stat-icon"><ion-icon name="checkmark-circle-outline" /></span>
+        </div>
+        <strong>{{confirmed.length}}</strong><small>Saved records</small>
       </div>
-      <div class="stat">
-        <span class="stat-top">Attendance</span
-        ><strong>{{rate===null?'N/A':rate+'%'}}</strong
+      <div class="stat stat-rate" [attr.data-tone]="rateTone">
+        <div class="stat-head">
+          <span class="stat-top">Attendance</span>
+          <span class="stat-icon"><ion-icon name="bar-chart-outline" /></span>
+        </div>
+        <strong>{{rate===null?'N/A':rate+'%'}}</strong
         ><small>Confirmed / expected</small>
       </div>
     </div>
     <div class="section-title">
       <h2>Attendance records</h2>
-      @if(store.user()?.role==='head'){<button
+      @if(isOwnerHead){<button
         class="btn secondary"
-        (click)="manual=true"
+        (click)="manual.set(true)"
       >
         <ion-icon name="person-add-outline" />Manual entry</button
       >}
     </div>
     <ion-searchbar
-      placeholder="Find a member"
+      placeholder="Search"
+      enterkeyhint="search"
       [value]="search"
       (ionInput)="search=$event.detail.value||''"
-      aria-label="Find attendee"
+      aria-label="Search event attendees by member name"
     />
     <div class="panel space-top">
       <div class="table-wrap">
@@ -78,7 +108,24 @@
                 >
               </td>
             </tr>
-            }@empty{
+            }
+            @for(p of pendingRows;track p.id){
+            <tr>
+              <td>
+                <strong>{{store.person(p.userId)}}</strong><br /><span
+                  class="muted small"
+                  >Provisional offline QR scan</span
+                >
+              </td>
+              <td data-label="Time-in · Manila">{{p.timeIn | manila}}</td>
+              <td data-label="Method / state">
+                <span class="badge warning">QR</span><br /><small class="muted"
+                  >Awaiting event sync</small
+                >
+              </td>
+            </tr>
+            }
+            @if(!rows.length && !pendingRows.length){
             <tr>
               <td colspan="3">No attendance records match.</td>
             </tr>
@@ -89,24 +136,127 @@
     </div>
   </section>
   <aside class="panel qr-card">
-    <span class="eyebrow">EVENT ATTENDANCE</span>
-    <h2 style="margin-top: 12px">Event QR code</h2>
+    <h2>Event QR code</h2>
     @if(qr()){<img
       [src]="qr()"
       alt="Attendance QR for this event"
+      [attr.data-qr-payload]="qrPayload()"
     />}@else{<ion-spinner name="dots" />}
     <p>
-      Members scan this QR while signed in.<br />Valid only during the
-      attendance window.
+      Scan while signed in. Works offline during the attendance window.
     </p>
     <span class="badge success">ONE QR · ONE TIME-IN PER MEMBER</span>
     <p class="footnote">
       A successful QR scan records a time-in, but it does not verify physical
       presence at the venue.
     </p>
+    @if(canRequestCollab || collaborations.length){
+    <div style="text-align: left; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line)">
+      <h2 style="margin-bottom: 6px">Collaborating committees</h2>
+      <p class="small muted">Approved partner committee members can scan this event QR.</p>
+      @for(c of collaborations; track c.id){
+      <div class="list-row">
+        <div>
+          <strong>{{store.committee(c.partnerCommitteeId)}}</strong>
+          <small>{{c.status | titlecase}}@if(c.note){ · {{c.note}}}</small>
+        </div>
+        <div class="inline-actions">
+          @if(canApproveCollab(c)){
+          <button type="button" class="btn secondary" (click)="respondCollab(c, 'approved')" [disabled]="store.saving()||store.syncing()||!store.reachable()">Approve</button>
+          }
+          @if(c.status==='pending' && canManageCollab(c)){
+          <button type="button" class="btn secondary" (click)="respondCollab(c, 'rejected')" [disabled]="store.saving()||store.syncing()||!store.reachable()">Reject</button>
+          }
+          @if(c.status==='approved' && canManageCollab(c)){
+          <button type="button" class="btn danger" (click)="respondCollab(c, 'revoked')" [disabled]="store.saving()||store.syncing()||!store.reachable()">Revoke</button>
+          }
+        </div>
+      </div>
+      }
+      @if(canRequestCollab && availablePartners.length){
+      <label class="field space-top"
+        ><span>Partner committee</span
+        ><select [(ngModel)]="partnerCommitteeId" aria-label="Partner committee">
+          <option value="">Choose a committee</option>
+          @for(p of availablePartners; track p.id){
+          <option [value]="p.id">{{p.name}}</option>
+          }
+        </select></label
+      >
+      <label class="field"
+        ><span>Note (optional)</span
+        ><input [(ngModel)]="collabNote" maxlength="255" placeholder="Why this event is shared"
+      /></label>
+      <button
+        type="button"
+        class="btn secondary block"
+        (click)="requestCollab()"
+        [disabled]="!partnerCommitteeId||store.saving()||store.syncing()"
+      >
+        <ion-icon name="people-outline" />{{store.user()?.role==='admin'?'Authorize collaboration':'Request collaboration'}}
+      </button>
+      }
+    </div>
+    }
   </aside>
 </div>
-<ion-modal [isOpen]="manual" (didDismiss)="manual=false"
+<ion-modal
+  cssClass="qr-present-modal"
+  [isOpen]="qrPresentOpen()"
+  (didDismiss)="qrPresentOpen.set(false)"
+>
+  <ng-template>
+    <div class="qr-present-stage" role="dialog" aria-label="Full-screen Event QR">
+      <div class="qr-present-bar">
+        <span class="qr-present-brand">
+          <ion-icon name="qr-code-outline" />
+          <span>CommitTask Event QR</span>
+        </span>
+        <button
+          class="qr-present-close"
+          type="button"
+          aria-label="Close QR display"
+          (click)="qrPresentOpen.set(false)"
+        >
+          <ion-icon name="close-outline" />
+        </button>
+      </div>
+      <div class="qr-present-card">
+        <span class="qr-present-pill">{{store.committee(e.committeeId)}}</span>
+        <h2>{{e.title}}</h2>
+        <p class="qr-present-window">
+          <ion-icon name="time-outline" />
+          {{e.start | manila:'date'}} · {{e.start | manila:'time'}} – {{e.end | manila:'time'}} · Manila
+        </p>
+        <div class="qr-present-code">
+          @if(qr()){
+          <img
+            [src]="qr()"
+            alt="Full-screen attendance QR for {{e.title}}"
+            [attr.data-qr-payload]="qrPayload()"
+          />
+          }@else{
+          <ion-spinner name="dots" />
+          }
+        </div>
+        <div class="qr-present-badges">
+          <span class="badge" [class.success]="store.eventStatus(e)==='Open now'"
+            >{{store.eventStatus(e)}}</span
+          >
+          @if(store.pendingEvent(e.id)){
+          <span class="badge warning"
+            ><ion-icon name="cloud-upload-outline" />Offline event · pending sync</span
+          >
+          }
+        </div>
+        <p class="qr-present-hint">
+          Hold member device steady over the code. Offline scans save provisionally and confirm once synced.
+        </p>
+      </div>
+    </div>
+  </ng-template>
+</ion-modal>
+<ion-modal [isOpen]="manual()" (didDismiss)="manual.set(false)"
   ><ng-template
     ><div class="modal-body">
       <h2>Record attendance manually.</h2>
@@ -133,7 +283,7 @@
         overrides are not supported.
       </p>
       <div class="form-actions">
-        <button class="btn secondary" (click)="manual=false">Cancel</button
+        <button class="btn secondary" (click)="manual.set(false)">Cancel</button
         ><button
           class="btn"
           (click)="record()"

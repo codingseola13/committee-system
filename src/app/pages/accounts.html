@@ -1,19 +1,40 @@
 <div class="page-heading">
   <div>
     <h1>Accounts</h1>
-    <p>Manage accounts, access roles, and account status.</p>
   </div>
   <button class="btn" (click)="edit()">
     <ion-icon name="add-outline" />Create account
   </button>
 </div>
+@if(createdBanner(); as created){
+<div class="created-handoff" role="status">
+  <div class="created-handoff-body">
+    <ion-icon name="checkmark-circle-outline" />
+    <div>
+      <strong>Account created for {{created.name}}</strong>
+      <small>
+        ID <code>{{created.studentId}}</code> · {{created.roleLabel}}@if(created.committeeName){ · {{created.committeeName}}} · Starts with default password.
+      </small>
+    </div>
+  </div>
+  <div class="created-handoff-actions">
+    <button type="button" class="btn secondary" (click)="copyCreatedId()">
+      <ion-icon [name]="copied()?'checkmark-outline':'document-text-outline'" />{{copied()?'Copied':'Copy info'}}
+    </button>
+    <button type="button" class="icon-button" aria-label="Dismiss notice" (click)="createdBanner.set(null)">
+      <ion-icon name="close-outline" />
+    </button>
+  </div>
+</div>
+}
 <div class="filters">
   <ion-searchbar
-    placeholder="Search name or institutional ID"
+    placeholder="Search"
+    enterkeyhint="search"
     [value]="search"
     (ionInput)="search=$event.detail.value||''"
-    aria-label="Search accounts"
-  /><select [(ngModel)]="filter" aria-label="Filter account role">
+    aria-label="Search accounts by name or institutional ID"
+  /><select [(ngModel)]="filter" [class.filter-active]="!!filter" aria-label="Filter account role">
     <option value="">All roles</option>
     <option value="member">Members</option>
     <option value="head">Heads</option>
@@ -27,14 +48,39 @@
         <tr>
           <th>Person</th>
           <th>Role</th>
-          <th>Account state</th>
-          <th>Memberships</th>
-          <th>Action</th>
+          <th [attr.aria-sort]="sortAria('active')">
+            <button
+              type="button"
+              class="th-sort"
+              [class.active]="sortBy()==='active'"
+              (click)="toggleSort('active')"
+            >
+              Account state<span class="sort-ind" aria-hidden="true">{{sortGlyph('active')}}</span>
+            </button>
+          </th>
+          <th [attr.aria-sort]="sortAria('memberships')">
+            <button
+              type="button"
+              class="th-sort"
+              [class.active]="sortBy()==='memberships'"
+              (click)="toggleSort('memberships')"
+            >
+              Memberships<span class="sort-ind" aria-hidden="true">{{sortGlyph('memberships')}}</span>
+            </button>
+          </th>
         </tr>
       </thead>
       <tbody>
         @for(u of rows;track u.id){
-        <tr>
+        <tr
+          class="account-row"
+          tabindex="0"
+          role="button"
+          [attr.aria-label]="'Edit ' + u.name"
+          (click)="edit(u)"
+          (keydown.enter)="edit(u)"
+          (keydown.space)="$event.preventDefault(); edit(u)"
+        >
           <td>
             <div class="person-cell">
               <span class="avatar" [attr.data-tone]="tone(u.id)">{{u.name.split(" ").map(n => n[0]).slice(0,2).join("")}}</span>
@@ -52,12 +98,21 @@
               >{{u.active?'Active':'Inactive'}}</span
             >
           </td>
-          <td data-label="Committees">{{u.committeeIds.length}}</td>
-          <td class="act"><button class="btn secondary" (click)="edit(u)">Edit</button></td>
+          <td data-label="Memberships" class="account-memberships-cell">
+            @if(u.committeeIds.length){
+              <div class="membership-cell">
+                <strong>{{u.committeeIds.length}} {{u.committeeIds.length===1?'committee':'committees'}}</strong>
+                <small class="muted">{{committeeNames(u)}}</small>
+              </div>
+            }@else{
+              <span class="muted">None</span>
+            }
+            <span class="row-edit-cue" aria-hidden="true">Edit &rsaquo;</span>
+          </td>
         </tr>
         }@empty{
         <tr>
-          <td colspan="5">No accounts match your search.</td>
+          <td colspan="4">No accounts match your search.</td>
         </tr>
         }
       </tbody>
@@ -69,36 +124,105 @@
   Permanent deletion is limited to unused accounts. Clear committee memberships
   before changing a role.
 </p>
-<ion-modal [isOpen]="open" (didDismiss)="open=false"
+<ion-modal [isOpen]="open()" (didDismiss)="open.set(false)"
   ><ng-template
     ><div class="modal-body">
-      <h2>{{editing?'Edit account':'Create account'}}</h2>
+      <h2>{{editing()?'Edit account':'Create account'}}</h2>
       <p>Choose an institutional ID, role, and account status.</p>
       <label class="field"
         ><span>Full name</span
-        ><input [(ngModel)]="name" maxlength="100" /></label
-      ><label class="field"
-        ><span>Institutional ID</span
-        ><input [(ngModel)]="studentId" maxlength="40" /></label
-      ><label class="field"
+        ><input [(ngModel)]="name" maxlength="100" placeholder="e.g. Alex Rivera" /></label>
+      @if(sameNameUser; as dup){
+      <p class="id-feedback is-tip">
+        <ion-icon name="information-circle-outline" />
+        <span><strong>{{dup.name}}</strong> already has an account ({{dup.studentId}} · {{dup.active?'Active':'Inactive'}}). Double-check this is not a duplicate.</span>
+      </p>
+      }
+      <label class="field"
         ><span>Access role</span
-        ><select [(ngModel)]="role">
+        ><select [ngModel]="role()" (ngModelChange)="onRoleChange($event)">
           <option value="member">Role 1 · Student / Alumni / OJT</option>
           <option value="head">Role 2 · Faculty / Head / OIC</option>
           <option value="admin">Role 3 · Administrator web</option>
         </select></label
-      ><label class="check-label"
+      ><label class="field"
+        ><span>Institutional ID (numbers only)</span
+        ><div class="id-input-group" [class.has-error]="!!idError() || !!takenBy()">
+          <span class="id-prefix" aria-hidden="true">{{idPrefix()}}</span>
+          <input
+            type="text"
+            inputmode="numeric"
+            pattern="[0-9]*"
+            autocomplete="off"
+            maxlength="4"
+            [value]="idDigits()"
+            (keydown)="onIdKeydown($event)"
+            (input)="onIdDigitsInput($event)"
+            [placeholder]="nextSuggestedDigits()"
+            [attr.aria-label]="'Institutional ID number after ' + idPrefix()"
+            [attr.aria-invalid]="(idError() || takenBy()) ? 'true' : null"
+          />
+        </div></label>
+      @if(idError()){
+      <p class="id-feedback is-error" role="alert">
+        <ion-icon name="alert-circle-outline" />
+        <span>{{idError()}}</span>
+      </p>
+      }@else if(takenBy(); as owner){
+      <p class="id-feedback is-error" role="alert">
+        <ion-icon name="alert-circle-outline" />
+        <span><strong>{{studentId()}}</strong> is already assigned to {{owner.name}}. Pick an unused ID below.</span>
+      </p>
+      }@else if(studentId()){
+      <p class="id-feedback is-ok" role="status">
+        <ion-icon name="checkmark-circle-outline" />
+        <span><strong>{{studentId()}}</strong> is available.</span>
+      </p>
+      }
+      @if(!editing() || takenBy() || idError()){
+      <div class="id-suggestions" aria-label="Suggested available institutional IDs">
+        <span class="id-sug-label">Other available IDs:</span>
+        <div class="id-sug-chips">
+          @for(id of suggestedIds(); track id){
+          <button
+            type="button"
+            class="id-chip"
+            (click)="pickId(id)"
+          >
+            {{id}}
+          </button>
+          }
+        </div>
+      </div>
+      }
+      @if(!editing() && role() !== 'admin' && active && store.committees().length){
+      <label class="field"
+        ><span>Starting committee (optional)</span
+        ><select [(ngModel)]="startingCommitteeId">
+          <option value="">Assign later</option>
+          @for(c of store.committees(); track c.id){
+          <option [value]="c.id">{{c.name}}</option>
+          }
+        </select></label
+      >
+      }
+      <label class="check-label"
         ><input type="checkbox" [(ngModel)]="active" />Account is active</label
       >
+      @if(!editing()){
+      <p class="footnote" style="margin-top: 8px !important">
+        New accounts sign in with the default institutional password until changed.
+      </p>
+      }
       <div class="form-actions actions-split">
-        @if(editing && editing !== store.sessionId()) {
+        @if(editing() && editing() !== store.sessionId()) {
           <button class="btn danger" type="button" (click)="remove()" [disabled]="store.saving()||store.syncing()"><ion-icon name="trash-outline" />Delete</button>
         }
-        <button class="btn secondary" type="button" (click)="open=false">Cancel</button
+        <button class="btn secondary" type="button" (click)="open.set(false)">Cancel</button
         ><button
           class="btn"
           (click)="save()"
-          [disabled]="!name.trim()||!studentId.trim()||store.saving()||store.syncing()"
+          [disabled]="!name.trim()||!studentId()||!!idError()||!!takenBy()||store.saving()||store.syncing()"
         >
           Save account
         </button>

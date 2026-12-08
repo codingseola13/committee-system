@@ -13,7 +13,17 @@ import { Store, Analytics } from "../core/store";
         --series-1: #17665d;
         --series-2: #c5e063;
         --single: #17665d;
-        --grid: rgba(83, 117, 111, 0.18);
+        --chart-track: #eef3f0;
+        --chart-grid: rgba(83, 117, 111, 0.18);
+        --chart-grid-line: rgba(83, 117, 111, 0.12);
+      }
+      :host-context([data-theme="dark"]) .viz-root {
+        --series-1: #4fb5a2;
+        --series-2: #c5e063;
+        --single: #4fb5a2;
+        --chart-track: rgba(255, 255, 255, 0.08);
+        --chart-grid: rgba(141, 157, 151, 0.22);
+        --chart-grid-line: rgba(141, 157, 151, 0.14);
       }
       .viz-grid {
         display: grid;
@@ -76,7 +86,7 @@ import { Store, Analytics } from "../core/store";
       .hbar .track {
         height: 12px;
         position: relative;
-        background: #eef3f0;
+        background: var(--chart-track);
         border-radius: 999px;
         overflow: hidden;
       }
@@ -96,9 +106,9 @@ import { Store, Analytics } from "../core/store";
         align-items: flex-end;
         gap: 2px;
         height: 190px;
-        border-bottom: 1px solid var(--grid);
+        border-bottom: 1px solid var(--chart-grid);
         padding-top: 18px;
-        background: repeating-linear-gradient(to top, transparent 0, transparent 46px, rgba(83,117,111,.12) 46px, rgba(83,117,111,.12) 47px);
+        background: repeating-linear-gradient(to top, transparent 0, transparent 46px, var(--chart-grid-line) 46px, var(--chart-grid-line) 47px);
       }
       .col {
         flex: 1;
@@ -196,7 +206,7 @@ import { Store, Analytics } from "../core/store";
       table.data th {
         text-align: left;
         padding: 4px 6px;
-        border-bottom: 1px solid var(--grid);
+        border-bottom: 1px solid var(--chart-grid);
       }
       table.data td.num {
         text-align: right;
@@ -208,10 +218,7 @@ import { Store, Analytics } from "../core/store";
     <div class="page-heading">
       <div>
         <h1>Analytics dashboard</h1>
-        <p>
-          Data warehouse view (committee_dw) of all school years. Counts are in
-          tasks; attendance is in percent of expected members.
-        </p>
+        <p>Data warehouse across all school years.</p>
       </div>
     </div>
 

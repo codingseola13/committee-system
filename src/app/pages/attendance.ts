@@ -1,6 +1,19 @@
 import { Component, inject } from "@angular/core";
 import { UI } from "../shared/ui";
 import { Store } from "../core/store";
+
+interface AttendanceDisplayRow {
+  id: string;
+  eventId: string;
+  eventTitle: string;
+  committeeId: string;
+  userId: string;
+  timeIn: string;
+  method: "QR" | "manual";
+  enteredBy: string;
+  validation: "accepted" | "review" | "awaiting_event_sync";
+}
+
 @Component({
   standalone: true,
   imports: [...UI],
@@ -33,11 +46,12 @@ import { Store } from "../core/store";
     </div>
     <div class="filters">
       <ion-searchbar
-        placeholder="Search event"
+        placeholder="Search"
+        enterkeyhint="search"
         [value]="search"
         (ionInput)="search = $event.detail.value || ''"
-        aria-label="Search attendance"
-      /><select [(ngModel)]="method" aria-label="Attendance method">
+        aria-label="Search attendance by event"
+      /><select [(ngModel)]="method" [class.filter-active]="!!method" aria-label="Attendance method">
         <option value="">All methods</option>
         <option value="QR">QR scans</option>
         <option value="manual">Manual entries</option>
@@ -61,8 +75,8 @@ import { Store } from "../core/store";
             @for (a of rows; track a.id) {
               <tr>
                 <td>
-                  <strong>{{ title(a.eventId) }}</strong
-                  ><br /><small class="muted">{{ committee(a.eventId) }}</small>
+                  <strong>{{ a.eventTitle }}</strong
+                  ><br /><small class="muted">{{ store.committee(a.committeeId) }}</small>
                 </td>
                 @if (store.user()?.role !== "member") {
                   <td data-label="Member">{{ store.person(a.userId) }}</td>
@@ -82,19 +96,15 @@ import { Store } from "../core/store";
                   <span
                     class="badge"
                     [class.success]="
-                      !store.pendingAttendance(a.id) &&
-                      a.validation === 'accepted'
+                      a.validation === 'accepted' &&
+                      !store.pendingAttendance(a.id)
                     "
                     [class.warning]="
-                      store.pendingAttendance(a.id) || a.validation === 'review'
+                      a.validation === 'awaiting_event_sync' ||
+                      store.pendingAttendance(a.id) ||
+                      a.validation === 'review'
                     "
-                    >{{
-                      store.pendingAttendance(a.id)
-                        ? "Pending sync"
-                        : a.validation === "review"
-                          ? "Needs review"
-                          : "Confirmed"
-                    }}</span
+                    >{{ state(a) }}</span
                   >
                 </td>
               </tr>
@@ -115,8 +125,8 @@ import { Store } from "../core/store";
     </div>
     <div class="info-note">
       <ion-icon name="information-circle-outline" />Manual entries identify the
-      head who recorded them. Pending time-ins are not confirmed until the
-      record is synchronized.
+      head who recorded them. Pending time-ins and scans awaiting event sync are
+      not confirmed until the event and scan are both synchronized.
     </div>`,
 })
 export class AttendancePage {
@@ -126,12 +136,11 @@ export class AttendancePage {
   title(id: string) {
     return this.store.data().events.find((e) => e.id === id)?.title || "Event";
   }
-  committee(id: string) {
-    return this.store.committee(
-      this.store.data().events.find((e) => e.id === id)?.committeeId || "",
-    );
+  committeeIdOf(id: string) {
+    return this.store.data().events.find((e) => e.id === id)?.committeeId || "";
   }
-  state(a: { id: string; validation: string }) {
+  state(a: Pick<AttendanceDisplayRow, "id" | "validation">) {
+    if (a.validation === "awaiting_event_sync") return "Awaiting event sync";
     return this.store.pendingAttendance(a.id)
       ? "Pending sync"
       : a.validation === "review"
@@ -144,8 +153,8 @@ export class AttendancePage {
       new Date(iso).toLocaleString("en-PH", { timeZone: "Asia/Manila" });
     const rows = this.rows.map((a, i) => ({
       "No.": i + 1,
-      Event: this.title(a.eventId),
-      Committee: this.committee(a.eventId),
+      Event: a.eventTitle,
+      Committee: this.store.committee(a.committeeId),
       ...(member ? {} : { Member: this.store.person(a.userId) }),
       "Time-in (Manila)": when(a.timeIn),
       Method: a.method,
@@ -157,7 +166,7 @@ export class AttendancePage {
       member ? `Member: ${who?.name} (${who?.studentId})` : `Prepared by: ${who?.name} (${who?.studentId})`,
       `Records: ${rows.length}${this.method ? ` | Method filter: ${this.method}` : ""}${this.search ? ` | Search: ${this.search}` : ""}`,
       `Generated: ${new Date().toLocaleString("en-PH", { timeZone: "Asia/Manila" })} (Asia/Manila)`,
-      `Pending sync records are not confirmed until the app syncs.`,
+      `Pending sync and awaiting event sync records are provisional until synchronized.`,
     ];
     try {
       const util = await import("../core/export");
@@ -174,15 +183,36 @@ export class AttendancePage {
       this.store.toast("Export failed. Try again or pick the other format.");
     }
   }
-  get rows() {
-    return this.store
-      .attendance()
+  get rows(): AttendanceDisplayRow[] {
+    const confirmed: AttendanceDisplayRow[] = this.store.attendance().map((a) => ({
+      id: a.id,
+      eventId: a.eventId,
+      eventTitle: this.title(a.eventId),
+      committeeId: this.committeeIdOf(a.eventId),
+      userId: a.userId,
+      timeIn: a.timeIn,
+      method: a.method,
+      enteredBy: a.enteredBy,
+      validation: a.validation,
+    }));
+    const deferred: AttendanceDisplayRow[] = this.store
+      .pendingOfflineAttendance()
+      .map((p) => ({
+        id: p.id,
+        eventId: p.eventId,
+        eventTitle: p.eventTitle || this.title(p.eventId),
+        committeeId: p.committeeId,
+        userId: p.userId,
+        timeIn: p.timeIn,
+        method: "QR",
+        enteredBy: p.enteredBy,
+        validation: "awaiting_event_sync",
+      }));
+    return [...confirmed, ...deferred]
       .filter(
         (a) =>
           (!this.method || a.method === this.method) &&
-          this.title(a.eventId)
-            .toLowerCase()
-            .includes(this.search.toLowerCase()),
+          a.eventTitle.toLowerCase().includes(this.search.toLowerCase()),
       )
       .sort((a, b) => Date.parse(b.timeIn) - Date.parse(a.timeIn));
   }

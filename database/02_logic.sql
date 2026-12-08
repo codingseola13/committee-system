@@ -82,10 +82,12 @@ BEGIN
   IF v_committee IS NULL THEN
     SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Event not found';
   END IF;
-  IF v_head <> p_entered_by THEN
+  IF v_head <> p_entered_by AND NOT EXISTS (
+    SELECT 1 FROM memberships WHERE committee_id = v_committee AND user_id = p_entered_by AND role = 'head'
+  ) THEN
     SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Only the committee head can enter manual attendance';
   END IF;
-  IF NOT EXISTS (SELECT 1 FROM memberships WHERE committee_id = v_committee AND user_id = p_user_id) THEN
+  IF NOT EXISTS (SELECT 1 FROM memberships WHERE committee_id = v_committee AND user_id = p_user_id AND role = 'member') THEN
     SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Member does not belong to this committee';
   END IF;
 
@@ -119,10 +121,10 @@ DELIMITER ;
 -- Attendance rate per event: people who timed in / members of that committee.
 CREATE OR REPLACE VIEW v_event_attendance AS
 SELECT e.event_id, e.title, e.committee_id, e.starts_at,
-       (SELECT COUNT(*) FROM memberships m WHERE m.committee_id = e.committee_id) AS expected,
+       (SELECT COUNT(*) FROM memberships m WHERE m.committee_id = e.committee_id AND m.role = 'member') AS expected,
        COUNT(a.attendance_id) AS attended,
        ROUND(100 * COUNT(a.attendance_id) /
-             NULLIF((SELECT COUNT(*) FROM memberships m WHERE m.committee_id = e.committee_id), 0), 1) AS rate_pct
+             NULLIF((SELECT COUNT(*) FROM memberships m WHERE m.committee_id = e.committee_id AND m.role = 'member'), 0), 1) AS rate_pct
   FROM events e
   LEFT JOIN attendance a ON a.event_id = e.event_id
  GROUP BY e.event_id, e.title, e.committee_id, e.starts_at;

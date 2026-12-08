@@ -32,9 +32,9 @@ try {
   const [users] = await src.query("SELECT user_id, student_id, full_name, role, is_active FROM users");
   const [committees] = await src.query(
     `SELECT c.committee_id, c.name, c.school_year, h.full_name AS head_name,
-            (SELECT COUNT(*) FROM memberships m WHERE m.committee_id = c.committee_id) AS member_count
+            (SELECT COUNT(*) FROM memberships m WHERE m.committee_id = c.committee_id AND m.role = 'member') AS member_count
        FROM committees c JOIN users h ON h.user_id = c.head_id`);
-  const [memberships] = await src.query("SELECT committee_id, user_id FROM memberships");
+  const [memberships] = await src.query("SELECT committee_id, user_id FROM memberships WHERE role = 'member'");
   const [tasks] = await src.query(
     "SELECT task_id, committee_id, assigned_to, due_date, status, review FROM tasks");
   const [events] = await src.query("SELECT event_id, title, committee_id, starts_at, ends_at FROM events");

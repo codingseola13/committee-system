@@ -9,8 +9,8 @@ import { Store } from "../core/store";
 })
 export class Home {
   store = inject(Store);
-  member = computed(() => this.store.user()?.role === "member");
   admin = computed(() => this.store.user()?.role === "admin");
+  member = computed(() => this.store.isAnyMember() && !this.store.isAnyHead() && !this.admin());
   // Admin lists are capped, so counts come from the server's SQL totals when available.
   totals = computed(() => (this.admin() ? this.store.data().meta?.taskTotals : undefined));
   count = (pick: (t: { status: string; review: string }) => boolean) => this.store.tasks().filter(pick).length;

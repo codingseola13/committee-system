@@ -1,13 +1,20 @@
 # Development notes
 
-We kept the member, committee head and administrator screens in one Angular project so the class demonstration runs locally with one command. The accepted demo data and each user's cached data are separate inside Ionic Storage. This is a simulation, not a network service.
+CommitTask keeps the member, committee head, and administrator interfaces in one standalone Angular 21 + Ionic 9 workspace backed by an Express API (`backend/server.mjs`) and a dual-engine database adapter (`backend/db.mjs`) supporting PostgreSQL 16 / Supabase (`public` + `dw` schemas with Row Level Security) and MariaDB (`committee_db` + `committee_dw`).
 
-A task keeps progress (Pending, Ongoing, Done) separate from review (Not submitted, Awaiting review, Returned, Approved). A return requires feedback. We retain submission and attendance history rather than allowing deletion of records that someone has already used.
+## Core Domain Rules
 
-Changes to tasks and attendance can wait in a local queue. Account, committee, membership and event setup need the simulated server to be reachable. The queue replays in order; a repeated operation ID has no second effect. Revisions identify stale task, event and committee edits. Rejected actions stay visible in Sync center.
+- Task progress (`Pending`, `Ongoing`, `Done`) is tracked separately from review state (`Not submitted`, `Awaiting review`, `Returned`, `Approved`). Returning a task requires feedback. Records with submission or attendance history cannot be permanently deleted.
+- All timestamps are stored in UTC and converted to/from `Asia/Manila` (`+08:00`) at UI and ETL boundaries (`src/app/core/datetime.ts`). New task and event deadlines require future dates (while eligible edits to an overdue task may preserve its unchanged original deadline, and historical report date filters remain unrestricted).
+- Attendance windows include both start and end timestamps. One confirmed time-in per member and event is enforced (`uq_attendance_event_user`). A static QR scan records a time-in but does not prove physical presence at the venue.
 
-Manila-time inputs convert to UTC before storage. Event attendance includes both endpoints of the configured window. The QR is stable across edits to an upcoming event, but a static code does not prove that someone is physically present. Only one time-in per person and event is allowed.
+## Security, Isolation, and Offline Sync
 
-The login screen uses demo accounts and `demo123`. A local session age check models expiration; it is not a JWT or authentication backend. We would need server-side authorization, safe credential handling, audit retention rules, attendance corrections, and a historical roster policy before using actual records.
+- Authentication uses salted `scrypt` password hashes and HMAC-signed session tokens (`backend/auth.mjs`) kept strictly in `sessionStorage`, with failed-login rate limiting (`backend/rate-limit.mjs`). PostgreSQL enforces Row Level Security (`database/pg/03_roles.sql`) scoped per transaction via `asUser(pool, userId, ...)` and four least-privilege roles (`role_app`, `role_etl`, `role_report`, `role_backup`).
+- Enrolled non-admin accounts (members and committee heads) keep committee-scoped offline caches in IndexedDB plus an expiring local offline session and Angular Service Worker (`ngsw-config.json`) asset prefetching (zero `/api/*` responses cached). Administrators remain online-only.
+- Offline task transitions, event creation, and QR scanning queue locally and replay in order with idempotent `processed_operations`, optimistic revision checks, conflict review flags, and serialized per-event server-side reconciliation for out-of-order offline attendance (`pending_offline_attendance`).
 
-The browser implementation can compress photos, decode QR video frames and download CSV/PDF files. Android camera permissions, scanning, export sharing, native builds and device layouts still need physical testing. We also need a working dependency installation and full Angular/browser checks before treating this revision as release-tested.
+## Proof Media and Remaining Verification
+
+- Proof photos are validated for JPEG/PNG/WebP MIME types and a 1 MB compressed limit (`src/app/core/proof.ts`) to align with `domain.ts` and Supabase Storage (`backend/storage.mjs`).
+- Physical Android APK camera/permission testing, MariaDB runtime verification, and hosted Render + Supabase end-to-end checks remain scheduled for Phase 10 once pending feature approvals (`DEC-03`–`DEC-06`) and device/deployment availability are settled.

@@ -63,32 +63,77 @@ class PgConn {
   end() { return this.client.end(); }
 }
 
+const PG_SCHEMA_RE = /^[a-z_][a-z0-9_]*$/i;
+
+export function validatePgSchema(schema = "public") {
+  const value = String(schema || "public").trim();
+  const schemas = value.split(",").map((name) => name.trim());
+  if (!schemas.every((name) => PG_SCHEMA_RE.test(name))) {
+    throw new Error(`Invalid PostgreSQL schema name: ${value}`);
+  }
+  return schemas.join(", ");
+}
+
+export async function ensurePgSession(client, schema, initialized) {
+  if (initialized.has(client)) return;
+  const safeSchema = validatePgSchema(schema);
+  await client.query(`SET search_path = ${safeSchema}`);
+  await client.query("SET TIME ZONE 'UTC'");
+  initialized.add(client);
+}
+
+export function createPgPoolAdapter(pool, schema = "public") {
+  const safeSchema = validatePgSchema(schema);
+  const initialized = new WeakSet();
+  if (typeof pool.on === "function") {
+    pool.on("error", (err) => {
+      console.error("PostgreSQL pool idle client error:", err?.message || err);
+    });
+  }
+  async function acquire() {
+    const c = await pool.connect();
+    try {
+      await ensurePgSession(c, safeSchema, initialized);
+      return c;
+    } catch (err) {
+      c.release(err);
+      throw err;
+    }
+  }
+  return {
+    async query(sql, params) {
+      const c = await acquire();
+      try {
+        return await new PgConn(c).query(sql, params);
+      } finally {
+        c.release();
+      }
+    },
+    async getConnection() {
+      const c = await acquire();
+      return new PgConn(c, () => c.release());
+    },
+    end: () => pool.end(),
+    pool,
+  };
+}
+
 // cfg: { url, schema (search_path), user? } for postgres; mysql2 options for mariadb.
 export async function createConnection(cfg) {
   if (engine() === "mariadb") return mysql.createConnection(cfg.mysql);
+  const safeSchema = validatePgSchema(cfg.schema || "public");
   const client = new pg.Client({ connectionString: cfg.url, ssl: sslFor(cfg.url) });
   await client.connect();
-  await client.query(`SET search_path = ${cfg.schema || "public"}`);
+  await client.query(`SET search_path = ${safeSchema}`);
   await client.query("SET TIME ZONE 'UTC'");
   return new PgConn(client);
 }
 
 export function createPool(cfg) {
   if (engine() === "mariadb") return mysql.createPool(cfg.mysql);
+  const safeSchema = validatePgSchema(cfg.schema || "public");
   const pool = new pg.Pool({ connectionString: cfg.url, ssl: sslFor(cfg.url), max: cfg.max || 10 });
-  pool.on("connect", (c) => { c.query(`SET search_path = ${cfg.schema || "public"}`); c.query("SET TIME ZONE 'UTC'"); });
-  return {
-    async query(sql, params) {
-      const c = await pool.connect();
-      try { return await new PgConn(c).query(sql, params); } finally { c.release(); }
-    },
-    async getConnection() {
-      const c = await pool.connect();
-      return new PgConn(c, () => c.release());
-    },
-    end: () => pool.end(),
-    pool,
-  };
+  return createPgPoolAdapter(pool, safeSchema);
 }
 
 // Supabase requires TLS; a local server does not.

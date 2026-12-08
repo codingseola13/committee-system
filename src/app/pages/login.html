@@ -4,41 +4,54 @@
     <aside class="login-story">
       <a class="brand" href="/login"
         ><img src="assets/mark.svg" alt="" /><span
-          >committee<small>One team. Clear progress.</small></span
+          >CommitTask<small>Tasks &amp; attendance</small></span
         ></a
       >
       <div class="story-copy">
-        <h1>Every committee task,<br /><em>one clear list.</em></h1>
+        <h1>Track committee tasks<br /><em>and event attendance.</em></h1>
         <p>
-          Heads assign the work. Members send a photo when it is done.
-          Attendance takes one QR scan, and it keeps working when the Wi-Fi drops.
+          Assign work, check photo proof, and scan event QR codes even without an internet connection.
         </p>
       </div>
-      <div class="story-stack" aria-hidden="true">
-        <div class="float-card fc-task">
-          <span class="fc-committee">Events &amp; Logistics</span>
-          <strong>Prepare the venue checklist</strong>
-          <span class="fc-row"><span class="mini-avatar">AR</span>Alex Rivera<span class="pill pill-amber">Awaiting review</span></span>
-        </div>
-        <div class="float-card fc-progress">
-          <span class="fc-label">Tasks approved</span>
-          <strong>12<small> / 16</small></strong>
-          <span class="split-bar"><span style="width: 75%"></span></span>
-        </div>
-        <div class="float-card fc-scan">
-          <span class="fc-label"><ion-icon name="qr-code-outline" />Attendance</span>
-          <code>event&nbsp;&nbsp;&nbsp;coord-session<br />time-in 09:12 AM<br />method&nbsp;&nbsp;QR&nbsp;&nbsp;✓ accepted</code>
-        </div>
+      <ol class="story-pillars" aria-label="How CommitTask works">
+        <li class="story-pillar">
+          <span class="pillar-index">01</span>
+          <div class="pillar-body">
+            <strong>Assign tasks</strong>
+            <span>Set committee owners and due dates.</span>
+          </div>
+          <span class="pillar-tag tag-teal"><ion-icon name="checkbox-outline" />Live sync</span>
+        </li>
+        <li class="story-pillar">
+          <span class="pillar-index">02</span>
+          <div class="pillar-body">
+            <strong>Review proof</strong>
+            <span>Members upload photos for head approval.</span>
+          </div>
+          <span class="pillar-tag tag-amber"><ion-icon name="camera-outline" />Head review</span>
+        </li>
+        <li class="story-pillar">
+          <span class="pillar-index">03</span>
+          <div class="pillar-body">
+            <strong>QR attendance</strong>
+            <span>Scan at events and sync when back online.</span>
+          </div>
+          <span class="pillar-tag tag-lime"><ion-icon name="qr-code-outline" />Works offline</span>
+        </li>
+      </ol>
+      <div class="story-foot" aria-hidden="true">
+        <span><ion-icon name="shield-checkmark-outline" />Role-scoped access</span>
+        <span><ion-icon name="cloud-done-outline" />Offline queue</span>
       </div>
     </aside>
     <section class="login-form-side">
       <div class="login-form">
         <div class="brand mobile-brand">
-          <img src="assets/mark.svg" alt="" /><span>committee</span>
+          <img src="assets/mark.svg" alt="" /><span>CommitTask</span>
         </div>
         <h2>Welcome back</h2>
         <p class="subtitle">
-          Sign in with your institutional ID to see your committee's tasks.
+          Sign in with your institutional ID.
         </p>
         <form (ngSubmit)="submit()">
           <label class="field"
@@ -48,6 +61,7 @@
               [(ngModel)]="id"
               required
               autocomplete="username"
+              enterkeyhint="next"
               placeholder="e.g. 2026-001" /></label
           ><label class="field"
             ><span>Password</span>
@@ -57,6 +71,7 @@
                 [(ngModel)]="password"
                 required
                 autocomplete="current-password"
+                enterkeyhint="go"
                 [type]="visible ? 'text':'password'"
                 placeholder="Enter your password"
               /><button

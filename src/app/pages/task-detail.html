@@ -23,7 +23,9 @@
           [class.success]="t.review==='Approved'"
           [class.warning]="t.review==='Returned'||t.review==='Awaiting review'"
           >{{t.review}}</span
-        >@if(store.pendingTask(t.id)){<span class="pending-text"
+        >@if(isSharedView){<span class="badge success"
+          ><ion-icon name="people-outline" />Shared collaboration</span
+        >}@if(store.pendingTask(t.id)){<span class="pending-text"
           ><ion-icon name="cloud-upload-outline" />Saved on this device</span
         >}
       </div>
@@ -127,25 +129,46 @@
     <section class="panel">
       <h2>Where things stand</h2>
       <div class="timeline">
-        <div class="timeline-row">
-          Assigned<small>A clear task and due date</small>
+        <div class="timeline-row" data-step="done">
+          <div class="tl-head">
+            <strong>Assigned</strong>
+            <span class="tl-tag" data-step="done">Done</span>
+          </div>
+          <small>Task created with a due date and owner.</small>
         </div>
-        <div class="timeline-row">
-          {{t.status==='Pending'?'Ready to start':'Work in progress'}}<small
-            >{{t.status==='Pending'?'Your next step is to start.':'Keep your
-            head updated.'}}</small
-          >
+        <div
+          class="timeline-row"
+          [attr.data-step]="t.status==='Pending'?'current':t.review==='Not submitted'?'current':'done'"
+        >
+          <div class="tl-head">
+            <strong>{{t.status==='Pending'?'Ready to start':'Work in progress'}}</strong>
+            <span
+              class="tl-tag"
+              [attr.data-step]="t.status==='Pending'?'current':t.review==='Not submitted'?'current':'done'"
+              >{{t.status==='Pending'?'Next step':t.review==='Not submitted'?'In progress':'Done'}}</span
+            >
+          </div>
+          <small>{{t.status==='Pending'?'Start this task when you begin working.':'Update status and attach proof when finished.'}}</small>
         </div>
-        <div class="timeline-row">
-          {{t.review==='Not submitted'?'Proof not submitted':t.review}}<small
-            >{{t.review==='Approved'?'Reviewed by
-            '+store.person(t.approvedBy||t.assignedBy):'Photo proof and
-            review'}}</small
-          >
+        <div
+          class="timeline-row"
+          [attr.data-step]="t.review==='Approved'?'approved':t.review==='Returned'?'returned':t.review==='Awaiting review'?'review':'upcoming'"
+        >
+          <div class="tl-head">
+            <strong>{{t.review==='Not submitted'?'Proof & review':t.review}}</strong>
+            @if(t.review!=='Not submitted'){
+            <span
+              class="tl-tag"
+              [attr.data-step]="t.review==='Approved'?'approved':t.review==='Returned'?'returned':'review'"
+              >{{t.review==='Approved'?'Completed':t.review==='Returned'?'Needs revision':'Pending head'}}</span
+            >
+            }
+          </div>
+          <small>{{t.review==='Approved'?'Approved by '+store.person(t.approvedBy||t.assignedBy):t.review==='Returned'?'Check head feedback and upload updated proof.':t.review==='Awaiting review'?'Proof submitted. Waiting for committee head review.':'Submit a photo proof once work is complete.'}}</small>
         </div>
       </div>
     </section>
-    @if(store.user()?.role==='head'&&t.review==='Awaiting review'){
+    @if(isOwnerHead&&t.review==='Awaiting review'){
     <section class="panel space-top">
       <h2>Review this submission</h2>
       <p>Approve completed work or return it with a clear next step.</p>
@@ -162,6 +185,56 @@
       >
         Return with feedback
       </button>
+    </section>
+    }
+    @if(canRequestCollab || collaborations.length){
+    <section class="panel space-top">
+      <h2>Inter-committee collaboration</h2>
+      <p class="small muted">
+        Sharing grants scoped access to this task only after server approval.
+      </p>
+      @for(c of collaborations; track c.id){
+      <div class="list-row">
+        <div>
+          <strong>{{store.committee(c.partnerCommitteeId)}}</strong>
+          <small>{{c.status | titlecase}}@if(c.note){ · {{c.note}}}</small>
+        </div>
+        <div class="inline-actions">
+          @if(canApproveCollab(c)){
+          <button type="button" class="btn secondary" (click)="respondCollab(c, 'approved')" [disabled]="store.saving()||store.syncing()||!store.reachable()">Approve</button>
+          }
+          @if(c.status==='pending' && canManageCollab(c)){
+          <button type="button" class="btn secondary" (click)="respondCollab(c, 'rejected')" [disabled]="store.saving()||store.syncing()||!store.reachable()">Reject</button>
+          }
+          @if(c.status==='approved' && canManageCollab(c)){
+          <button type="button" class="btn danger" (click)="respondCollab(c, 'revoked')" [disabled]="store.saving()||store.syncing()||!store.reachable()">Revoke</button>
+          }
+        </div>
+      </div>
+      }
+      @if(canRequestCollab && availablePartners.length){
+      <label class="field space-top"
+        ><span>Partner committee</span
+        ><select [(ngModel)]="partnerCommitteeId" aria-label="Partner committee">
+          <option value="">Choose a committee</option>
+          @for(p of availablePartners; track p.id){
+          <option [value]="p.id">{{p.name}}</option>
+          }
+        </select></label
+      >
+      <label class="field"
+        ><span>Note (optional)</span
+        ><input [(ngModel)]="collabNote" maxlength="255" placeholder="Why this task is shared"
+      /></label>
+      <button
+        type="button"
+        class="btn secondary block"
+        (click)="requestCollab()"
+        [disabled]="!partnerCommitteeId||store.saving()||store.syncing()"
+      >
+        <ion-icon name="people-outline" />{{store.user()?.role==='admin'?'Authorize collaboration':'Request collaboration'}}
+      </button>
+      }
     </section>
     }
     <div class="info-note">

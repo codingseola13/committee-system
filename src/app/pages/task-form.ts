@@ -1,9 +1,16 @@
 import { Component, inject } from "@angular/core";
+import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { Router, ActivatedRoute } from "@angular/router";
 import { UI } from "../shared/ui";
 import { Store } from "../core/store";
 import { uid } from "../core/models";
-import { fromManilaInput, toManilaInput } from "../core/datetime";
+import type { Task } from "../core/models";
+import {
+  minTaskDueInput,
+  resolveTaskDueInput,
+  toManilaInput,
+  validateTaskDueInput,
+} from "../core/datetime";
 @Component({
   standalone: true,
   imports: [...UI],
@@ -27,7 +34,7 @@ import { fromManilaInput, toManilaInput } from "../core/datetime";
           required
         >
           <option value="" disabled>Select a committee</option>
-          @for (c of store.committees(); track c.id) {
+          @for (c of store.headedCommittees(); track c.id) {
             <option [value]="c.id">{{ c.name }}</option>
           }
         </select></label
@@ -51,11 +58,14 @@ import { fromManilaInput, toManilaInput } from "../core/datetime";
           </select></label
         ><label class="field"
           ><span>Due date and time · Manila</span
-          ><input name="due" type="datetime-local" [(ngModel)]="due" required
+          ><input name="due" type="datetime-local" [attr.min]="minDue" [(ngModel)]="due" required
         /></label>
       </div>
+      @if (dueError) {
+        <p class="form-error" role="alert">{{ dueError }}</p>
+      }
       @if (editing) {
-        <div class="info-note">Only tasks without submitted proof may be edited. Reassignment is available before work starts.</div>
+        <div class="info-note">Only tasks without submitted proof may be edited. Reassignment is available before work starts. An existing overdue deadline may be kept unchanged; any new due date must be in the future.</div>
       }
       @if (!store.reachable()) {
         <div class="info-note warning">
@@ -72,7 +82,9 @@ import { fromManilaInput, toManilaInput } from "../core/datetime";
             store.syncing() ||
             !title.trim() ||
             !assignee ||
-            !due || (editing && !task)
+            !due ||
+            !!dueError ||
+            (editing && !task)
           "
         >
           {{ editing ? "Save changes" : "Assign task" }}<ion-icon name="arrow-forward-outline" />
@@ -84,18 +96,30 @@ export class TaskForm {
   store = inject(Store);
   router = inject(Router);
   route = inject(ActivatedRoute);
-  editing = this.route.snapshot.paramMap.get("id") || "";
-  task = this.editing ? this.store.task(this.editing) : undefined;
-  committeeId = this.store.committees()[0]?.id || "";
+  editing = "";
+  task: Task | undefined;
+  committeeId = "";
   title = "";
   assignee = "";
   due = "";
   constructor() {
+    this.route.paramMap.pipe(takeUntilDestroyed()).subscribe((params) => {
+      this.loadFromRoute(params.get("id") || "");
+    });
+  }
+  private loadFromRoute(id: string) {
+    this.editing = id;
+    this.task = id ? this.store.task(id) : undefined;
     if (this.task) {
       this.committeeId = this.task.committeeId;
       this.title = this.task.title;
       this.assignee = this.task.assignedTo;
       this.due = toManilaInput(this.task.dueDate);
+    } else {
+      this.committeeId = this.store.headedCommittees()[0]?.id || "";
+      this.title = "";
+      this.assignee = "";
+      this.due = "";
     }
   }
   get members() {
@@ -106,14 +130,28 @@ export class TaskForm {
       .data()
       .users.filter((u) => ids.includes(u.id) && u.active);
   }
+  get originalDueDate(): string | undefined {
+    return this.editing ? this.task?.dueDate : undefined;
+  }
+  get minDue(): string | null {
+    return minTaskDueInput(this.originalDueDate);
+  }
+  get dueError(): string {
+    return validateTaskDueInput(this.due, this.originalDueDate);
+  }
   async submit() {
     if (this.editing && !this.task) {
       this.store.toast("This task is no longer available. Return to your task list.");
       return;
     }
     if (!this.due || !this.assignee || !this.title.trim()) return;
+    const dueError = this.dueError;
+    if (dueError) {
+      this.store.toast(dueError);
+      return;
+    }
     try {
-      const dueDate = fromManilaInput(this.due);
+      const dueDate = resolveTaskDueInput(this.due, this.originalDueDate);
       const command = this.editing && this.task
         ? {
             type: "task.update" as const,

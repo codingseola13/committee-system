@@ -3,15 +3,12 @@
     <p class="dash-date">{{today}}</p>
     <h1>{{admin()?'Committee overview':'Hello, '+firstName()}}</h1>
     @if(!admin() && store.committees().length){
-      <div style="display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 8px">
+      <div class="home-committee-pills">
         @for(c of store.committees();track c.id){
           <span class="pill" [style.--accent]="c.color">{{c.name}}</span>
         }
       </div>
     }
-    <p>
-      {{member()?'Here is your work for this week. Finish a task, send a photo as proof, and your head approves it.':admin()?'Every committee, task, and event in one place.':'Assign work to your members, check their proof, and keep events on schedule.'}}
-    </p>
   </div>
   <a
     class="btn"
@@ -24,17 +21,17 @@
   <a class="tile tile-sand" routerLink="/app/tasks" [queryParams]="{status:'Pending'}">
     <span class="tile-badge"><ion-icon name="time-outline" /></span>
     <strong>{{pending()}}</strong>
-    <span class="tile-label">Not started</span><small>tasks waiting to begin</small>
+    <span class="tile-label">Not started</span><small>Waiting to begin</small>
   </a>
   <a class="tile tile-sky" routerLink="/app/tasks" [queryParams]="{status:'Ongoing'}">
     <span class="tile-badge"><ion-icon name="pulse-outline" /></span>
     <strong>{{ongoing()}}</strong>
-    <span class="tile-label">In progress</span><small>being worked on now</small>
+    <span class="tile-label">In progress</span><small>Active work</small>
   </a>
   <a class="tile tile-peach" routerLink="/app/tasks" [queryParams]="{review:'Awaiting review'}">
     <span class="tile-badge"><ion-icon name="eye-outline" /></span>
     <strong>{{review()}}</strong>
-    <span class="tile-label">Awaiting review</span><small>{{member()?'sent to your head':'proof photos to check'}}</small>
+    <span class="tile-label">Awaiting review</span><small>{{member()?'Sent to head':'Proof to check'}}</small>
   </a>
   <a class="tile tile-mint" routerLink="/app/tasks" [queryParams]="{review:'Approved'}">
     <span class="tile-badge"><ion-icon name="checkmark-circle-outline" /></span>
@@ -107,9 +104,10 @@
         >All events<ion-icon name="arrow-forward-outline" /></a
       >}
     </div>
-    <div class="panel">
+    <div class="calendar-stack">
       @for(event of events();track event.id){<a
         class="event-mini"
+        [class.is-live]="store.eventStatus(event)==='Open now'"
         [style.--accent]="accent(event.committeeId)"
         [routerLink]="member()?'/app/scan':'/app/events/'+event.id"
         ><div class="date-tile">
@@ -129,7 +127,9 @@
         </div
         ><ion-icon class="event-go" name="chevron-forward-outline" /></a
       >}@empty{
-      <p>No upcoming events to show.</p>
+      <div class="empty empty-compact">
+        <p>No upcoming events to show.</p>
+      </div>
       }
     </div>
   </aside>

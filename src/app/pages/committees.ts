@@ -2,6 +2,8 @@ import { Component, inject } from "@angular/core";
 import { UI } from "../shared/ui";
 import { Store } from "../core/store";
 import { uid } from "../core/models";
+import type { Collaboration, CommitteeRole } from "../core/models";
+import { headsOf } from "../core/domain";
 @Component({
   standalone: true,
   imports: [...UI],
@@ -11,6 +13,7 @@ export class Committees {
   store = inject(Store);
   selected = "";
   addId = "";
+  addRole: CommitteeRole = "member";
   creating = false;
   editing = "";
   description = "";
@@ -19,22 +22,82 @@ export class Committees {
   get committee() {
     return this.store.committees().find((c) => c.id === this.selected);
   }
+  get heads() {
+    const c = this.committee;
+    if (!c) return [];
+    const ids = headsOf(c);
+    return this.store.data().users.filter((u) => ids.includes(u.id));
+  }
   get members() {
     return this.store
       .data()
       .users.filter((u) => this.committee?.memberIds.includes(u.id));
   }
   get eligible() {
+    const c = this.committee;
+    if (!c) return [];
+    const headIds = headsOf(c);
     return this.store
       .data()
       .users.filter(
         (u) =>
-          u.role === "member" &&
+          u.role !== "admin" &&
           u.active &&
-          !this.committee?.memberIds.includes(u.id),
+          !c.memberIds.includes(u.id) &&
+          !headIds.includes(u.id),
       );
   }
+  get canAssignHeadRole(): boolean {
+    return this.store.user()?.role === "admin";
+  }
+  iconFor(name: string): string {
+    const n = name.toLowerCase();
+    if (n.includes("event") || n.includes("logistic")) return "calendar-outline";
+    if (n.includes("creative") || n.includes("media") || n.includes("publicity")) return "camera-outline";
+    if (n.includes("outreach") || n.includes("community")) return "people-circle-outline";
+    if (n.includes("finance") || n.includes("budget")) return "bar-chart-outline";
+    if (n.includes("doc") || n.includes("secretar")) return "document-text-outline";
+    if (n.includes("tech") || n.includes("it")) return "server-outline";
+    if (n.includes("reg")) return "qr-code-outline";
+    return "albums-outline";
+  }
+  get collaborations(): Collaboration[] {
+    return this.store.collaborations();
+  }
+  canApproveCollab(c: Collaboration): boolean {
+    if (c.status !== "pending") return false;
+    if (this.store.user()?.role === "admin") return true;
+    return (
+      (this.store.isHeadOf(c.partnerCommitteeId) && !c.partnerApprovedBy) ||
+      (this.store.isHeadOf(c.ownerCommitteeId) && !c.ownerApprovedBy)
+    );
+  }
+  canManageCollab(c: Collaboration): boolean {
+    return (
+      this.store.user()?.role === "admin" ||
+      this.store.isHeadOf(c.ownerCommitteeId) ||
+      this.store.isHeadOf(c.partnerCommitteeId)
+    );
+  }
+  collabResourceTitle(c: Collaboration): string {
+    if (c.resourceType === "task") {
+      return this.store.task(c.resourceId)?.title || `Task ${c.resourceId}`;
+    }
+    return this.store.event(c.resourceId)?.title || `Event ${c.resourceId}`;
+  }
+  collabStatusLabel(status: Collaboration["status"]): string {
+    return status[0].toUpperCase() + status.slice(1);
+  }
+  async respondCollab(c: Collaboration, decision: "approved" | "rejected" | "revoked") {
+    await this.store.act({
+      type: "collaboration.respond",
+      id: c.id,
+      revision: c.revision,
+      decision,
+    });
+  }
   async add() {
+    const role: CommitteeRole = this.canAssignHeadRole ? this.addRole : "member";
     if (
       this.addId &&
       (await this.store.act({
@@ -42,22 +105,26 @@ export class Committees {
         committeeId: this.selected,
         userId: this.addId,
         add: true,
+        role,
       }))
-    )
+    ) {
       this.addId = "";
+      this.addRole = "member";
+    }
   }
-  async remove(id: string) {
+  async remove(id: string, role: CommitteeRole = "member") {
     const member = this.store.data().users.find((user) => user.id === id);
     const committee = this.committee;
     if (!member || !committee) return;
     if (confirm(
-      `Remove ${member.name} from ${committee.name}? Existing tasks and attendance will stay in the history.`,
+      `Remove ${member.name} (${role}) from ${committee.name}? Existing tasks and attendance will stay in the history.`,
     )) {
       await this.store.act({
         type: "membership",
         committeeId: this.selected,
         userId: id,
         add: false,
+        role,
       });
     }
   }

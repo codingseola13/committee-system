@@ -1,5 +1,6 @@
 import { bootstrapApplication } from "@angular/platform-browser";
 import {
+  isDevMode,
   provideZonelessChangeDetection,
   provideAppInitializer,
   inject,
@@ -9,6 +10,7 @@ import {
   withComponentInputBinding,
   RouteReuseStrategy,
 } from "@angular/router";
+import { provideServiceWorker } from "@angular/service-worker";
 import { provideIonicAngular, IonicRouteStrategy } from "@ionic/angular";
 import { addIcons } from "ionicons";
 import {
@@ -116,6 +118,10 @@ bootstrapApplication(App, {
     provideIonicAngular({ mode: "ios" }),
     { provide: RouteReuseStrategy, useClass: IonicRouteStrategy },
     provideRouter(routes, withComponentInputBinding()),
+    provideServiceWorker("ngsw-worker.js", {
+      enabled: !isDevMode(),
+      registrationStrategy: "registerImmediately",
+    }),
     provideAppInitializer(() => inject(Store).init()),
   ],
 }).catch(console.error);

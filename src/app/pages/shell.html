@@ -2,8 +2,8 @@
   <aside class="sidebar">
     <div class="sidebar-head">
       <a class="brand" routerLink="/app/home"
-        ><img src="assets/mark.svg" alt="Committee" /><span
-          >committee<small>Work together. Stay on track.</small></span
+        ><img src="assets/mark.svg" alt="CommitTask" /><span
+          >CommitTask<small>Tasks &amp; attendance</small></span
         ></a
       >
       <button type="button" class="sidebar-toggle" (click)="toggleSidebar()" aria-label="Hide sidebar" title="Hide sidebar">
@@ -22,8 +22,8 @@
         [attr.aria-label]="item.label"
         [attr.title]="item.label"
         ><ion-icon [name]="item.icon" /><span>{{item.label}}</span
-        >@if(item.path==='tasks' && store.tasks().length){<span class="navcount"
-          >{{store.tasks().length}}</span
+        >@if(item.path==='tasks' && taskBadgeCount()){<span class="navcount"
+          >{{taskBadgeCount() | number}}</span
         >}</a
       >}
     </nav>
@@ -55,7 +55,7 @@
         </svg>
       </button>
       <a class="brand mobile-brand" routerLink="/app/home"
-        ><img src="assets/mark.svg" alt="" /><span>committee</span></a
+        ><img src="assets/mark.svg" alt="" /><span>CommitTask</span></a
       >
       <div class="context">
         <strong
@@ -63,13 +63,16 @@
           committee workspace'}}</strong
         >Committee Task Monitoring and Attendance
       </div>
+      @if(!store.adminOfflineLocked()){
       <form class="top-search" role="search" (submit)="$event.preventDefault(); find(q.value); q.value=''">
         <ion-icon name="search-outline" />
-        <input #q type="search" placeholder="Search tasks…" aria-label="Search tasks" />
+        <input #q type="search" enterkeyhint="search" placeholder="Search" aria-label="Search tasks" />
       </form>
+      }
       <div class="topbar-actions">
         <button type="button" class="theme-toggle" (click)="toggleTheme()" [attr.aria-label]="dark()?'Switch to light mode':'Switch to dark mode'" [attr.title]="dark()?'Light mode':'Dark mode'"
           ><ion-icon [name]="dark()?'sunny-outline':'moon-outline'" /></button>
+        @if(!store.adminOfflineLocked()){
         <div class="notif-wrap">
           <button type="button" class="bell" (click)="toggleNotif()" [attr.aria-expanded]="notifOpen()" [attr.aria-label]="alerts()+' notifications'" title="Notifications">
             <ion-icon name="notifications-outline" />@if(alerts()){<span class="bell-dot">{{alerts()}}</span>}
@@ -101,12 +104,13 @@
           </div>
           }
         </div>
+        }
         <a
           routerLink="/app/sync"
           class="connection"
-          [class.offline]="!store.reachable()"
+          [class.offline]="!store.reachable() || store.needsOnlineSignIn()"
           ><span class="dot"></span
-          >{{store.syncing()?'Syncing…':!store.online()?'Offline':!store.reachable()?'Sync
+          >{{store.syncing()?'Syncing…':!store.online()?'Offline':store.needsOnlineSignIn()?'Sign in to sync':!store.reachable()?'Sync
           unavailable':store.pending().length ? store.pending().length+'
           pending':'Up to date'}}</a
         ><a routerLink="/app/more" class="avatar mobile-avatar" aria-label="Open profile" title="Profile"
@@ -118,12 +122,42 @@
     <div class="offline-banner">
       You're offline. Cached work stays available; changes save on this device.
     </div>
-    }@else if(store.user()?.role==='admin' && !store.reachable()){
+    }@else if(store.online() && store.needsOnlineSignIn()){
     <div class="offline-banner">
-      You're offline. Showing cached records. Admin edits and live Analytics need a connection.
+      Reconnected in local offline mode. <a class="text-link" routerLink="/app/sync">Sign in online in Sync center</a> to sync pending changes.
+    </div>
+    }@else if(store.adminOfflineLocked()){
+    <div class="offline-banner">
+      You're offline. Administrator workspace is locked until your connection returns.
     </div>
     }<ion-content class="screen"
-      ><div class="content-pad"><router-outlet /></div>
+      ><div class="content-pad">
+        @if(store.adminOfflineLocked()){
+        <section class="panel" role="alert" style="max-width: 560px; margin: 32px auto; text-align: center; padding: 32px">
+          <ion-icon name="cloud-offline-outline" style="font-size: 40px; color: var(--green)" />
+          <h1 style="margin: 12px 0 8px">Administrator workspace requires a connection</h1>
+          <p class="muted">
+            Cached administrator records are locked while offline. Reconnect to the internet to resume live administration.
+          </p>
+          <div class="form-actions" style="justify-content: center; margin-top: 20px">
+            @if(store.forcedOffline()){
+            <button type="button" class="btn" (click)="resumeFromSimulatedOffline()">
+              <ion-icon name="sync-outline" />Disable offline mode
+            </button>
+            }@else{
+            <button type="button" class="btn" (click)="store.sync()" [disabled]="!store.online() || store.syncing()">
+              <ion-icon name="sync-outline" />Retry connection
+            </button>
+            }
+            <button type="button" class="btn secondary" (click)="logoutAdmin()">
+              <ion-icon name="log-out-outline" />Sign out
+            </button>
+          </div>
+        </section>
+        }@else{
+        <router-outlet />
+        }
+      </div>
     </ion-content
     >
     <nav class="bottom-nav" aria-label="Mobile navigation">

@@ -2,56 +2,112 @@
   <div>
     <h1>Reports</h1>
     <p>
-      {{store.user()?.role==='admin'?'System-wide reporting.':'Reports for the
-      committees you lead.'}} All times in Manila.
+      {{store.user()?.role==='admin'?'System-wide reporting across all committees.':'Reports for the committees you lead.'}} All times in Manila.
     </p>
   </div>
 </div>
-<div class="panel">
-  <div class="form-grid">
+
+<section class="report-presets" aria-label="Quick report generators">
+  <article class="preset-card preset-teal">
+    <div class="preset-top">
+      <span class="preset-icon"><ion-icon name="bar-chart-outline" /></span>
+      <span class="preset-count">{{tasks.length}} tasks · {{events.length}} events</span>
+    </div>
+    <h2>Committee Summary Report</h2>
+    <p>Combined overview of task progress and event attendance for your scope.</p>
+    <div class="preset-actions">
+      <button type="button" class="btn" (click)="export('pdf', 'summary')" [disabled]="!!exporting()||!validRange">
+        <ion-icon name="document-text-outline" />{{exporting()==='summary-pdf'?'Preparing…':'Generate PDF'}}
+      </button>
+      <button type="button" class="btn secondary" (click)="export('csv', 'summary')" [disabled]="!!exporting()||!validRange">
+        <ion-icon name="download-outline" />CSV
+      </button>
+    </div>
+  </article>
+
+  <article class="preset-card preset-lime">
+    <div class="preset-top">
+      <span class="preset-icon"><ion-icon name="checkbox-outline" /></span>
+      <span class="preset-count">{{tasks.length}} tasks</span>
+    </div>
+    <h2>Task Progress Report</h2>
+    <p>Detailed list of tasks by status, assignee, due date, and head review state.</p>
+    <div class="preset-actions">
+      <button type="button" class="btn" (click)="export('pdf', 'tasks')" [disabled]="!!exporting()||!validRange">
+        <ion-icon name="document-text-outline" />{{exporting()==='tasks-pdf'?'Preparing…':'Generate PDF'}}
+      </button>
+      <button type="button" class="btn secondary" (click)="export('csv', 'tasks')" [disabled]="!!exporting()||!validRange">
+        <ion-icon name="download-outline" />CSV
+      </button>
+    </div>
+  </article>
+
+  <article class="preset-card preset-sky">
+    <div class="preset-top">
+      <span class="preset-icon"><ion-icon name="qr-code-outline" /></span>
+      <span class="preset-count">{{events.length}} events</span>
+    </div>
+    <h2>Event Attendance Report</h2>
+    <p>Present vs absent members per event, QR/manual counts, and who missed.</p>
+    <div class="preset-actions">
+      <button type="button" class="btn" (click)="export('pdf', 'attendance')" [disabled]="!!exporting()||!validRange">
+        <ion-icon name="document-text-outline" />{{exporting()==='attendance-pdf'?'Preparing…':'Generate PDF'}}
+      </button>
+      <button type="button" class="btn secondary" (click)="export('csv', 'attendance')" [disabled]="!!exporting()||!validRange">
+        <ion-icon name="download-outline" />CSV
+      </button>
+    </div>
+  </article>
+
+  <article class="preset-card preset-amber">
+    <div class="preset-top">
+      <span class="preset-icon"><ion-icon name="alert-circle-outline" /></span>
+      <span class="preset-count">{{backlogTasks.length}} open</span>
+    </div>
+    <h2>Overdue &amp; Review Backlog</h2>
+    <p>Past-due tasks, returned items, and proof photos waiting for head review.</p>
+    <div class="preset-actions">
+      <button type="button" class="btn" (click)="export('pdf', 'backlog')" [disabled]="!!exporting()||!validRange">
+        <ion-icon name="document-text-outline" />{{exporting()==='backlog-pdf'?'Preparing…':'Generate PDF'}}
+      </button>
+      <button type="button" class="btn secondary" (click)="export('csv', 'backlog')" [disabled]="!!exporting()||!validRange">
+        <ion-icon name="download-outline" />CSV
+      </button>
+    </div>
+  </article>
+</section>
+
+<div class="panel report-filter-panel">
+  <div class="report-filter-grid">
     <label class="field"
       ><span>Committee</span
-      ><select [(ngModel)]="committee">
+      ><select [(ngModel)]="committee" [class.filter-active]="!!committee">
         <option value="">All accessible committees</option>
         @for(c of store.committees();track c.id){
         <option [value]="c.id">{{c.name}}</option>
         }
       </select></label
     >
-    <div class="form-grid">
-      <label class="field"
-        ><span>From · Manila date</span
-        ><input type="date" [(ngModel)]="from" /></label
-      ><label class="field"
-        ><span>To · Manila date</span><input type="date" [(ngModel)]="to"
-      /></label>
+    <label class="field"
+      ><span>From · Manila date</span
+      ><input type="date" [(ngModel)]="from" /></label
+    >
+    <label class="field"
+      ><span>To · Manila date</span><input type="date" [(ngModel)]="to"
+    /></label>
+    <div class="report-filter-reset">
+      <button type="button" class="btn secondary" (click)="committee='';from='';to=''">
+        Reset filters
+      </button>
     </div>
   </div>
   @if(!validRange){
-  <p class="danger-text" role="alert">
+  <p class="danger-text" role="alert" style="margin: 10px 0 0">
     The start date must be on or before the end date.
   </p>
   }
-  <div class="form-actions" style="margin-top: 0">
-    <button class="btn secondary" (click)="committee='';from='';to=''">
-      Reset filters</button
-    ><button
-      class="btn secondary"
-      (click)="export('csv')"
-      [disabled]="exporting()||!validRange"
-    >
-      <ion-icon name="download-outline" />CSV</button
-    ><button
-      class="btn"
-      (click)="export('pdf')"
-      [disabled]="exporting()||!validRange"
-    >
-      <ion-icon
-        name="document-text-outline"
-      />{{exporting()?'Preparing…':'Export PDF'}}
-    </button>
-  </div>
 </div>
+
 <div class="info-note">
   <ion-icon name="time-outline" /><span
     >Cached report · Last sync {{store.lastSync() | manila}}.
@@ -59,6 +115,46 @@
     included.</span
   >
 </div>
+
+@if(recent().length){
+<div class="section-title">
+  <h2>Generated this session</h2>
+  <span class="small muted">{{recent().length}} {{recent().length===1?'report':'reports'}}</span>
+</div>
+<div class="panel">
+  <div class="table-wrap">
+    <table class="data-table stack-table stack-4">
+      <thead>
+        <tr>
+          <th>Report</th>
+          <th>Type</th>
+          <th>Generated</th>
+          <th>By</th>
+          <th>Format</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for(r of recent(); track r.id){
+        <tr>
+          <td><strong>{{r.name}}</strong><br /><small class="muted">{{r.scope}}</small></td>
+          <td data-label="Type">{{r.type}}</td>
+          <td data-label="Generated">{{r.generatedAt}}</td>
+          <td data-label="By">{{r.generatedBy}}</td>
+          <td data-label="Format"><span class="badge success">{{r.format}}</span></td>
+          <td class="act">
+            <button type="button" class="btn secondary" (click)="reExport(r)" [disabled]="!!exporting()">
+              Download again
+            </button>
+          </td>
+        </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>
+}
+
 <div class="section-title">
   <h2>Tasks by due date</h2>
   <span class="small muted">{{tasks.length}} tasks</span>
@@ -73,6 +169,7 @@
   Awaiting review: {{reviewed('Awaiting review')}} · Returned:
   {{reviewed('Returned')}}. Task totals may include locally queued changes.
 </p>
+
 <div class="section-title">
   <h2>Event attendance</h2>
   <span class="small muted">By event start date</span>
@@ -84,29 +181,44 @@
         <tr>
           <th>Event</th>
           <th>Expected</th>
-          <th>Confirmed</th>
+          <th>Present</th>
+          <th>Absent</th>
           <th>QR / Manual</th>
           <th>Rate</th>
         </tr>
       </thead>
       <tbody>
-        @for(e of events;track e.id){
+        @for(s of attendanceReport.summaries; track s.event.id){
         <tr>
           <td>
-            <a [routerLink]="['/app/events',e.id]"
-              ><strong>{{e.title}}</strong></a
+            <a [routerLink]="['/app/events', s.event.id]"
+              ><strong>{{s.event.title}}</strong></a
             ><br /><small class="muted"
-              >{{store.committee(e.committeeId)}}</small
+              >{{s.committeeName}} · {{s.statusLabel}}</small
             >
+            @if(absentPreview(s); as missed){
+            <div class="small danger-text" style="margin-top: 3px">
+              Absent: {{missed}}
+            </div>
+            }
           </td>
-          <td data-label="Expected">{{expected(e.committeeId).length}}</td>
-          <td data-label="Confirmed">{{records(e.id).length}}</td>
-          <td data-label="QR / Manual">{{methodCount(e.id,'QR')}} / {{methodCount(e.id,'manual')}}</td>
-          <td data-label="Rate">{{rate(e.id,e.committeeId)}}</td>
+          <td data-label="Expected">{{s.expectedIds.length}}</td>
+          <td data-label="Present">{{s.presentCount}}</td>
+          <td data-label="Absent">
+            @if(s.finalized){
+            <span [class]="s.absentCount ? 'pill pill-red' : 'pill pill-green'">
+              {{s.absentCount}}
+            </span>
+            }@else{
+            <span class="small muted">{{s.absentDisplay}}</span>
+            }
+          </td>
+          <td data-label="QR / Manual">{{s.qrCount}} / {{s.manualCount}}</td>
+          <td data-label="Rate"><span [class]="rateClass(s)">{{s.rateLabel}}</span></td>
         </tr>
         }@empty{
         <tr>
-          <td colspan="5">No cached events match these filters.</td>
+          <td colspan="6">No cached events match these filters.</td>
         </tr>
         }
       </tbody>
@@ -115,7 +227,9 @@
 </div>
 <p class="footnote">
   Attendance rate = confirmed valid time-ins divided by current committee
-  members. Pending and review-flagged records are excluded. Historical rates can
-  change when membership changes; roster snapshots are not implemented. A zero
-  denominator displays N/A.
+  members. Absences and member standing are finalized only after an event's
+  attendance window closes; upcoming and open events show live check-ins without
+  marking anyone absent. Pending and review-flagged records are excluded.
+  Historical rates can change when membership changes; roster snapshots are not
+  implemented. A zero denominator displays N/A.
 </p>

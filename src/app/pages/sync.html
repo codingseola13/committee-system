@@ -25,7 +25,7 @@
     ><button
       class="btn"
       (click)="store.sync()"
-      [disabled]="store.syncing()||store.saving()||!store.reachable()"
+      [disabled]="store.syncing()||store.saving()||!store.online()||store.needsOnlineSignIn()"
     >
       @if(store.syncing()){<ion-spinner
         name="crescent"
@@ -34,6 +34,37 @@
     </button>
   </div>
 </div>
+@if(store.needsOnlineSignIn()){
+<form class="panel space-top" (ngSubmit)="reconnect()">
+  <h2>Sign in online to sync</h2>
+  <p class="small muted">
+    You reopened CommitTask from your local offline session ({{store.user()?.studentId}}).
+    Enter your password when connected to refresh your server session and sync pending work.
+  </p>
+  <label class="field"
+    ><span>Password for {{store.user()?.studentId}}</span
+    ><input
+      name="reconnectPassword"
+      type="password"
+      [(ngModel)]="password"
+      autocomplete="current-password"
+      required
+      placeholder="Enter your password"
+  /></label>
+  <div class="form-actions">
+    <button
+      class="btn"
+      type="submit"
+      [disabled]="reauthing()||store.syncing()||store.saving()||!store.online()||!password"
+    >
+      @if(reauthing()){<ion-spinner
+        name="crescent"
+        style="width: 17px; height: 17px"
+      />}@else{<ion-icon name="lock-closed-outline" />}Sign in &amp; sync
+    </button>
+  </div>
+</form>
+}
 @if(store.queue().length){
 <div class="section-title"><h2>Device queue</h2></div>
 <div class="panel">
