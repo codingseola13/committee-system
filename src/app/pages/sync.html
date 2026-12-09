@@ -75,9 +75,18 @@
       ><small>{{targetOf(op.command)}} · {{op.time | manila}}</small
       >@if(op.error){<small class="danger-text">{{op.error}}</small>}
     </div>
-    <span class="badge" [class.warning]="op.state!=='pending'"
-      >{{op.state}}</span
-    >
+    <div class="queue-row-actions">
+      <span class="badge" [class.warning]="op.state!=='pending'"
+        >{{op.state}}</span
+      >@if(op.state!=='pending'){<button
+        type="button"
+        class="btn secondary queue-dismiss-btn"
+        (click)="dismiss(op.id)"
+        [disabled]="store.saving()||store.syncing()"
+      >
+        Dismiss</button
+      >}
+    </div>
   </div>
   }
 </div>

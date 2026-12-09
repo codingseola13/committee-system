@@ -346,7 +346,17 @@ export async function loadForCommand(conn, op, schoolYear) {
   else if (c.type === "membership") { committeeIds.add(c.committeeId); extraUsers.push(c.userId); committeeTasks = true; }
   else if (c.type === "committee.create") { committeeIds.add(c.committee.id); extraUsers.push(c.committee.headId); allUsers = true; }
   else if (c.type.startsWith("committee.")) { committeeIds.add(c.id); committeeTasks = true; }
-  else if (c.type.startsWith("user.")) { allUsers = true; }
+  else if (c.type.startsWith("user.")) {
+    allUsers = true;
+    const targetUid = c.type === "user.save" ? c.user?.id : c.id;
+    if (targetUid) {
+      const [cRows] = await conn.query(
+        "SELECT committee_id FROM committees WHERE head_id = ? UNION SELECT committee_id FROM memberships WHERE user_id = ?",
+        [targetUid, targetUid],
+      );
+      for (const r of cRows) committeeIds.add(r.committee_id);
+    }
+  }
   else if (c.type === "collaboration.request") {
     const col = c.collaboration;
     if (col?.ownerCommitteeId) committeeIds.add(col.ownerCommitteeId);
@@ -395,7 +405,7 @@ export async function loadForCommand(conn, op, schoolYear) {
     tasks: c.type === "committee.delete"
       ? { where: "t.committee_id IN (?)", args: [inList], limit: 1 } // any task blocks deletion
       : committeeTasks
-      ? { where: "t.committee_id IN (?) AND t.status <> 'Done'", args: [inList], lock: true } // unfinished work
+      ? { where: "t.committee_id IN (?) AND (t.status <> 'Done' OR t.review <> 'Approved')", args: [inList], lock: true } // unfinished or unapproved work
       : { where: "t.task_id IN (?)", args: [[...taskIds, "__none__"]], lock: lockTasks },
     events: committeeTasks
       ? { where: "committee_id IN (?)", args: [inList] }

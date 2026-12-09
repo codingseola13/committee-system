@@ -239,9 +239,9 @@ import { LatestRequestRunner } from "../core/latest-request";
                 <tr [style.--accent]="color(task.committeeId)" [class.selected]="selected.has(task.id)" (click)="open(task.id)">
                   @if (isHead) {<td class="col-check" (click)="$event.stopPropagation()"><input type="checkbox" [attr.aria-label]="'Select '+task.title" [checked]="selected.has(task.id)" (change)="toggle(task.id)" /></td>}
                   <td class="col-key"><span class="task-key">{{ key(task) }}</span></td>
-                  <td class="col-task"><a class="task-link" [routerLink]="['/app/tasks', task.id]">{{ task.title }}</a><span class="task-sub committee-name">{{ store.committee(task.committeeId) }}</span></td>
-                  <td class="col-committee"><span class="committee-name">{{ store.committee(task.committeeId) }}</span></td>
-                  <td class="col-assignee"><span class="person"><span class="mini-avatar" [attr.data-tone]="tone(task.assignedTo)">{{ initials(task.assignedTo) }}</span>{{ store.person(task.assignedTo) }}</span></td>
+                  <td class="col-task" [title]="task.title"><a class="task-link" [routerLink]="['/app/tasks', task.id]">{{ task.title }}</a><span class="task-sub committee-name"><span class="cell-ellipsis">{{ store.committee(task.committeeId) }}</span></span></td>
+                  <td class="col-committee" [title]="store.committee(task.committeeId)"><span class="committee-name"><span class="cell-ellipsis">{{ store.committee(task.committeeId) }}</span></span></td>
+                  <td class="col-assignee" [title]="store.person(task.assignedTo)"><span class="person"><span class="mini-avatar" [attr.data-tone]="tone(task.assignedTo)">{{ initials(task.assignedTo) }}</span><span class="cell-ellipsis">{{ store.person(task.assignedTo) }}</span></span></td>
                   <td class="col-status"><span class="pill" [class.pill-green]="task.review === 'Approved'" [class.pill-amber]="task.review === 'Awaiting review'" [class.pill-red]="task.review === 'Returned'" [class.pill-blue]="task.review === 'Not submitted' && task.status === 'Ongoing'">{{ label(task) }}</span></td>
                   <td class="col-progress"><span class="progress-cell"><span class="progress-track"><span [style.width.%]="progress(task)"></span></span><span class="progress-num">{{ progress(task) }}%</span></span></td>
                   <td class="col-due due" [class.late]="late(task)">{{ task.dueDate | manila: "date" }}</td>

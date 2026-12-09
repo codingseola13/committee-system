@@ -945,6 +945,42 @@ export class Store {
       }
     }
   }
+  async dismissQueued(opId: string): Promise<boolean> {
+    const id = this.sessionId();
+    const actor = this.user();
+    if (!id || !actor || this.loggingOut || this.saving() || this.syncing()) return false;
+    const target = this.state().queue.find(
+      (o) => o.id === opId && o.actorId === id && o.state !== "pending",
+    );
+    if (!target) return false;
+    const startEpoch = this.reads.currentSessionEpoch();
+    this.saving.set(true);
+    try {
+      let committed = false;
+      await this.persist.run(async () => {
+        if (this.reads.currentSessionEpoch() !== startEpoch || this.sessionId() !== id) return;
+        const next = structuredClone(this.state());
+        next.queue = next.queue.filter(
+          (o) => !(o.id === opId && o.actorId === id && o.state !== "pending"),
+        );
+        let cache = scopeDataset(next.server, actor);
+        for (const op of next.queue.filter((o) => o.actorId === id && o.state !== "review")) {
+          try {
+            cache = applyCommand(cache, op);
+          } catch {
+            /* keep remaining queued items inspectable */
+          }
+        }
+        next.caches[id] = cache;
+        await this.commitLocked(next);
+        committed = true;
+      });
+      if (committed) this.toast("Removed rejected item from device queue.");
+      return committed;
+    } finally {
+      this.saving.set(false);
+    }
+  }
   setOffline(value: boolean): void {
     this.forcedOffline.set(value);
     sessionStorage.setItem("committee-demo-offline", String(value));

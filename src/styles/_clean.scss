@@ -6278,64 +6278,152 @@ html[data-theme="dark"] .row-edit-cue {
     width: auto !important;
     min-width: 0 !important;
     display: table-cell !important;
-    padding: 14px 14px !important;
+    padding: 11px 10px !important;
     vertical-align: middle;
+    font-size: 0.8125rem;
+    line-height: 1.35;
+  }
+  .task-table.main-task-table th {
+    font-size: 0.75rem;
+    padding-top: 10px !important;
+    padding-bottom: 10px !important;
+    white-space: nowrap;
+  }
+  .task-table.main-task-table th .th-sort {
+    font-size: 0.75rem;
   }
   .task-table.main-task-table .col-check {
-    width: 44px !important;
+    width: 38px !important;
+    padding-left: 12px !important;
     padding-right: 4px !important;
   }
   .task-table.main-task-table .col-key {
-    width: 92px !important;
+    width: 76px !important;
+    white-space: nowrap;
   }
+  .task-table.main-task-table .col-key .task-key {
+    font-size: 0.72rem;
+  }
+  // Task absorbs all remaining flexible space so fixed columns never collide
   .task-table.main-task-table .col-task {
-    width: 24% !important;
+    width: auto !important;
   }
   .task-table.main-task-table .col-committee {
-    width: 15% !important;
+    width: 158px !important;
   }
   .task-table.main-task-table .col-assignee {
-    width: 15% !important;
+    width: 144px !important;
   }
   .task-table.main-task-table .col-status {
-    width: 13% !important;
+    width: 130px !important;
+  }
+  .task-table.main-task-table .col-status .pill {
+    font-size: 0.73rem;
+    padding: 4px 10px;
+    white-space: nowrap;
   }
   .task-table.main-task-table .col-progress {
-    width: 11% !important;
+    width: 108px !important;
+  }
+  .task-table.main-task-table .col-progress .progress-cell {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    min-width: 0 !important;
+  }
+  .task-table.main-task-table .col-progress .progress-track {
+    flex: 1 1 auto;
+    min-width: 28px;
+    height: 6px;
+  }
+  .task-table.main-task-table .col-progress .progress-num {
+    flex: 0 0 auto;
+    min-width: 32px;
+    font-size: 0.72rem;
+    text-align: right;
   }
   .task-table.main-task-table .col-due {
-    width: 10.5% !important;
+    width: 104px !important;
     white-space: nowrap;
+    font-size: 0.79rem;
   }
   .task-table.main-task-table .col-urgency {
-    width: 11.5% !important;
+    width: 118px !important;
     white-space: nowrap;
   }
+  .task-table.main-task-table .col-urgency .urgency {
+    font-size: 0.76rem;
+    gap: 4px;
+  }
+  .task-table.main-task-table .col-urgency .urgency ion-icon {
+    font-size: 14px;
+    flex-shrink: 0;
+  }
   .task-table.main-task-table .col-open {
-    width: 32px !important;
-    padding-left: 4px !important;
+    width: 28px !important;
+    padding-left: 2px !important;
     padding-right: 10px !important;
     text-align: right;
   }
-  .task-table.main-task-table .col-task .task-link,
   .task-table.main-task-table .col-committee .committee-name,
   .task-table.main-task-table .col-assignee .person {
+    display: flex;
+    align-items: center;
+    gap: 7px;
     max-width: 100%;
+    min-width: 0;
+    white-space: nowrap;
+  }
+  .task-table.main-task-table .col-committee .committee-name::before,
+  .task-table.main-task-table .col-assignee .mini-avatar {
+    flex-shrink: 0;
+  }
+  .task-table.main-task-table .col-assignee .mini-avatar {
+    width: 24px;
+    height: 24px;
+    font-size: 0.68rem;
+  }
+  .task-table.main-task-table .cell-ellipsis {
+    min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
   .task-table.main-task-table .col-task .task-link {
     display: block;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.84rem;
   }
   .task-table.main-task-table .col-task .task-sub {
     display: none;
+  }
+  // Keep Admin "All records" table free of legacy nth-child widths and hides
+  .task-table.all-records-table {
+    table-layout: auto !important;
+    min-width: 820px;
+  }
+  .task-table.all-records-table th,
+  .task-table.all-records-table td {
+    width: auto !important;
+    min-width: 0 !important;
+    display: table-cell !important;
+    padding: 10px 10px !important;
+    font-size: 0.8125rem;
+  }
+}
+@media (min-width: 1440px) {
+  .task-table.main-task-table {
+    min-width: 1030px;
   }
 }
 @media (min-width: 768px) and (max-width: 1439px) {
   .task-table.main-task-table th,
   .task-table.main-task-table td {
-    padding: 14px 12px !important;
+    padding: 11px 10px !important;
   }
   .task-table.main-task-table .col-key,
   .task-table.main-task-table .col-progress,
@@ -6343,19 +6431,26 @@ html[data-theme="dark"] .row-edit-cue {
     display: none !important;
   }
   .task-table.main-task-table .col-task {
-    width: 30% !important;
+    width: auto !important;
   }
   .task-table.main-task-table .col-committee {
-    width: 21% !important;
+    width: 164px !important;
   }
   .task-table.main-task-table .col-assignee {
-    width: 20% !important;
+    width: 158px !important;
   }
   .task-table.main-task-table .col-status {
-    width: 16% !important;
+    width: 132px !important;
   }
   .task-table.main-task-table .col-due {
-    width: 13% !important;
+    width: 108px !important;
+  }
+  .data-table td,
+  .data-table th,
+  .workload-table td,
+  .workload-table th {
+    font-size: 0.82rem;
+    padding-inline: 10px;
   }
 }
 @media (min-width: 768px) and (max-width: 1100px) {
@@ -6364,20 +6459,33 @@ html[data-theme="dark"] .row-edit-cue {
     display: none !important;
   }
   .task-table.main-task-table .col-task .task-sub {
-    display: block;
+    display: flex;
+    font-size: 0.74rem;
+    margin-top: 2px;
   }
   .task-table.main-task-table .col-task {
-    width: 40% !important;
+    width: auto !important;
   }
   .task-table.main-task-table .col-assignee {
-    width: 24% !important;
+    width: 148px !important;
   }
   .task-table.main-task-table .col-status {
-    width: 20% !important;
+    width: 126px !important;
   }
   .task-table.main-task-table .col-due {
-    width: 16% !important;
+    width: 104px !important;
   }
+}
+.queue-row-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.queue-dismiss-btn {
+  padding: 5px 10px !important;
+  min-height: 30px !important;
+  font-size: 0.76rem !important;
 }
 
 // 21. Subtle reduced-motion-safe entrance polish (180ms ease-out)

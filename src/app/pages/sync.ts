@@ -33,4 +33,7 @@ export class SyncPage {
   async acknowledge(id: string) {
     await this.store.act({ type: "flag.acknowledge", id });
   }
+  async dismiss(id: string) {
+    await this.store.dismissQueued(id);
+  }
 }

@@ -2443,3 +2443,48 @@ test("flag.acknowledge loads target flag by flag_id so admins can acknowledge an
     /You do not have access to this action\./,
   );
 });
+
+test("loadForCommand covers unapproved Awaiting review tasks for membership and target committees for user.save", async () => {
+  const seenSql: string[] = [];
+  const fakeConn = {
+    async query(sql: string, args: unknown[] = []) {
+      const normalized = sql.replace(/\s+/g, " ").trim();
+      seenSql.push(normalized);
+      if (normalized.startsWith("SELECT user_id, role FROM users WHERE user_id = ?")) {
+        return [[{ user_id: "a1", role: "admin" }]];
+      }
+      if (normalized.startsWith("SELECT committee_id FROM committees WHERE head_id = ? UNION")) {
+        return [[{ committee_id: "c1" }]];
+      }
+      if (normalized.startsWith("SELECT user_id, student_id, full_name, role, is_active FROM users")) {
+        return [[
+          { user_id: "a1", student_id: "ADM-001", full_name: "Taylor Cruz", role: "admin", is_active: 1 },
+          { user_id: "h1", student_id: "FAC-001", full_name: "Jamie Santos", role: "head", is_active: 1 },
+        ]];
+      }
+      if (normalized.includes("FROM committees WHERE committee_id IN")) {
+        return [[{ committee_id: "c1", name: "Events & Logistics", description: "", head_id: "h1", color: "#0f766e", revision: 0 }]];
+      }
+      return [[]];
+    },
+  };
+
+  // 1. membership queries unfinished OR unapproved tasks (so Awaiting review tasks are not missed)
+  const memOp = operation("a1", { type: "membership", committeeId: "c1", userId: "m1", add: false, role: "member" });
+  await loadForCommand(fakeConn, memOp, "2026-2027");
+  assert.ok(
+    seenSql.some((s) => s.includes("t.status <> 'Done' OR t.review <> 'Approved'")),
+    "membership loader must include unapproved Done tasks",
+  );
+
+  // 2. user.save deactivating a head loads their committees and rejects server-side
+  const deactOp = operation("a1", {
+    type: "user.save",
+    user: { id: "h1", studentId: "FAC-001", name: "Jamie Santos", role: "head", active: false, committeeIds: [] },
+  });
+  const loaded = await loadForCommand(fakeConn, deactOp, "2026-2027");
+  assert.throws(
+    () => applyCommand(loaded, deactOp, true),
+    /Reassign this head's committees before deactivating the account\./,
+  );
+});
