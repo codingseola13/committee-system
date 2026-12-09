@@ -35,6 +35,7 @@ import {
   acquireEventSyncLock,
   applySyncOperation,
   eventSyncKeyFor,
+  loadForCommand,
   mariaEventLockName,
   releaseEventSyncLock,
 } from "../backend/repository.mjs";
@@ -2373,4 +2374,72 @@ test("AUD-20 / QA-REPORT-04: finalized absences and member standing exclude upco
   assert.equal(onlyUnfinished.totalFinalizedAbsences, 0);
   assert.equal(onlyUnfinished.absentByEventRows.length, 0);
   assert.equal(onlyUnfinished.memberStandingRows.length, 0);
+});
+
+test("flag.acknowledge loads target flag by flag_id so admins can acknowledge any user's flag while heads stay scoped to their own", async () => {
+  const memberFlagRow = {
+    flag_id: "op-qa-mem-app-1",
+    actor_id: "m1",
+    target: "Task review conflict",
+    message: "This task changed before your action reached the server.",
+    acknowledged: false,
+    flagged_at: new Date("2026-12-07T03:49:00.000Z"),
+  };
+  const flagQueries: { sql: string; args: unknown[] }[] = [];
+  const fakeConn = {
+    async query(sql: string, args: unknown[] = []) {
+      const normalized = sql.replace(/\s+/g, " ").trim();
+      if (normalized.startsWith("SELECT user_id, role FROM users WHERE user_id = ?")) {
+        const uid = args[0];
+        if (uid === "a1") return [[{ user_id: "a1", role: "admin" }]];
+        if (uid === "h1") return [[{ user_id: "h1", role: "head" }]];
+        return [[{ user_id: "m1", role: "member" }]];
+      }
+      if (normalized.includes("FROM users WHERE user_id IN")) {
+        const ids = Array.isArray(args[0]) ? args[0] : [];
+        const all = [
+          { user_id: "a1", student_id: "ADM-001", full_name: "Taylor Cruz", role: "admin", is_active: 1 },
+          { user_id: "h1", student_id: "FAC-001", full_name: "Jamie Santos", role: "head", is_active: 1 },
+          { user_id: "m1", student_id: "2026-001", full_name: "Alex Rivera", role: "member", is_active: 1 },
+        ];
+        return [all.filter((u) => ids.includes(u.user_id))];
+      }
+      if (normalized.startsWith("SELECT * FROM flags WHERE flag_id = ?")) {
+        flagQueries.push({ sql: normalized, args });
+        return [args[0] === memberFlagRow.flag_id ? [memberFlagRow] : []];
+      }
+      if (normalized.startsWith("SELECT * FROM flags")) {
+        flagQueries.push({ sql: normalized, args });
+        return [[]];
+      }
+      if (normalized.includes("FROM committees WHERE committee_id IN")) {
+        const ids = Array.isArray(args[0]) ? args[0] : [];
+        const c1 = { committee_id: "c1", name: "Events & Logistics", description: "", head_id: "h1", color: "#0f766e", revision: 0 };
+        return [ids.includes("c1") ? [c1] : []];
+      }
+      if (normalized.startsWith("SELECT committee_id FROM committees WHERE school_year = ? AND head_id = ?")) {
+        return [args[1] === "h1" ? [{ committee_id: "c1" }] : []];
+      }
+      return [[]];
+    },
+  };
+
+  // 1. Admin acknowledging a member's review flag loads the flag by flag_id and succeeds.
+  const adminOp = operation("a1", { type: "flag.acknowledge", id: memberFlagRow.flag_id });
+  const loadedForAdmin = await loadForCommand(fakeConn, adminOp, "2026-2027");
+  assert.equal(flagQueries.length, 1);
+  assert.equal(flagQueries[0].sql, "SELECT * FROM flags WHERE flag_id = ?");
+  assert.deepEqual(flagQueries[0].args, [memberFlagRow.flag_id]);
+  assert.equal(loadedForAdmin.flags.length, 1);
+  assert.equal(loadedForAdmin.flags[0].id, memberFlagRow.flag_id);
+  const afterAdmin = applyCommand(loadedForAdmin, adminOp, true);
+  assert.equal(afterAdmin.flags[0].acknowledged, true);
+
+  // 2. Committee Head trying to acknowledge a different user's flag is still rejected.
+  const headOp = operation("h1", { type: "flag.acknowledge", id: memberFlagRow.flag_id });
+  const loadedForHead = await loadForCommand(fakeConn, headOp, "2026-2027");
+  assert.throws(
+    () => applyCommand(loadedForHead, headOp, true),
+    /You do not have access to this action\./,
+  );
 });

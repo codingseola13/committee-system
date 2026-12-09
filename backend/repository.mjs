@@ -136,7 +136,9 @@ async function queryDataset(conn, spec) {
   const [audit] = spec.auditActor
     ? await conn.query("SELECT * FROM audit_log WHERE actor_id = ? ORDER BY logged_at DESC LIMIT 100", [spec.auditActor])
     : spec.auditAll ? await conn.query("SELECT * FROM audit_log ORDER BY logged_at DESC LIMIT 300") : [[]];
-  const [flags] = spec.flagsAll
+  const [flags] = spec.flagId
+    ? await conn.query("SELECT * FROM flags WHERE flag_id = ?", [spec.flagId])
+    : spec.flagsAll
     ? await conn.query("SELECT * FROM flags ORDER BY flagged_at DESC LIMIT 300")
     : spec.flagsActor ? await conn.query("SELECT * FROM flags WHERE actor_id = ? ORDER BY flagged_at DESC", [spec.flagsActor]) : [[]];
   return toDataset({ users, committees, members, tasks, events, attendance, pendingAttendance, collaborations, committeeDirectory, audit, flags });
@@ -387,6 +389,7 @@ export async function loadForCommand(conn, op, schoolYear) {
     lockCommittees: committeeTasks,
     extraUserIds: extraUsers,
     allUsers,
+    flagId: c.type === "flag.acknowledge" ? c.id : null,
     flagsActor: op.actorId,
     collaborations: collabSpec,
     tasks: c.type === "committee.delete"
@@ -1085,6 +1088,9 @@ export async function applySyncOperation(conn, op, {
     }
     for (const c of [...before.committees, ...after.committees]) {
       if (c.id) affectedCommittees.add(c.id);
+    }
+    for (const f of [...(before.flags || []), ...(after.flags || [])]) {
+      if (f.actorId) affectedUsers.add(f.actorId);
     }
     const isCollabMutation =
       op.command.type === "collaboration.request" ||
