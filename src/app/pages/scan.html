@@ -1,44 +1,36 @@
 <div class="page-heading">
   <div>
     <h1>Scan an event QR</h1>
-    <p>Camera opens automatically to record your attendance.</p>
+    <p>Open the full-screen scanner when you are ready to record your attendance.</p>
   </div>
 </div>
 <div class="detail-grid">
   <section class="panel scan-panel">
-    <div class="scan-stage" [class.live]="running()">
-      <video
-        #video
-        playsinline
-        muted
-        [style.visibility]="running()?'visible':'hidden'"
-        aria-label="QR scanner camera preview"
-      ></video>
+    <div class="scan-stage scan-launch-stage">
       <div class="scan-frame">
         <span class="scan-corner tl"></span>
         <span class="scan-corner tr"></span>
         <span class="scan-corner bl"></span>
         <span class="scan-corner br"></span>
-        @if(!running()){<ion-icon name="scan-outline" />}
+        <ion-icon name="scan-outline" />
       </div>
       <div class="scan-stage-caption">
-        {{running()?'Align the event QR inside the frame':starting()?'Opening rear camera…':'Camera paused'}}
+        Camera stays off until you tap Open QR scanner
       </div>
-      <canvas #canvas hidden></canvas>
     </div>
     <p style="text-align: center">
-      {{running()?'Hold steady. Time-in saves automatically on scan.':'Allow camera access, then hold the event QR inside the frame.'}}
+      Tap below to launch the full-screen rear camera with autofocus, lens switch, and offline QR decoding.
     </p>
-    @if(running()){<button class="btn secondary block" type="button" (click)="stop()">
-      Stop camera</button
-    >}@else{<button
+    <button
       class="btn block"
       type="button"
-      (click)="start()"
+      data-testid="open-qr-scanner"
+      (click)="openScanner()"
       [disabled]="starting()||store.syncing()||store.saving()"
     >
-      <ion-icon name="camera-outline" />{{starting()?'Opening camera…':'Restart QR scanner'}}</button
-    >}@if(error()){
+      <ion-icon name="camera-outline" />{{starting()?'Opening camera…':'Open QR scanner'}}
+    </button>
+    @if(error()){
     <div class="info-note warning" role="alert">
       <ion-icon name="alert-circle-outline" />{{error()}}
     </div>
@@ -125,3 +117,120 @@
     </details>
   </aside>
 </div>
+
+<ion-modal
+  #scanModal
+  [isOpen]="scannerOpen()"
+  (didPresent)="onScannerPresented()"
+  (didDismiss)="onScannerDismissed()"
+  cssClass="qr-scan-modal"
+>
+  <ng-template>
+    <div class="qr-scan-overlay" (click)="tapToFocus($event)">
+      <video
+        #video
+        playsinline
+        muted
+        autoplay
+        class="qr-scan-video"
+        aria-label="QR scanner camera preview"
+      ></video>
+      <canvas #canvas hidden></canvas>
+
+      <div class="qr-scan-topbar" (click)="$event.stopPropagation()">
+        <div class="qr-scan-brand">
+          <ion-icon name="scan-outline" />
+          <span>Scan QR</span>
+        </div>
+        <div class="qr-scan-controls">
+          @if(torchSupported()){
+          <button
+            type="button"
+            class="qr-scan-pill-btn"
+            [class.active]="torchOn()"
+            (click)="toggleTorch()"
+            [attr.aria-label]="torchOn()?'Turn off flashlight':'Turn on flashlight'"
+            title="Flashlight"
+          >
+            <ion-icon [name]="torchOn()?'flash-outline':'flash-off-outline'" />
+            <span>{{torchOn()?'On':'Flash'}}</span>
+          </button>
+          }
+          @if(cameras().length > 1){
+          <button
+            type="button"
+            class="qr-scan-pill-btn"
+            (click)="switchLens()"
+            [disabled]="starting()"
+            aria-label="Switch camera lens"
+            title="Switch lens if blurry"
+          >
+            <ion-icon name="camera-reverse-outline" />
+            <span>Lens {{activeCameraIndex() + 1}}/{{cameras().length}}</span>
+          </button>
+          }
+          <button
+            type="button"
+            class="qr-scan-close"
+            data-testid="close-qr-scanner"
+            (click)="closeScanner()"
+            aria-label="Close QR scanner"
+          >
+            <ion-icon name="close-outline" />
+          </button>
+        </div>
+      </div>
+
+      <div class="qr-scan-center" aria-hidden="true">
+        <div class="qr-scan-reticle" [class.live]="running()">
+          <span class="scan-corner tl"></span>
+          <span class="scan-corner tr"></span>
+          <span class="scan-corner bl"></span>
+          <span class="scan-corner br"></span>
+          @if(running()){
+          <span class="qr-scan-beam"></span>
+          }
+        </div>
+      </div>
+
+      @if(focusPoint(); as fp){
+      <span
+        class="qr-focus-ring"
+        [style.left.%]="fp.x"
+        [style.top.%]="fp.y"
+        aria-hidden="true"
+      ></span>
+      }
+
+      <div class="qr-scan-bottom" (click)="$event.stopPropagation()">
+        @if(zoomSteps().length > 1){
+        <div class="qr-zoom-bar" role="group" aria-label="Camera zoom">
+          @for(z of zoomSteps(); track z){
+          <button
+            type="button"
+            class="qr-zoom-chip"
+            [class.active]="activeZoom() === z"
+            (click)="setZoom(z)"
+          >
+            {{z}}x
+          </button>
+          }
+        </div>
+        }
+        <div class="qr-scan-hint-pill">
+          @if(starting()){
+          Opening sharp rear camera…
+          }@else if(focusHint()){
+          {{focusHint()}}
+          }@else{
+          Align QR in frame · Tap to focus
+          }
+        </div>
+        <p class="qr-scan-subhint">
+          Hold 15 to 25 cm away · Works offline
+          @if(cameras().length > 1){ · Tap Lens if image looks blurry}
+        </p>
+      </div>
+    </div>
+  </ng-template>
+</ion-modal>

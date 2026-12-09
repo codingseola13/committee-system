@@ -1,4 +1,4 @@
-import { Component, inject, computed, effect, signal } from "@angular/core";
+import { Component, HostListener, inject, computed, effect, signal } from "@angular/core";
 import { RouterOutlet, Router } from "@angular/router";
 import { UI } from "../shared/ui";
 import { Store } from "../core/store";
@@ -37,6 +37,10 @@ export class Shell {
   }
   closeNotif() {
     this.notifOpen.set(false);
+  }
+  @HostListener("document:keydown.escape")
+  onEscape() {
+    if (this.notifOpen()) this.closeNotif();
   }
   openNotif(route: string[]) {
     this.notifOpen.set(false);
